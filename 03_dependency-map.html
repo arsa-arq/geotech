@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa de Dependencias — Geotech PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: #070d1a;
+    min-height: 100vh;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    color: #e2e8f0;
+    padding: 24px 20px 48px;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(34,211,238,.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,.02) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .root { position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; }
+
+  /* HEADER */
+  .hd-top  { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .hd-eye  { color: #22d3ee; font-size: 10px; letter-spacing: 4px; }
+  .hd-line { flex: 1; height: 1px; background: linear-gradient(90deg,rgba(34,211,238,.4),transparent); }
+  .hd-ver  { color: #475569; font-size: 10px; letter-spacing: 2px; }
+  h1       { font-size: 22px; font-weight: 700; color: #f1f5f9; letter-spacing: -.5px; }
+  .hd-desc { color: #94a3b8; font-size: 12px; line-height: 1.6; margin-top: 8px; max-width: 1000px; }
+
+  /* CONTROLS */
+  .controls {
+    display: flex; gap: 12px; margin: 16px 0;
+    flex-wrap: wrap; align-items: center;
+    padding: 10px 14px;
+    background: rgba(15,25,45,.5);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 6px;
+  }
+  .ctrl-sep { color: #64748b; font-size: 9px; letter-spacing: 2px; }
+  .ctrl-divider { width: 1px; height: 20px; background: rgba(255,255,255,.1); margin: 0 6px; }
+
+  .ctrl-btn {
+    padding: 5px 11px;
+    border-radius: 4px; cursor: pointer;
+    font-family: inherit; font-size: 10px; letter-spacing: 1.5px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: transparent; color: #94a3b8;
+    transition: all .15s;
+  }
+  .ctrl-btn:hover { filter: brightness(1.2); }
+  .ctrl-btn.active-scope {
+    background: rgba(34,211,238,.15);
+    border-color: #22d3ee; color: #22d3ee;
+  }
+
+  .type-btn {
+    padding: 5px 10px;
+    border-radius: 4px; cursor: pointer;
+    font-family: inherit; font-size: 10px; letter-spacing: 1.5px;
+    border: 1px solid rgba(255,255,255,.1);
+    background: transparent; color: #475569;
+    display: flex; align-items: center; gap: 6px;
+    transition: all .15s;
+  }
+  .type-btn .line-preview { width: 14px; height: 2px; }
+
+  #clearBtn {
+    margin-left: auto;
+    padding: 5px 11px; border-radius: 4px; cursor: pointer;
+    font-family: inherit; font-size: 10px; letter-spacing: 1.5px;
+    background: rgba(244,114,182,.1); border: 1px solid #f472b6; color: #f472b6;
+    display: none;
+  }
+  #clearBtn.visible { display: block; }
+
+  /* GRAPH */
+  .graph-wrap {
+    background: rgba(15,25,45,.4);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 8px;
+    overflow-x: auto;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .graph-wrap svg { display: block; background: transparent; }
+
+  /* SVG nodes — cursor */
+  .node-g { cursor: pointer; transition: opacity .2s; }
+
+  /* BOTTOM PANELS */
+  .bottom { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+
+  .panel {
+    background: rgba(15,25,45,.6);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 7px;
+    padding: 16px 18px;
+    min-height: 200px;
+  }
+
+  .panel-empty { color: #64748b; font-size: 11px; text-align: center; padding: 40px 0; }
+
+  /* Detail panel */
+  .det-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .det-icon {
+    width: 36px; height: 36px; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0; border: 1px solid;
+  }
+  .det-meta { flex: 1; }
+  .det-tag  { font-size: 9px; letter-spacing: 2px; font-weight: 700; }
+  .det-name { color: #f1f5f9; font-size: 14px; font-weight: 600; }
+  .det-counts { display: flex; gap: 10px; }
+  .det-count  { text-align: center; }
+  .det-count .val { font-size: 14px; font-weight: 700; }
+  .det-count .lbl { color: #64748b; font-size: 8px; letter-spacing: 1.5px; }
+
+  .dep-cols  { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dep-col-lbl { font-size: 9px; letter-spacing: 2px; margin-bottom: 6px; }
+  .dep-item {
+    padding: 6px 9px; border-radius: 3px; cursor: pointer;
+    border-left: 2px solid; margin-bottom: 4px;
+    transition: filter .15s;
+  }
+  .dep-item:hover { filter: brightness(1.15); }
+  .dep-item .di-name { color: #cbd5e1; font-size: 10.5px; font-weight: 600; }
+  .dep-item .di-desc { color: #64748b; font-size: 9px; margin-top: 1px; }
+  .dep-none  { color: #475569; font-size: 10px; font-style: italic; }
+
+  /* Topology panel */
+  .topo-lbl { color: #a78bfa; font-size: 9px; letter-spacing: 3px; font-weight: 700; margin-bottom: 12px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 14px; }
+  .stat-box  { padding: 8px 10px; border-radius: 4px; text-align: center; border: 1px solid; }
+  .stat-box .sv { font-size: 18px; font-weight: 700; }
+  .stat-box .sl { font-size: 9px; letter-spacing: 2px; font-weight: 600; margin-top: 1px; }
+  .stat-box .ss { color: #64748b; font-size: 8px; margin-top: 1px; }
+
+  .hubs-lbl { color: #64748b; font-size: 9px; letter-spacing: 2px; margin-bottom: 6px; }
+  .hub-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 8px; border-radius: 3px; cursor: pointer;
+    margin-bottom: 3px; border-left: 2px solid;
+    background: rgba(167,139,250,.05);
+    transition: filter .15s;
+  }
+  .hub-row:hover { filter: brightness(1.15); }
+  .hub-idx  { color: #64748b; font-size: 9px; width: 14px; }
+  .hub-name { color: #cbd5e1; font-size: 10.5px; flex: 1; }
+  .hub-deg  { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 2px; }
+
+  /* LEGEND */
+  .legend {
+    margin-top: 14px; padding: 10px 14px;
+    background: rgba(15,25,45,.4);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 6px;
+    display: flex; gap: 24px; flex-wrap: wrap; align-items: center;
+  }
+  .leg-item { display: flex; align-items: center; gap: 8px; }
+  .leg-line { width: 30px; height: 10px; position: relative; }
+  .leg-line svg { position: absolute; top: 0; left: 0; }
+  .leg-label { font-size: 10px; letter-spacing: 1.5px; font-weight: 700; }
+  .leg-desc  { color: #64748b; font-size: 10px; }
+</style>
+</head>
+<body>
+<div class="root">
+
+  <!-- HEADER -->
+  <div style="margin-bottom:20px">
+    <div class="hd-top">
+      <span class="hd-eye">◈ MAPA DE DEPENDENCIAS · GRAFO DE ARTEFACTOS</span>
+      <div class="hd-line"></div>
+      <span class="hd-ver">v2.0 · Geotech</span>
+    </div>
+    <h1 id="mainTitle">Flujo de Información del Proyecto</h1>
+    <p class="hd-desc">
+      Haz clic en un artefacto para aislar sus dependencias ascendentes y descendentes. Cada arista representa
+      una relación explícita que se traducirá en clave foránea, validación de precedencia o trigger automático
+      en la aplicación.
+    </p>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <span class="ctrl-sep">ALCANCE</span>
+    <button class="ctrl-btn active-scope" data-scope="all">TODAS</button>
+    <button class="ctrl-btn" data-scope="cross">INTER-FASE</button>
+    <button class="ctrl-btn" data-scope="intra">INTRA-FASE</button>
+    <div class="ctrl-divider"></div>
+    <span class="ctrl-sep">TIPO</span>
+    <button class="type-btn active-type" data-type="hard" id="tb-hard">
+      <span class="line-preview" style="background:#22d3ee"></span>BLOQUEANTE
+    </button>
+    <button class="type-btn active-type" data-type="soft" id="tb-soft">
+      <span class="line-preview" style="background:#a78bfa"></span>ALIMENTA
+    </button>
+    <button class="type-btn active-type" data-type="feedback" id="tb-feedback">
+      <span class="line-preview" style="background:#f472b6"></span>BUCLE
+    </button>
+    <button id="clearBtn">✕ LIMPIAR SELECCIÓN</button>
+  </div>
+
+  <!-- GRAPH -->
+  <div class="graph-wrap">
+    <svg id="dag" style="min-width:100%"></svg>
+  </div>
+
+  <!-- BOTTOM -->
+  <div class="bottom">
+    <div class="panel" id="detailPanel">
+      <div class="panel-empty">▸ Selecciona un artefacto en el grafo para ver sus dependencias</div>
+    </div>
+    <div class="panel" id="topoPanel"></div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend" id="legend"></div>
+
+</div>
+
+<script>
+/* ═══════════════ DATA ═══════════════════════════════════════ */
+const APPROACHES = {
+  predictive: { color:"#22d3ee", label:"PRED", symbol:"◆" },
+  hybrid:     { color:"#fbbf24", label:"HYB",  symbol:"◈" },
+  adaptive:   { color:"#34d399", label:"AGL",  symbol:"≋" },
+};
+
+const DEP_TYPES = {
+  hard:     { color:"#22d3ee", label:"BLOQUEANTE", desc:"Sin predecesor no se puede iniciar" },
+  soft:     { color:"#a78bfa", label:"ALIMENTA",   desc:"Nutre información sin bloquear" },
+  feedback: { color:"#f472b6", label:"BUCLE",      desc:"Iteración con retroalimentación" },
+};
+
+const artifacts = [
+  // F1
+  { id:"RFP-ANALYSIS",  name:"Análisis RFP",         phase:"F1", approach:"hybrid",     col:0, row:0 },
+  { id:"COMPLIANCE-MTX",name:"Matriz Cumplimiento",   phase:"F1", approach:"hybrid",     col:0, row:1 },
+  { id:"TECH-PROPOSAL", name:"Propuesta Técnica",     phase:"F1", approach:"hybrid",     col:0, row:2 },
+  { id:"COST-MODEL",    name:"Modelo Económico",      phase:"F1", approach:"hybrid",     col:0, row:3 },
+  { id:"RISK-REG-BID",  name:"Riesgos de Oferta",     phase:"F1", approach:"hybrid",     col:0, row:4 },
+  { id:"GONOGO",        name:"Go/No-Go",              phase:"F1", approach:"hybrid",     col:0, row:5 },
+  // F2
+  { id:"CONTRACT",  name:"Contrato",            phase:"F2", approach:"predictive", col:1, row:0 },
+  { id:"CHARTER",   name:"Project Charter",     phase:"F2", approach:"predictive", col:1, row:1 },
+  { id:"STK-REG",   name:"Registro Interesados",phase:"F2", approach:"predictive", col:1, row:2 },
+  { id:"PROJ-CODE", name:"Código ERP",           phase:"F2", approach:"predictive", col:1, row:3 },
+  { id:"KICKOFF",   name:"Acta Kick-off",        phase:"F2", approach:"predictive", col:1, row:4 },
+  // F3
+  { id:"WBS",       name:"EDT/WBS",              phase:"F3", approach:"predictive", col:2, row:0 },
+  { id:"SCHED-BL",  name:"Cronograma Base",      phase:"F3", approach:"predictive", col:2, row:1 },
+  { id:"COST-BL",   name:"Presupuesto (BAC)",    phase:"F3", approach:"predictive", col:2, row:2 },
+  { id:"RISK-REG",  name:"Matriz P×I",           phase:"F3", approach:"predictive", col:2, row:3 },
+  { id:"HSE-PLAN",  name:"Plan HSE",             phase:"F3", approach:"predictive", col:2, row:4 },
+  { id:"QUAL-PLAN", name:"Plan QC/QA",           phase:"F3", approach:"predictive", col:2, row:5 },
+  { id:"PROC-PLAN", name:"Plan Adquisiciones",   phase:"F3", approach:"predictive", col:2, row:6 },
+  { id:"COMM-PLAN", name:"Plan Comunicaciones",  phase:"F3", approach:"predictive", col:2, row:7 },
+  // F4
+  { id:"SOND-LOG",     name:"Bitácora Sondeo",  phase:"F4", approach:"hybrid", col:3, row:0 },
+  { id:"SPT-REG",      name:"Registro SPT",     phase:"F4", approach:"hybrid", col:3, row:1 },
+  { id:"CPT-REG",      name:"Registro CPTu",    phase:"F4", approach:"hybrid", col:3, row:2 },
+  { id:"KANBAN-SOND",  name:"Kanban Sondeos",   phase:"F4", approach:"hybrid", col:3, row:3 },
+  { id:"DAILY-REP",    name:"Parte Diario",     phase:"F4", approach:"hybrid", col:3, row:4 },
+  { id:"HSE-LOG",      name:"Registros HSE",    phase:"F4", approach:"hybrid", col:3, row:5 },
+  { id:"EVM-WK",       name:"Dashboard EVM",    phase:"F4", approach:"hybrid", col:3, row:6 },
+  { id:"CHAIN-CUSTODY",name:"Cadena Custodia",  phase:"F4", approach:"hybrid", col:3, row:7 },
+  // F5
+  { id:"LAB-PLAN",   name:"Plan Ensayos",   phase:"F5", approach:"hybrid", col:4, row:0 },
+  { id:"LAB-KANBAN", name:"Kanban Muestras",phase:"F5", approach:"hybrid", col:4, row:1 },
+  { id:"TEST-REP",   name:"Reporte Ensayo", phase:"F5", approach:"hybrid", col:4, row:2 },
+  { id:"LAB-QC",     name:"QC Laboratorio", phase:"F5", approach:"hybrid", col:4, row:3 },
+  { id:"PARAM-DB",   name:"BD Parámetros",  phase:"F5", approach:"hybrid", col:4, row:4 },
+  // F6
+  { id:"HYP-BACKLOG",  name:"Backlog Hipótesis",      phase:"F6", approach:"adaptive", col:5, row:0 },
+  { id:"STRAT-PROF",   name:"Perfiles Estratigráficos",phase:"F6", approach:"adaptive", col:5, row:1 },
+  { id:"GEO-MODEL",    name:"Modelo Geotécnico",       phase:"F6", approach:"adaptive", col:5, row:2 },
+  { id:"DESIGN-PARAM", name:"Parámetros Diseño",       phase:"F6", approach:"adaptive", col:5, row:3 },
+  { id:"ANAL-MEMOS",   name:"Memorias Análisis",       phase:"F6", approach:"adaptive", col:5, row:4 },
+  { id:"REV-LOG",      name:"Bitácora Revisión",       phase:"F6", approach:"adaptive", col:5, row:5 },
+  // F7
+  { id:"REP-INDEX",    name:"Índice Informe",       phase:"F7", approach:"hybrid", col:6, row:0 },
+  { id:"DELIV-KANBAN", name:"Kanban Secciones",     phase:"F7", approach:"hybrid", col:6, row:1 },
+  { id:"FINAL-REP",    name:"Informe Final",         phase:"F7", approach:"hybrid", col:6, row:2 },
+  { id:"DRAWINGS",     name:"Planos",               phase:"F7", approach:"hybrid", col:6, row:3 },
+  { id:"CALC-MEM",     name:"Memorias Cálculo",     phase:"F7", approach:"hybrid", col:6, row:4 },
+  { id:"CLIENT-COMM",  name:"Comentarios Cliente",  phase:"F7", approach:"hybrid", col:6, row:5 },
+  { id:"EXEC-PRES",    name:"Presentación Ejecutiva",phase:"F7", approach:"hybrid", col:6, row:6 },
+  // F8
+  { id:"BILL-PLAN",  name:"Plan Facturación",     phase:"F8", approach:"predictive", col:7, row:0 },
+  { id:"PROG-ACT",   name:"Acta Avance",          phase:"F8", approach:"predictive", col:7, row:1 },
+  { id:"INVOICE",    name:"Factura",              phase:"F8", approach:"predictive", col:7, row:2 },
+  { id:"COMPL-CERT", name:"Certificación Cumplim.",phase:"F8",approach:"predictive", col:7, row:3 },
+  { id:"PAZ-SALVO",  name:"Paz y Salvo",          phase:"F8", approach:"predictive", col:7, row:4 },
+  // F9
+  { id:"CLOSE-ACT", name:"Acta Cierre",          phase:"F9", approach:"hybrid", col:8, row:0 },
+  { id:"PERF-REP",  name:"Informe Desempeño",    phase:"F9", approach:"hybrid", col:8, row:1 },
+  { id:"RETRO",     name:"Retrospectiva",        phase:"F9", approach:"hybrid", col:8, row:2 },
+  { id:"LL-REG",    name:"Lecciones Aprendidas", phase:"F9", approach:"hybrid", col:8, row:3 },
+  { id:"DOSSIER",   name:"Dossier Proyecto",     phase:"F9", approach:"hybrid", col:8, row:4 },
+  { id:"CSAT-SURV", name:"Encuesta CSAT",        phase:"F9", approach:"hybrid", col:8, row:5 },
+];
+
+const dependencies = [
+  // F1 interna
+  { from:"RFP-ANALYSIS",   to:"COMPLIANCE-MTX", type:"hard",     desc:"Requisitos extraídos" },
+  { from:"RFP-ANALYSIS",   to:"RISK-REG-BID",   type:"hard",     desc:"Riesgos contractuales" },
+  { from:"COMPLIANCE-MTX", to:"TECH-PROPOSAL",  type:"hard",     desc:"Estructura respuesta" },
+  { from:"TECH-PROPOSAL",  to:"COST-MODEL",     type:"hard",     desc:"Alcance a costear" },
+  { from:"COST-MODEL",     to:"GONOGO",         type:"hard",     desc:"Margen para decisión" },
+  { from:"RISK-REG-BID",   to:"GONOGO",         type:"hard",     desc:"Exposición al riesgo" },
+  { from:"COMPLIANCE-MTX", to:"GONOGO",         type:"hard",     desc:"% cumplimiento" },
+  // F1→F2
+  { from:"GONOGO",         to:"CONTRACT",       type:"hard",     desc:"Oferta ganadora" },
+  { from:"TECH-PROPOSAL",  to:"CONTRACT",       type:"hard",     desc:"Anexo técnico" },
+  { from:"COST-MODEL",     to:"CONTRACT",       type:"hard",     desc:"Valor y forma de pago" },
+  // F2 interna
+  { from:"CONTRACT",  to:"CHARTER",   type:"hard", desc:"Marco contractual" },
+  { from:"CONTRACT",  to:"PROJ-CODE", type:"hard", desc:"Apertura contable" },
+  { from:"CHARTER",   to:"STK-REG",   type:"hard", desc:"Interesados identificados" },
+  { from:"CHARTER",   to:"KICKOFF",   type:"hard", desc:"Autorización inicio" },
+  { from:"STK-REG",   to:"KICKOFF",   type:"soft", desc:"Convocatoria" },
+  // F1→F3
+  { from:"TECH-PROPOSAL", to:"WBS",      type:"hard", desc:"Alcance base" },
+  { from:"COST-MODEL",    to:"COST-BL",  type:"hard", desc:"BAC contractual" },
+  { from:"RISK-REG-BID",  to:"RISK-REG", type:"soft", desc:"Riesgos iniciales" },
+  // F2→F3
+  { from:"CHARTER",   to:"WBS",       type:"hard", desc:"Objetivos y alcance" },
+  { from:"STK-REG",   to:"COMM-PLAN", type:"hard", desc:"Audiencias" },
+  { from:"CONTRACT",  to:"PROC-PLAN", type:"hard", desc:"Obligaciones compra" },
+  { from:"CONTRACT",  to:"BILL-PLAN", type:"hard", desc:"Hitos de pago" },
+  // F3 interna
+  { from:"WBS",      to:"SCHED-BL",  type:"hard", desc:"Paquetes a programar" },
+  { from:"WBS",      to:"COST-BL",   type:"hard", desc:"Paquetes a costear" },
+  { from:"WBS",      to:"RISK-REG",  type:"hard", desc:"Riesgos por paquete" },
+  { from:"WBS",      to:"QUAL-PLAN", type:"hard", desc:"Criterios por paquete" },
+  { from:"WBS",      to:"PROC-PLAN", type:"hard", desc:"Adquisiciones por paquete" },
+  { from:"SCHED-BL", to:"COST-BL",   type:"hard", desc:"Distribución temporal" },
+  { from:"RISK-REG", to:"COST-BL",   type:"soft", desc:"Reserva contingencia" },
+  { from:"HSE-PLAN", to:"QUAL-PLAN", type:"soft", desc:"Integración HSE-QA" },
+  // F3→F4
+  { from:"SCHED-BL", to:"KANBAN-SOND", type:"hard", desc:"Sondeos programados" },
+  { from:"SCHED-BL", to:"EVM-WK",      type:"hard", desc:"PV base" },
+  { from:"COST-BL",  to:"EVM-WK",      type:"hard", desc:"Baseline de costo" },
+  { from:"HSE-PLAN", to:"HSE-LOG",     type:"hard", desc:"Procedimientos aplicados" },
+  { from:"QUAL-PLAN",to:"SOND-LOG",    type:"soft", desc:"Puntos inspección" },
+  { from:"RISK-REG", to:"DAILY-REP",   type:"soft", desc:"Riesgos a monitorear" },
+  // F4 interna
+  { from:"KANBAN-SOND",  to:"SOND-LOG",      type:"hard", desc:"Sondeos activados" },
+  { from:"SOND-LOG",     to:"SPT-REG",       type:"hard", desc:"Ensayos in situ" },
+  { from:"SOND-LOG",     to:"CPT-REG",       type:"soft", desc:"Complemento CPTu" },
+  { from:"SOND-LOG",     to:"CHAIN-CUSTODY", type:"hard", desc:"Muestras tomadas" },
+  { from:"SOND-LOG",     to:"DAILY-REP",     type:"hard", desc:"Avance diario" },
+  { from:"DAILY-REP",    to:"EVM-WK",        type:"hard", desc:"EV / AC semanal" },
+  { from:"HSE-LOG",      to:"DAILY-REP",     type:"soft", desc:"Eventos HSE" },
+  // F4→F5
+  { from:"CHAIN-CUSTODY",to:"LAB-PLAN", type:"hard", desc:"Muestras recibidas" },
+  { from:"SOND-LOG",     to:"LAB-PLAN", type:"hard", desc:"Unidades geotécnicas" },
+  { from:"QUAL-PLAN",    to:"LAB-QC",   type:"hard", desc:"Protocolos QC" },
+  // F5 interna
+  { from:"LAB-PLAN",  to:"LAB-KANBAN", type:"hard", desc:"Backlog priorizado" },
+  { from:"LAB-KANBAN",to:"TEST-REP",   type:"hard", desc:"Ensayos ejecutados" },
+  { from:"LAB-QC",    to:"TEST-REP",   type:"hard", desc:"Validación QC" },
+  { from:"TEST-REP",  to:"PARAM-DB",   type:"hard", desc:"Parámetros consolidados" },
+  // F4+F5→F6
+  { from:"SOND-LOG",  to:"STRAT-PROF",  type:"hard", desc:"Estratigrafía campo" },
+  { from:"SPT-REG",   to:"STRAT-PROF",  type:"hard", desc:"Resistencia in situ" },
+  { from:"CPT-REG",   to:"STRAT-PROF",  type:"hard", desc:"Clasificación SBT" },
+  { from:"PARAM-DB",  to:"DESIGN-PARAM",type:"hard", desc:"Parámetros laboratorio" },
+  { from:"PARAM-DB",  to:"GEO-MODEL",   type:"hard", desc:"Propiedades por unidad" },
+  // F6 interna
+  { from:"HYP-BACKLOG", to:"GEO-MODEL",    type:"hard",     desc:"Hipótesis a validar" },
+  { from:"STRAT-PROF",  to:"GEO-MODEL",    type:"hard",     desc:"Geometría base" },
+  { from:"GEO-MODEL",   to:"DESIGN-PARAM", type:"hard",     desc:"Contexto del modelo" },
+  { from:"GEO-MODEL",   to:"ANAL-MEMOS",   type:"hard",     desc:"Base para análisis" },
+  { from:"DESIGN-PARAM",to:"ANAL-MEMOS",   type:"hard",     desc:"Parámetros de cálculo" },
+  { from:"ANAL-MEMOS",  to:"REV-LOG",      type:"hard",     desc:"QC técnico" },
+  { from:"REV-LOG",     to:"GEO-MODEL",    type:"feedback", desc:"Iteración" },
+  { from:"REV-LOG",     to:"HYP-BACKLOG",  type:"feedback", desc:"Nuevas hipótesis" },
+  // F6→F7
+  { from:"GEO-MODEL",   to:"FINAL-REP", type:"hard", desc:"Modelo central" },
+  { from:"DESIGN-PARAM",to:"FINAL-REP", type:"hard", desc:"Tabla parámetros" },
+  { from:"ANAL-MEMOS",  to:"CALC-MEM",  type:"hard", desc:"Memorias técnicas" },
+  { from:"STRAT-PROF",  to:"DRAWINGS",  type:"hard", desc:"Perfiles gráficos" },
+  { from:"GEO-MODEL",   to:"DRAWINGS",  type:"hard", desc:"Zonificación" },
+  // F3→F7
+  { from:"CONTRACT",  to:"REP-INDEX",    type:"hard", desc:"Estructura contractual" },
+  { from:"QUAL-PLAN", to:"DELIV-KANBAN", type:"hard", desc:"Flujo QC/QA" },
+  // F7 interna
+  { from:"REP-INDEX",   to:"DELIV-KANBAN", type:"hard",     desc:"Secciones a producir" },
+  { from:"DELIV-KANBAN",to:"FINAL-REP",    type:"hard",     desc:"Secciones aprobadas" },
+  { from:"DRAWINGS",    to:"FINAL-REP",    type:"hard",     desc:"Anexo gráfico" },
+  { from:"CALC-MEM",    to:"FINAL-REP",    type:"hard",     desc:"Anexo técnico" },
+  { from:"FINAL-REP",   to:"CLIENT-COMM",  type:"hard",     desc:"Envío a revisión" },
+  { from:"CLIENT-COMM", to:"FINAL-REP",    type:"feedback", desc:"Ciclo de comentarios" },
+  { from:"FINAL-REP",   to:"EXEC-PRES",    type:"hard",     desc:"Síntesis ejecutiva" },
+  // F4→F8
+  { from:"EVM-WK",  to:"PROG-ACT",   type:"hard", desc:"% avance físico" },
+  { from:"HSE-LOG", to:"COMPL-CERT", type:"hard", desc:"Cumplimiento HSE" },
+  { from:"LAB-QC",  to:"COMPL-CERT", type:"soft", desc:"Cumplimiento QC" },
+  // F3→F8
+  { from:"BILL-PLAN",to:"PROG-ACT", type:"hard", desc:"Hitos contractuales" },
+  // F8 interna
+  { from:"PROG-ACT",  to:"INVOICE",   type:"hard", desc:"Habilita facturación" },
+  { from:"COMPL-CERT",to:"INVOICE",   type:"hard", desc:"Anexos obligatorios" },
+  { from:"INVOICE",   to:"PAZ-SALVO", type:"hard", desc:"Todas cobradas" },
+  // F7→F8
+  { from:"FINAL-REP",to:"PROG-ACT", type:"hard", desc:"Entrega = hito" },
+  // F7→F9
+  { from:"FINAL-REP",  to:"CLOSE-ACT",  type:"hard", desc:"Alcance cumplido" },
+  { from:"FINAL-REP",  to:"DOSSIER",    type:"hard", desc:"Activo documental" },
+  { from:"CLIENT-COMM",to:"CSAT-SURV",  type:"soft", desc:"Retroalimentación" },
+  // F4+F6→F9
+  { from:"EVM-WK",  to:"PERF-REP", type:"hard", desc:"Desempeño histórico" },
+  { from:"RISK-REG",to:"PERF-REP", type:"soft", desc:"Riesgos materializados" },
+  // F8→F9
+  { from:"PAZ-SALVO",to:"CLOSE-ACT", type:"hard", desc:"Cierre económico" },
+  // F9 interna
+  { from:"CLOSE-ACT",to:"DOSSIER",  type:"hard", desc:"Archivo oficial" },
+  { from:"PERF-REP", to:"RETRO",    type:"hard", desc:"Datos para retro" },
+  { from:"CSAT-SURV",to:"RETRO",    type:"soft", desc:"Voz del cliente" },
+  { from:"RETRO",    to:"LL-REG",   type:"hard", desc:"Lecciones estructuradas" },
+  { from:"LL-REG",   to:"DOSSIER",  type:"hard", desc:"Archivo de conocimiento" },
+];
+
+/* ═══════════════ LAYOUT CONSTANTS ═══════════════════════════ */
+const COL_W = 150, ROW_H = 38, PAD_X = 24, PAD_Y = 80;
+const PHASECOLS = ["F1","F2","F3","F4","F5","F6","F7","F8","F9"];
+const maxRow = Math.max(...artifacts.map(a=>a.row));
+const SVG_W  = PAD_X*2 + PHASECOLS.length * COL_W;
+const SVG_H  = PAD_Y + (maxRow+1)*ROW_H + 40;
+
+/* ═══════════════ LOOKUPS ════════════════════════════════════ */
+const artById = {};
+artifacts.forEach(a => artById[a.id] = a);
+
+/* degree maps */
+const inDeg={}, outDeg={};
+artifacts.forEach(a=>{ inDeg[a.id]=0; outDeg[a.id]=0; });
+dependencies.forEach(d=>{
+  outDeg[d.from]=(outDeg[d.from]||0)+1;
+  inDeg[d.to]=(inDeg[d.to]||0)+1;
+});
+const sources = artifacts.filter(a=>inDeg[a.id]===0).length;
+const sinks   = artifacts.filter(a=>outDeg[a.id]===0).length;
+const topHubs = [...artifacts].map(a=>({...a,deg:inDeg[a.id]+outDeg[a.id]}))
+  .sort((a,b)=>b.deg-a.deg).slice(0,5);
+
+/* ═══════════════ STATE ══════════════════════════════════════ */
+let selected  = null;
+let scopeFilter = "all";
+let showType = { hard:true, soft:true, feedback:true };
+
+/* ═══════════════ HELPERS ════════════════════════════════════ */
+function nodePos(a){
+  return {
+    x: PAD_X + a.col*COL_W + COL_W/2,
+    y: PAD_Y + a.row*ROW_H + ROW_H/2,
+  };
+}
+
+function makePath(from, to){
+  const p1=nodePos(from), p2=nodePos(to);
+  const dx=p2.x-p1.x;
+  const c1x=p1.x+Math.abs(dx)*0.4;
+  const c2x=p2.x-Math.abs(dx)*0.4;
+  return `M ${p1.x+55} ${p1.y} C ${c1x} ${p1.y}, ${c2x} ${p2.y}, ${p2.x-55} ${p2.y}`;
+}
+
+function svgEl(tag, attrs){
+  const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+  return el;
+}
+
+function isDepVisible(d){
+  if(!showType[d.type]) return false;
+  if(scopeFilter==="cross" && artById[d.from].phase===artById[d.to].phase) return false;
+  if(scopeFilter==="intra" && artById[d.from].phase!==artById[d.to].phase) return false;
+  if(selected) return d.from===selected||d.to===selected;
+  return true;
+}
+
+/* ═══════════════ BUILD SVG ══════════════════════════════════ */
+function buildSVG(){
+  const svg = document.getElementById('dag');
+  svg.innerHTML = '';
+  svg.setAttribute('width', SVG_W);
+  svg.setAttribute('height', SVG_H);
+  svg.setAttribute('viewBox', `0 0 ${SVG_W} ${SVG_H}`);
+
+  /* defs: arrows + glow */
+  const defs = svgEl('defs', {});
+  Object.entries(DEP_TYPES).forEach(([k,t])=>{
+    const m=svgEl('marker',{id:`arrow-${k}`,viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'6',markerHeight:'6',orient:'auto-start-reverse'});
+    const p=svgEl('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:t.color});
+    m.appendChild(p); defs.appendChild(m);
+  });
+  const filt=svgEl('filter',{id:'glow'});
+  const blur=svgEl('feGaussianBlur',{stdDeviation:'2.5',result:'coloredBlur'});
+  const merge=svgEl('feMerge',{});
+  const mn1=svgEl('feMergeNode',{in:'coloredBlur'});
+  const mn2=svgEl('feMergeNode',{in:'SourceGraphic'});
+  merge.appendChild(mn1); merge.appendChild(mn2);
+  filt.appendChild(blur); filt.appendChild(merge);
+  defs.appendChild(filt);
+  svg.appendChild(defs);
+
+  /* relatedIds */
+  let relatedIds=null;
+  if(selected){
+    relatedIds=new Set([selected]);
+    dependencies.forEach(d=>{
+      if(d.from===selected) relatedIds.add(d.to);
+      if(d.to===selected)   relatedIds.add(d.from);
+    });
+  }
+
+  /* Phase columns */
+  PHASECOLS.forEach((p,i)=>{
+    const artsInPhase=artifacts.filter(a=>a.phase===p);
+    const approach=APPROACHES[artsInPhase[0]?.approach||'predictive'];
+    const g=svgEl('g',{});
+
+    const rect=svgEl('rect',{x:PAD_X+i*COL_W,y:40,width:COL_W,height:SVG_H-60,fill:approach.color,opacity:'0.025'});
+    const line=svgEl('line',{x1:PAD_X+i*COL_W+.5,x2:PAD_X+i*COL_W+.5,y1:40,y2:SVG_H-20,stroke:approach.color,'stroke-opacity':'0.12','stroke-dasharray':'3,4'});
+
+    const t1=svgEl('text',{x:PAD_X+i*COL_W+COL_W/2,y:22,fill:approach.color,'font-size':'10','font-family':'inherit','font-weight':'700','letter-spacing':'3','text-anchor':'middle'});
+    t1.textContent=`${approach.symbol} ${p}`;
+
+    const t2=svgEl('text',{x:PAD_X+i*COL_W+COL_W/2,y:36,fill:'#64748b','font-size':'8','font-family':'inherit','letter-spacing':'2','text-anchor':'middle'});
+    t2.textContent=`${artsInPhase.length} artefactos`;
+
+    g.appendChild(rect); g.appendChild(line); g.appendChild(t1); g.appendChild(t2);
+    svg.appendChild(g);
+  });
+
+  /* Right border */
+  const rLine=svgEl('line',{x1:PAD_X+PHASECOLS.length*COL_W+.5,x2:PAD_X+PHASECOLS.length*COL_W+.5,y1:40,y2:SVG_H-20,stroke:'#22d3ee','stroke-opacity':'0.12','stroke-dasharray':'3,4'});
+  svg.appendChild(rLine);
+
+  /* Edges */
+  dependencies.forEach((d,i)=>{
+    if(!isDepVisible(d)) return;
+    const from=artById[d.from], to=artById[d.to];
+    const t=DEP_TYPES[d.type];
+    const isHi=selected&&(d.from===selected||d.to===selected);
+    const attrs={
+      d: makePath(from,to),
+      fill: 'none',
+      stroke: t.color,
+      'stroke-width': isHi?2:1,
+      'stroke-opacity': selected?(isHi?0.9:0.06):0.35,
+      'marker-end': `url(#arrow-${d.type})`,
+    };
+    if(d.type==='feedback') attrs['stroke-dasharray']='4,3';
+    if(isHi) attrs['filter']='url(#glow)';
+    const path=svgEl('path',attrs);
+    svg.appendChild(path);
+  });
+
+  /* Nodes */
+  artifacts.forEach(a=>{
+    const p=nodePos(a);
+    const approach=APPROACHES[a.approach];
+    const isSel=selected===a.id;
+    const isRel=relatedIds&&relatedIds.has(a.id);
+    const isDim=selected&&!isRel;
+
+    const g=svgEl('g',{'data-artid':a.id});
+    g.style.cursor='pointer';
+    g.style.opacity=isDim?'0.2':'1';
+    g.style.transition='opacity .2s';
+
+    const rect=svgEl('rect',{
+      x:p.x-55, y:p.y-13, width:110, height:26, rx:4,
+      fill: isSel?approach.color:'rgba(15,25,45,0.95)',
+      stroke: approach.color,
+      'stroke-width': isSel?2:1,
+      'stroke-opacity': isSel?1:(isRel?0.9:0.5),
+    });
+    if(isSel) rect.setAttribute('filter','url(#glow)');
+
+    const text=svgEl('text',{
+      x:p.x, y:p.y+3.5,
+      fill: isSel?'#070d1a':'#e2e8f0',
+      'font-size':'9.5',
+      'font-family':'inherit',
+      'font-weight': isSel?'700':'500',
+      'text-anchor':'middle',
+    });
+    text.textContent=a.name;
+
+    g.appendChild(rect); g.appendChild(text);
+    svg.appendChild(g);
+  });
+}
+
+/* ═══════════════ BUILD DETAIL PANEL ════════════════════════ */
+function buildDetail(){
+  const panel=document.getElementById('detailPanel');
+  if(!selected){
+    panel.style.borderColor='rgba(255,255,255,.08)';
+    panel.innerHTML='<div class="panel-empty">▸ Selecciona un artefacto en el grafo para ver sus dependencias</div>';
+    return;
+  }
+  const art=artById[selected];
+  const a=APPROACHES[art.approach];
+  panel.style.borderColor=a.color+'60';
+
+  const ins=dependencies.filter(d=>d.to===selected);
+  const outs=dependencies.filter(d=>d.from===selected);
+
+  const inHTML=ins.length===0
+    ?'<div class="dep-none">◇ Artefacto raíz / fuente</div>'
+    :ins.map(d=>{
+      const src=artById[d.from];
+      const t=DEP_TYPES[d.type];
+      return `<div class="dep-item" data-nav="${d.from}" style="background:rgba(34,211,238,.05);border-left-color:${t.color}">
+        <div class="di-name">${src.phase} · ${src.name}</div>
+        <div class="di-desc">${d.desc}</div>
+      </div>`;
+    }).join('');
+
+  const outHTML=outs.length===0
+    ?'<div class="dep-none">◇ Artefacto terminal / sumidero</div>'
+    :outs.map(d=>{
+      const tgt=artById[d.to];
+      const t=DEP_TYPES[d.type];
+      return `<div class="dep-item" data-nav="${d.to}" style="background:rgba(251,191,36,.05);border-left-color:${t.color}">
+        <div class="di-name">${tgt.phase} · ${tgt.name}</div>
+        <div class="di-desc">${d.desc}</div>
+      </div>`;
+    }).join('');
+
+  panel.innerHTML=`
+    <div class="det-head">
+      <div class="det-icon" style="background:${a.color}15;border-color:${a.color}50;color:${a.color}">◇</div>
+      <div class="det-meta">
+        <div class="det-tag" style="color:${a.color}">${art.phase} · ${art.id}</div>
+        <div class="det-name">${art.name}</div>
+      </div>
+      <div class="det-counts">
+        <div class="det-count">
+          <div class="val" style="color:#22d3ee">${inDeg[art.id]}</div>
+          <div class="lbl">ENTRADAS</div>
+        </div>
+        <div class="det-count">
+          <div class="val" style="color:#fbbf24">${outDeg[art.id]}</div>
+          <div class="lbl">SALIDAS</div>
+        </div>
+      </div>
+    </div>
+    <div class="dep-cols">
+      <div>
+        <div class="dep-col-lbl" style="color:#22d3ee">▸ ENTRADAS (${ins.length})</div>
+        ${inHTML}
+      </div>
+      <div>
+        <div class="dep-col-lbl" style="color:#fbbf24">▸ SALIDAS (${outs.length})</div>
+        ${outHTML}
+      </div>
+    </div>`;
+}
+
+/* ═══════════════ BUILD TOPO PANEL ══════════════════════════ */
+function buildTopo(){
+  const hubsHTML=topHubs.map((h,i)=>{
+    const a=APPROACHES[h.approach];
+    return `<div class="hub-row" data-nav="${h.id}" style="border-left-color:${a.color}">
+      <span class="hub-idx">${i+1}.</span>
+      <span class="hub-name">${h.phase} · ${h.name}</span>
+      <span class="hub-deg" style="color:${a.color};background:${a.color}15">${h.deg}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('topoPanel').innerHTML=`
+    <div class="topo-lbl">◉ TOPOLOGÍA DEL GRAFO</div>
+    <div class="stat-grid">
+      <div class="stat-box" style="background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.25)">
+        <div class="sv" style="color:#22d3ee">${sources}</div>
+        <div class="sl" style="color:#22d3ee">FUENTES</div>
+        <div class="ss">sin predecesor</div>
+      </div>
+      <div class="stat-box" style="background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.25)">
+        <div class="sv" style="color:#fbbf24">${sinks}</div>
+        <div class="sl" style="color:#fbbf24">SUMIDEROS</div>
+        <div class="ss">sin sucesor</div>
+      </div>
+      <div class="stat-box" style="background:rgba(167,139,250,.08);border-color:rgba(167,139,250,.25)">
+        <div class="sv" style="color:#a78bfa">${dependencies.length}</div>
+        <div class="sl" style="color:#a78bfa">ARISTAS</div>
+        <div class="ss">relaciones</div>
+      </div>
+    </div>
+    <div class="hubs-lbl">▸ HUBS (MAYOR CONECTIVIDAD)</div>
+    ${hubsHTML}`;
+}
+
+/* ═══════════════ BUILD LEGEND ═══════════════════════════════ */
+function buildLegend(){
+  document.getElementById('legend').innerHTML=Object.entries(DEP_TYPES).map(([k,t])=>`
+    <div class="leg-item">
+      <div class="leg-line">
+        <svg width="30" height="10" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="leg-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="${t.color}"/>
+            </marker>
+          </defs>
+          <line x1="0" y1="5" x2="26" y2="5" stroke="${t.color}" stroke-width="1.5"
+            ${k==='feedback'?'stroke-dasharray="3,2"':''}
+            marker-end="url(#leg-${k})"/>
+        </svg>
+      </div>
+      <span class="leg-label" style="color:${t.color}">${t.label}</span>
+      <span class="leg-desc">· ${t.desc}</span>
+    </div>`).join('');
+}
+
+/* ═══════════════ UPDATE TITLE ═══════════════════════════════ */
+function updateTitle(){
+  document.getElementById('mainTitle').textContent=
+    `Flujo de Información del Proyecto — ${artifacts.length} artefactos · ${dependencies.length} dependencias`;
+}
+
+/* ═══════════════ RENDER ══════════════════════════════════════ */
+function render(){
+  buildSVG();
+  buildDetail();
+  /* clearBtn visibility */
+  document.getElementById('clearBtn').classList.toggle('visible', !!selected);
+}
+
+/* ═══════════════ EVENTS ══════════════════════════════════════ */
+/* scope buttons */
+document.querySelectorAll('[data-scope]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    scopeFilter=btn.dataset.scope;
+    document.querySelectorAll('[data-scope]').forEach(b=>b.classList.remove('active-scope'));
+    btn.classList.add('active-scope');
+    render();
+  });
+});
+
+/* type toggle buttons */
+document.querySelectorAll('[data-type]').forEach(btn=>{
+  const k=btn.dataset.type;
+  const t=DEP_TYPES[k];
+  btn.style.background=`${t.color}15`;
+  btn.style.borderColor=t.color;
+  btn.style.color=t.color;
+  btn.addEventListener('click',()=>{
+    showType[k]=!showType[k];
+    if(showType[k]){
+      btn.style.background=`${t.color}15`;
+      btn.style.borderColor=t.color;
+      btn.style.color=t.color;
+    } else {
+      btn.style.background='transparent';
+      btn.style.borderColor='rgba(255,255,255,.1)';
+      btn.style.color='#475569';
+    }
+    render();
+  });
+});
+
+/* clear */
+document.getElementById('clearBtn').addEventListener('click',()=>{ selected=null; render(); });
+
+/* SVG node clicks + panel nav — event delegation */
+document.addEventListener('click', e=>{
+  /* SVG node */
+  const nodeG=e.target.closest('[data-artid]');
+  if(nodeG){
+    const id=nodeG.dataset.artid;
+    selected = selected===id ? null : id;
+    render(); return;
+  }
+  /* dep-item navigation in detail panel */
+  const navEl=e.target.closest('[data-nav]');
+  if(navEl){
+    selected=navEl.dataset.nav;
+    render(); return;
+  }
+  /* hub row */
+  const hubEl=e.target.closest('.hub-row[data-nav]');
+  if(hubEl){ selected=hubEl.dataset.nav; render(); }
+});
+
+/* ═══════════════ INIT ════════════════════════════════════════ */
+updateTitle();
+buildTopo();
+buildLegend();
+render();
+</script>
+</body>
+</html>

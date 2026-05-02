@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modelo ER — Geotech PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #070d1a;
+    min-height: 100vh;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    color: #e2e8f0;
+    padding: 24px 20px 56px;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(34,211,238,.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,.02) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .root { position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; }
+
+  /* HEADER */
+  .hd-top  { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .hd-eye  { color: #22d3ee; font-size: 10px; letter-spacing: 4px; }
+  .hd-line { flex: 1; height: 1px; background: linear-gradient(90deg,rgba(34,211,238,.4),transparent); }
+  .hd-ver  { color: #475569; font-size: 10px; letter-spacing: 2px; }
+  h1       { font-size: 22px; font-weight: 700; color: #f1f5f9; letter-spacing: -.5px; }
+  .hd-desc { color: #94a3b8; font-size: 12px; line-height: 1.6; margin-top: 8px; max-width: 1000px; }
+
+  /* STATS BAR */
+  .stats-bar { display: grid; grid-template-columns: repeat(5,1fr) 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .stat-chip {
+    padding: 10px 12px;
+    background: rgba(15,25,45,.6);
+    border-radius: 5px; border: 1px solid; border-left: 3px solid;
+    cursor: pointer; transition: all .2s;
+  }
+  .stat-chip:hover { filter: brightness(1.1); }
+  .stat-chip .sc-head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+  .stat-chip .sc-dot  { width: 6px; height: 6px; border-radius: 1px; }
+  .stat-chip .sc-lbl  { font-size: 9px; letter-spacing: 2px; font-weight: 700; }
+  .stat-chip .sc-val  { font-size: 18px; font-weight: 700; color: #f1f5f9; }
+  .stat-chip .sc-sub  { color: #64748b; font-size: 9px; margin-top: 1px; }
+
+  /* CONTROLS */
+  .controls {
+    display: flex; gap: 10px; margin-bottom: 16px;
+    align-items: center; flex-wrap: wrap;
+    padding: 10px 14px;
+    background: rgba(15,25,45,.5);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 6px;
+  }
+  .ctrl-sep  { color: #64748b; font-size: 9px; letter-spacing: 2px; }
+  .ctrl-div  { width: 1px; height: 20px; background: rgba(255,255,255,.1); margin: 0 6px; }
+  .ctrl-btn  {
+    padding: 5px 12px; border-radius: 4px; cursor: pointer;
+    font-family: inherit; font-size: 10px; letter-spacing: 1.5px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: transparent; color: #94a3b8;
+    transition: all .15s;
+  }
+  .ctrl-btn.active {
+    background: rgba(34,211,238,.15);
+    border-color: #22d3ee; color: #22d3ee;
+  }
+  #clearBtn {
+    margin-left: auto; padding: 5px 10px; border-radius: 4px; cursor: pointer;
+    font-family: inherit; font-size: 10px; letter-spacing: 1.5px;
+    background: rgba(244,114,182,.1); border: 1px solid #f472b6; color: #f472b6;
+    display: none;
+  }
+  #clearBtn.visible { display: block; }
+
+  /* DIAGRAM WRAP */
+  .diagram-wrap {
+    background: rgba(15,25,45,.3);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 8px;
+    overflow: auto;
+    max-height: 75vh;
+    margin-bottom: 16px;
+  }
+  .diagram-wrap svg { display: block; }
+  .ent-g { cursor: pointer; transition: opacity .2s; }
+
+  /* TABLES VIEW */
+  .tables-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-bottom: 16px; }
+  .tbl-card {
+    background: rgba(15,25,45,.6);
+    border-radius: 6px; padding: 14px 16px;
+    cursor: pointer; transition: border-color .2s;
+    border: 1px solid; border-left: 3px solid;
+  }
+  .tbl-card .tc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .tc-badge { font-size: 8px; letter-spacing: 2px; font-weight: 700; padding: 1px 6px; border-radius: 2px; }
+  .tc-meta  { color: #64748b; font-size: 9px; }
+  .tc-name  { color: #f1f5f9; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .tc-desc  { color: #94a3b8; font-size: 11px; line-height: 1.4; margin-bottom: 10px; }
+  .tc-fields {
+    background: rgba(0,0,0,.2);
+    border: 1px solid rgba(255,255,255,.04);
+    border-radius: 4px; padding: 8px 10px;
+    font-size: 10px; line-height: 1.7;
+  }
+  .tc-field { display: flex; align-items: center; gap: 6px; }
+  .tc-field .fk { font-size: 10px; width: 10px; }
+  .tc-field .fn { min-width: 130px; font-weight: 400; }
+  .tc-field .fn.bold { font-weight: 600; }
+  .tc-field .ft { color: #64748b; font-size: 9px; flex: 1; }
+  .tc-field .fkey { font-size: 8px; letter-spacing: 1px; margin-left: auto; }
+
+  /* LEGEND */
+  .legend {
+    margin-top: 14px; padding: 10px 14px;
+    background: rgba(15,25,45,.4);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 6px;
+    display: flex; gap: 20px; flex-wrap: wrap; align-items: center;
+    font-size: 10px;
+  }
+  .leg-item { display: flex; align-items: center; gap: 6px; }
+  .leg-sym  { font-size: 12px; }
+  .leg-line { width: 14px; height: 2px; }
+  .leg-sep  { width: 1px; height: 16px; background: rgba(255,255,255,.1); }
+</style>
+</head>
+<body>
+<div class="root">
+
+  <!-- HEADER -->
+  <div style="margin-bottom:18px">
+    <div class="hd-top">
+      <span class="hd-eye">◈ MODELO ENTIDAD-RELACIÓN · SCHEMA FORMAL</span>
+      <div class="hd-line"></div>
+      <span class="hd-ver">DB SCHEMA v1.0</span>
+    </div>
+    <h1 id="mainTitle">Modelo de Datos</h1>
+    <p class="hd-desc">
+      Schema relacional estructurado en 5 capas arquitectónicas. Las entidades core proveen contexto multi-proyecto
+      y multi-tenant; las capas de dominio modelan el trabajo operativo; la capa measure provee observabilidad,
+      versionado y soporte ágil transversal.
+    </p>
+  </div>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar" id="statsBar"></div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <span class="ctrl-sep">VISTA</span>
+    <button class="ctrl-btn active" data-view="diagram">DIAGRAMA ER</button>
+    <button class="ctrl-btn" data-view="tables">DETALLE TABLAS</button>
+    <div class="ctrl-div"></div>
+    <span class="ctrl-sep">FILTRO</span>
+    <button class="ctrl-btn active" id="btnAllLayers">TODAS LAS CAPAS</button>
+    <button id="clearBtn">✕ <span id="clearName"></span></button>
+  </div>
+
+  <!-- DIAGRAM -->
+  <div class="diagram-wrap" id="diagramWrap">
+    <svg id="erSvg"></svg>
+  </div>
+
+  <!-- TABLES -->
+  <div class="tables-grid" id="tablesView" style="display:none"></div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="leg-item"><span class="leg-sym" style="color:#fbbf24">●</span><span style="color:#94a3b8">PK primary key</span></div>
+    <div class="leg-item"><span class="leg-sym" style="color:#22d3ee">◆</span><span style="color:#94a3b8">FK foreign key</span></div>
+    <div class="leg-item"><span class="leg-sym" style="color:#a78bfa">◈</span><span style="color:#94a3b8">UQ unique</span></div>
+    <div class="leg-sep"></div>
+    <div class="leg-item"><div class="leg-line" style="background:#22d3ee"></div><span style="color:#22d3ee">1:1</span></div>
+    <div class="leg-item"><div class="leg-line" style="background:#fbbf24"></div><span style="color:#fbbf24">1:N</span></div>
+    <div class="leg-item"><div class="leg-line" style="background:#f472b6"></div><span style="color:#f472b6">N:N (join)</span></div>
+    <div class="leg-sep"></div>
+    <span style="color:#475569;font-size:10px">comp = composición · ident = identificación · self = autorreferencia · join = tabla de unión</span>
+  </div>
+</div>
+
+<script>
+/* ═══════════════ DATA ═══════════════════════════════════════ */
+const LAYERS = {
+  core:      { color:"#22d3ee", label:"CORE",      desc:"Entidades maestras del sistema" },
+  planning:  { color:"#a78bfa", label:"PLANNING",  desc:"Planificación y línea base" },
+  execution: { color:"#fbbf24", label:"EXECUTION", desc:"Ejecución operativa" },
+  delivery:  { color:"#34d399", label:"DELIVERY",  desc:"Entregables, facturación y cierre" },
+  measure:   { color:"#f472b6", label:"MEASURE",   desc:"Métricas, eventos y auditoría" },
+};
+
+const entities = [
+  // CORE
+  { id:"organization", name:"organization", layer:"core", desc:"Organización cliente o contratante", col:0, row:0,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"nit",type:"VARCHAR(20)",key:"UQ"},
+      {name:"name",type:"VARCHAR(200)"},
+      {name:"type",type:"ENUM",values:"cliente|contratista|subcontratista"},
+      {name:"contact_info",type:"JSONB"},
+      {name:"created_at",type:"TIMESTAMP"},
+    ]},
+  { id:"business_line", name:"business_line", layer:"core", desc:"Línea de negocio (Taladros, Geofísica, Insitu, Laboratorio)", col:0, row:1,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"code",type:"VARCHAR(20)",key:"UQ"},
+      {name:"name",type:"VARCHAR(100)"},
+      {name:"color_accent",type:"VARCHAR(7)"},
+      {name:"description",type:"TEXT"},
+    ]},
+  { id:"user", name:"user", layer:"core", desc:"Usuario del sistema con roles y permisos", col:0, row:2,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"email",type:"VARCHAR(150)",key:"UQ"},
+      {name:"full_name",type:"VARCHAR(200)"},
+      {name:"role",type:"ENUM",values:"GP|DirTec|HSE|QC|LabDir|Coml|Fin|Analyst|FieldSup|Admin"},
+      {name:"organization_id",type:"UUID",key:"FK → organization"},
+      {name:"is_active",type:"BOOLEAN"},
+    ]},
+  { id:"project", name:"project", layer:"core", desc:"Entidad raíz — un proyecto de exploración geotécnica", col:1, row:1,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"code",type:"VARCHAR(30)",key:"UQ"},
+      {name:"name",type:"VARCHAR(200)"},
+      {name:"business_line_id",type:"UUID",key:"FK → business_line"},
+      {name:"client_org_id",type:"UUID",key:"FK → organization"},
+      {name:"project_manager_id",type:"UUID",key:"FK → user"},
+      {name:"approach",type:"ENUM",values:"predictive|hybrid|adaptive"},
+      {name:"status",type:"ENUM",values:"offer|initiation|planning|execution|closing|closed|cancelled"},
+      {name:"current_phase",type:"VARCHAR(3)"},
+      {name:"contract_value",type:"DECIMAL(15,2)"},
+      {name:"bac",type:"DECIMAL(15,2)"},
+      {name:"start_date",type:"DATE"},
+      {name:"end_date",type:"DATE"},
+      {name:"created_at",type:"TIMESTAMP"},
+    ]},
+  { id:"phase", name:"phase", layer:"core", desc:"Instancia de fase (F1–F9) para un proyecto específico", col:2, row:1,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"code",type:"VARCHAR(3)",desc:"F1..F9"},
+      {name:"name",type:"VARCHAR(100)"},
+      {name:"approach",type:"ENUM",values:"predictive|hybrid|adaptive"},
+      {name:"status",type:"ENUM",values:"pending|active|completed|blocked"},
+      {name:"planned_start",type:"DATE"},
+      {name:"planned_end",type:"DATE"},
+      {name:"actual_start",type:"DATE"},
+      {name:"actual_end",type:"DATE"},
+      {name:"gate_approved",type:"BOOLEAN"},
+      {name:"gate_approved_by",type:"UUID",key:"FK → user"},
+    ]},
+  { id:"stakeholder", name:"stakeholder", layer:"core", desc:"Interesado del proyecto con matriz poder-interés", col:3, row:0,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"user_id",type:"UUID",key:"FK → user (nullable)"},
+      {name:"name",type:"VARCHAR(200)"},
+      {name:"role_desc",type:"VARCHAR(200)"},
+      {name:"organization_id",type:"UUID",key:"FK → organization"},
+      {name:"power",type:"INT",desc:"1-5"},
+      {name:"interest",type:"INT",desc:"1-5"},
+      {name:"engagement_strategy",type:"TEXT"},
+      {name:"preferred_channel",type:"VARCHAR(50)"},
+    ]},
+  { id:"artifact_type", name:"artifact_type", layer:"core", desc:"Catálogo de tipos de artefacto (53 tipos del modelo)", col:3, row:2,
+    fields:[
+      {name:"id",type:"VARCHAR(30)",key:"PK",desc:"WBS, SOND-LOG, etc."},
+      {name:"name",type:"VARCHAR(100)"},
+      {name:"phase_code",type:"VARCHAR(3)"},
+      {name:"category",type:"ENUM",values:"documento|registro|kanban|matriz|tablero|modelo"},
+      {name:"schema_json",type:"JSONB",desc:"Definición dinámica de campos"},
+      {name:"lifecycle",type:"JSONB",desc:"Estados y transiciones"},
+    ]},
+
+  // PLANNING
+  { id:"wbs_node", name:"wbs_node", layer:"planning", desc:"Nodo de la EDT (autorreferencial, jerárquica)", col:0, row:4,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"parent_id",type:"UUID",key:"FK → wbs_node (self)"},
+      {name:"code",type:"VARCHAR(30)",desc:"1.2.3.4"},
+      {name:"name",type:"VARCHAR(200)"},
+      {name:"level",type:"INT"},
+      {name:"deliverable",type:"VARCHAR(200)"},
+      {name:"owner_id",type:"UUID",key:"FK → user"},
+      {name:"effort_hours",type:"DECIMAL(10,2)"},
+      {name:"dictionary",type:"TEXT"},
+    ]},
+  { id:"schedule_activity", name:"schedule_activity", layer:"planning", desc:"Actividad del cronograma con red de precedencias", col:1, row:4,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"wbs_node_id",type:"UUID",key:"FK → wbs_node"},
+      {name:"name",type:"VARCHAR(200)"},
+      {name:"duration_days",type:"DECIMAL(6,2)"},
+      {name:"float_days",type:"DECIMAL(6,2)"},
+      {name:"is_critical",type:"BOOLEAN"},
+      {name:"is_milestone",type:"BOOLEAN"},
+      {name:"planned_start",type:"DATE"},
+      {name:"planned_end",type:"DATE"},
+      {name:"actual_start",type:"DATE"},
+      {name:"actual_end",type:"DATE"},
+      {name:"pct_complete",type:"DECIMAL(5,2)"},
+    ]},
+  { id:"activity_dependency", name:"activity_dependency", layer:"planning", desc:"Tabla de unión N:N para red PDM", col:1, row:5, isJoin:true,
+    fields:[
+      {name:"predecessor_id",type:"UUID",key:"FK → schedule_activity"},
+      {name:"successor_id",type:"UUID",key:"FK → schedule_activity"},
+      {name:"type",type:"ENUM",values:"FS|SS|FF|SF"},
+      {name:"lag_days",type:"DECIMAL(6,2)"},
+    ]},
+  { id:"cost_package", name:"cost_package", layer:"planning", desc:"Paquete de control de costos con baseline y valores devengados", col:2, row:4,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"wbs_node_id",type:"UUID",key:"FK → wbs_node"},
+      {name:"code",type:"VARCHAR(30)"},
+      {name:"bac",type:"DECIMAL(15,2)"},
+      {name:"contingency_reserve",type:"DECIMAL(15,2)"},
+      {name:"management_reserve",type:"DECIMAL(15,2)"},
+      {name:"pv_curve",type:"JSONB",desc:"Curva S temporal"},
+      {name:"ev_to_date",type:"DECIMAL(15,2)"},
+      {name:"ac_to_date",type:"DECIMAL(15,2)"},
+    ]},
+  { id:"risk", name:"risk", layer:"planning", desc:"Registro de riesgos con P×I y respuesta", col:3, row:4,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"wbs_node_id",type:"UUID",key:"FK → wbs_node (nullable)"},
+      {name:"code",type:"VARCHAR(20)"},
+      {name:"description",type:"TEXT"},
+      {name:"category",type:"ENUM",values:"técnico|HSE|cronograma|costo|externo|contractual"},
+      {name:"probability",type:"INT",desc:"1-5"},
+      {name:"impact",type:"INT",desc:"1-5"},
+      {name:"severity",type:"INT",desc:"P×I"},
+      {name:"strategy",type:"ENUM",values:"evitar|transferir|mitigar|aceptar|escalar"},
+      {name:"response_plan",type:"TEXT"},
+      {name:"trigger_condition",type:"TEXT"},
+      {name:"owner_id",type:"UUID",key:"FK → user"},
+      {name:"status",type:"ENUM",values:"abierto|materializado|mitigado|cerrado"},
+    ]},
+
+  // EXECUTION
+  { id:"borehole", name:"borehole", layer:"execution", desc:"Sondeo de exploración (entidad maestra de campo)", col:0, row:7,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"code",type:"VARCHAR(30)",key:"UQ"},
+      {name:"latitude",type:"DECIMAL(10,7)"},
+      {name:"longitude",type:"DECIMAL(10,7)"},
+      {name:"elevation",type:"DECIMAL(8,2)"},
+      {name:"planned_depth",type:"DECIMAL(6,2)"},
+      {name:"actual_depth",type:"DECIMAL(6,2)"},
+      {name:"water_table_depth",type:"DECIMAL(6,2)"},
+      {name:"status",type:"ENUM",values:"pendiente|perforando|ensayando|validado|cerrado"},
+      {name:"supervisor_id",type:"UUID",key:"FK → user"},
+      {name:"start_date",type:"DATE"},
+      {name:"end_date",type:"DATE"},
+    ]},
+  { id:"borehole_layer", name:"borehole_layer", layer:"execution", desc:"Estrato identificado en el sondeo", col:0, row:8,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"borehole_id",type:"UUID",key:"FK → borehole"},
+      {name:"depth_from",type:"DECIMAL(6,2)"},
+      {name:"depth_to",type:"DECIMAL(6,2)"},
+      {name:"soil_type",type:"VARCHAR(100)"},
+      {name:"uscs_class",type:"VARCHAR(10)"},
+      {name:"description",type:"TEXT"},
+      {name:"geological_unit_id",type:"UUID",key:"FK → geological_unit"},
+    ]},
+  { id:"insitu_test", name:"insitu_test", layer:"execution", desc:"Ensayo in situ (SPT, CPTu, Vane, PMT, DMT)", col:1, row:7,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"borehole_id",type:"UUID",key:"FK → borehole"},
+      {name:"type",type:"ENUM",values:"SPT|CPTu|Vane|PMT|DMT|Lefranc|Packer"},
+      {name:"depth",type:"DECIMAL(6,2)"},
+      {name:"norm",type:"VARCHAR(30)",desc:"ASTM D1586, D5778..."},
+      {name:"raw_data",type:"JSONB"},
+      {name:"processed_values",type:"JSONB"},
+      {name:"operator_id",type:"UUID",key:"FK → user"},
+      {name:"executed_at",type:"TIMESTAMP"},
+      {name:"is_validated",type:"BOOLEAN"},
+    ]},
+  { id:"sample", name:"sample", layer:"execution", desc:"Muestra tomada en campo — eje de trazabilidad campo↔laboratorio", col:2, row:7,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"borehole_id",type:"UUID",key:"FK → borehole"},
+      {name:"code",type:"VARCHAR(30)",key:"UQ"},
+      {name:"depth_from",type:"DECIMAL(6,2)"},
+      {name:"depth_to",type:"DECIMAL(6,2)"},
+      {name:"type",type:"ENUM",values:"Shelby|Denison|SPT|alterada|testigo"},
+      {name:"taken_at",type:"TIMESTAMP"},
+      {name:"condition",type:"VARCHAR(50)"},
+      {name:"received_at_lab",type:"TIMESTAMP"},
+      {name:"status",type:"ENUM",values:"en_campo|en_transito|recibida|en_ensayo|liberada|descartada"},
+    ]},
+  { id:"custody_event", name:"custody_event", layer:"execution", desc:"Eventos de cadena de custodia de la muestra", col:2, row:8,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"sample_id",type:"UUID",key:"FK → sample"},
+      {name:"from_user_id",type:"UUID",key:"FK → user"},
+      {name:"to_user_id",type:"UUID",key:"FK → user"},
+      {name:"event_type",type:"ENUM",values:"toma|transporte|recepción|almacenamiento|ensayo|descarte"},
+      {name:"timestamp",type:"TIMESTAMP"},
+      {name:"signature",type:"TEXT"},
+      {name:"notes",type:"TEXT"},
+    ]},
+  { id:"lab_test", name:"lab_test", layer:"execution", desc:"Ensayo de laboratorio ejecutado sobre una muestra", col:3, row:7,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"sample_id",type:"UUID",key:"FK → sample"},
+      {name:"type",type:"VARCHAR(50)",desc:"Granulometría, Triaxial, Edómetro..."},
+      {name:"norm",type:"VARCHAR(30)"},
+      {name:"equipment_id",type:"UUID",key:"FK → equipment"},
+      {name:"technician_id",type:"UUID",key:"FK → user"},
+      {name:"results",type:"JSONB"},
+      {name:"started_at",type:"TIMESTAMP"},
+      {name:"completed_at",type:"TIMESTAMP"},
+      {name:"qc_status",type:"ENUM",values:"pendiente|aprobado|rechazado|re_ensayo"},
+      {name:"qc_by",type:"UUID",key:"FK → user"},
+    ]},
+  { id:"equipment", name:"equipment", layer:"execution", desc:"Equipos de campo y laboratorio con estado de calibración", col:3, row:8,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"code",type:"VARCHAR(30)",key:"UQ"},
+      {name:"type",type:"VARCHAR(100)"},
+      {name:"business_line_id",type:"UUID",key:"FK → business_line"},
+      {name:"last_calibration",type:"DATE"},
+      {name:"next_calibration",type:"DATE"},
+      {name:"calibration_cert",type:"VARCHAR(255)"},
+      {name:"status",type:"ENUM",values:"operativo|mantenimiento|fuera_servicio"},
+    ]},
+  { id:"geological_unit", name:"geological_unit", layer:"execution", desc:"Unidad geotécnica consolidada — pivote de F5 hacia F6", col:4, row:7,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"code",type:"VARCHAR(20)"},
+      {name:"name",type:"VARCHAR(100)"},
+      {name:"description",type:"TEXT"},
+      {name:"color_hex",type:"VARCHAR(7)"},
+      {name:"stratigraphic_order",type:"INT"},
+    ]},
+  { id:"design_parameter", name:"design_parameter", layer:"execution", desc:"Parámetro geotécnico de diseño por unidad (γ, c', φ', cu, E, k, etc.)", col:4, row:8,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"geological_unit_id",type:"UUID",key:"FK → geological_unit"},
+      {name:"parameter_code",type:"VARCHAR(20)",desc:"gamma, c_prime, phi_prime, cu..."},
+      {name:"mean_value",type:"DECIMAL(12,4)"},
+      {name:"std_deviation",type:"DECIMAL(12,4)"},
+      {name:"min_value",type:"DECIMAL(12,4)"},
+      {name:"max_value",type:"DECIMAL(12,4)"},
+      {name:"n_samples",type:"INT"},
+      {name:"design_value",type:"DECIMAL(12,4)"},
+      {name:"justification",type:"TEXT"},
+      {name:"validated_by",type:"UUID",key:"FK → user"},
+    ]},
+  { id:"hypothesis", name:"hypothesis", layer:"execution", desc:"Hipótesis técnica del backlog de análisis (F6 adaptativa)", col:5, row:7,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"sprint_id",type:"UUID",key:"FK → sprint (nullable)"},
+      {name:"description",type:"TEXT"},
+      {name:"design_impact",type:"TEXT"},
+      {name:"effort_points",type:"INT"},
+      {name:"priority",type:"INT"},
+      {name:"status",type:"ENUM",values:"abierta|en_analisis|validada|descartada"},
+      {name:"resolution",type:"TEXT"},
+    ]},
+  { id:"geo_model", name:"geo_model", layer:"execution", desc:"Versiones del modelo geotécnico del proyecto", col:5, row:8,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"version",type:"VARCHAR(10)",desc:"v0.1, v1.0..."},
+      {name:"status",type:"ENUM",values:"draft|en_revision|aprobado|obsoleto"},
+      {name:"model_data",type:"JSONB"},
+      {name:"created_by",type:"UUID",key:"FK → user"},
+      {name:"approved_by",type:"UUID",key:"FK → user"},
+      {name:"approved_at",type:"TIMESTAMP"},
+    ]},
+
+  // DELIVERY
+  { id:"deliverable", name:"deliverable", layer:"delivery", desc:"Entregable contractual (informe, planos, memorias)", col:0, row:10,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"type",type:"ENUM",values:"informe|plano|memoria|presentacion|anexo"},
+      {name:"code",type:"VARCHAR(30)"},
+      {name:"name",type:"VARCHAR(200)"},
+      {name:"current_version",type:"VARCHAR(10)"},
+      {name:"status",type:"ENUM",values:"borrador|revision_tec|qc_qa|cliente|aprobado"},
+      {name:"owner_id",type:"UUID",key:"FK → user"},
+      {name:"due_date",type:"DATE"},
+      {name:"delivered_at",type:"TIMESTAMP"},
+      {name:"file_url",type:"VARCHAR(500)"},
+    ]},
+  { id:"deliverable_comment", name:"deliverable_comment", layer:"delivery", desc:"Ciclo de comentarios cliente/QC sobre entregables", col:0, row:11,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"deliverable_id",type:"UUID",key:"FK → deliverable"},
+      {name:"section",type:"VARCHAR(100)"},
+      {name:"author_id",type:"UUID",key:"FK → user"},
+      {name:"origin",type:"ENUM",values:"cliente|qc_interno|par|supervisor"},
+      {name:"type",type:"ENUM",values:"mayor|menor|editorial|hallazgo"},
+      {name:"content",type:"TEXT"},
+      {name:"response",type:"TEXT"},
+      {name:"status",type:"ENUM",values:"abierto|en_proceso|cerrado|rechazado"},
+      {name:"closed_at",type:"TIMESTAMP"},
+    ]},
+  { id:"billing_milestone", name:"billing_milestone", layer:"delivery", desc:"Hito contractual de facturación", col:1, row:10,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"code",type:"VARCHAR(20)"},
+      {name:"description",type:"VARCHAR(200)"},
+      {name:"pct_contract",type:"DECIMAL(5,2)"},
+      {name:"value",type:"DECIMAL(15,2)"},
+      {name:"target_date",type:"DATE"},
+      {name:"status",type:"ENUM",values:"pendiente|alcanzado|facturado|cobrado"},
+    ]},
+  { id:"progress_record", name:"progress_record", layer:"delivery", desc:"Acta de avance que habilita facturación", col:1, row:11,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"milestone_id",type:"UUID",key:"FK → billing_milestone"},
+      {name:"period_start",type:"DATE"},
+      {name:"period_end",type:"DATE"},
+      {name:"pct_progress",type:"DECIMAL(5,2)"},
+      {name:"value_earned",type:"DECIMAL(15,2)"},
+      {name:"signed_by_client",type:"BOOLEAN"},
+      {name:"signed_at",type:"TIMESTAMP"},
+      {name:"attachments",type:"JSONB"},
+    ]},
+  { id:"invoice", name:"invoice", layer:"delivery", desc:"Factura emitida contra un hito", col:2, row:10,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"milestone_id",type:"UUID",key:"FK → billing_milestone"},
+      {name:"progress_record_id",type:"UUID",key:"FK → progress_record"},
+      {name:"invoice_number",type:"VARCHAR(30)",key:"UQ"},
+      {name:"gross_value",type:"DECIMAL(15,2)"},
+      {name:"taxes",type:"DECIMAL(15,2)"},
+      {name:"retentions",type:"DECIMAL(15,2)"},
+      {name:"advance_amortization",type:"DECIMAL(15,2)"},
+      {name:"net_value",type:"DECIMAL(15,2)"},
+      {name:"issue_date",type:"DATE"},
+      {name:"due_date",type:"DATE"},
+      {name:"paid_date",type:"DATE"},
+      {name:"status",type:"ENUM",values:"borrador|emitida|radicada|aprobada|pagada|rechazada"},
+    ]},
+  { id:"lesson_learned", name:"lesson_learned", layer:"delivery", desc:"Lección aprendida socializable al portafolio", col:3, row:10,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"business_line_id",type:"UUID",key:"FK → business_line"},
+      {name:"category",type:"ENUM",values:"técnica|gestión|HSE|comercial|calidad"},
+      {name:"title",type:"VARCHAR(200)"},
+      {name:"description",type:"TEXT"},
+      {name:"root_cause",type:"TEXT"},
+      {name:"recommendation",type:"TEXT"},
+      {name:"applicability",type:"TEXT"},
+      {name:"evidence_urls",type:"JSONB"},
+      {name:"captured_by",type:"UUID",key:"FK → user"},
+      {name:"captured_at",type:"TIMESTAMP"},
+    ]},
+
+  // MEASURE
+  { id:"artifact_instance", name:"artifact_instance", layer:"measure", desc:"Instancia genérica de un artefacto (tabla polimórfica para los 53 tipos)", col:0, row:13,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"phase_id",type:"UUID",key:"FK → phase"},
+      {name:"artifact_type_id",type:"VARCHAR(30)",key:"FK → artifact_type"},
+      {name:"owner_id",type:"UUID",key:"FK → user"},
+      {name:"status",type:"VARCHAR(50)",desc:"según lifecycle del tipo"},
+      {name:"data",type:"JSONB",desc:"campos dinámicos según schema_json"},
+      {name:"version",type:"INT"},
+      {name:"created_at",type:"TIMESTAMP"},
+      {name:"updated_at",type:"TIMESTAMP"},
+    ]},
+  { id:"artifact_version", name:"artifact_version", layer:"measure", desc:"Historial de versiones para bucles de retroalimentación", col:0, row:14,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"artifact_instance_id",type:"UUID",key:"FK → artifact_instance"},
+      {name:"version_num",type:"INT"},
+      {name:"data_snapshot",type:"JSONB"},
+      {name:"changed_by",type:"UUID",key:"FK → user"},
+      {name:"change_reason",type:"TEXT"},
+      {name:"changed_at",type:"TIMESTAMP"},
+    ]},
+  { id:"artifact_dependency", name:"artifact_dependency", layer:"measure", desc:"Grafo de dependencias entre instancias (N:N)", col:1, row:13, isJoin:true,
+    fields:[
+      {name:"from_artifact_id",type:"UUID",key:"FK → artifact_instance"},
+      {name:"to_artifact_id",type:"UUID",key:"FK → artifact_instance"},
+      {name:"type",type:"ENUM",values:"hard|soft|feedback"},
+      {name:"description",type:"VARCHAR(200)"},
+    ]},
+  { id:"metric_definition", name:"metric_definition", layer:"measure", desc:"Catálogo de métricas (55 métricas del modelo)", col:2, row:13,
+    fields:[
+      {name:"id",type:"VARCHAR(30)",key:"PK",desc:"SPI, CPI, TRIR..."},
+      {name:"name",type:"VARCHAR(100)"},
+      {name:"phase_code",type:"VARCHAR(3)"},
+      {name:"category",type:"VARCHAR(30)"},
+      {name:"formula",type:"TEXT"},
+      {name:"unit",type:"VARCHAR(30)"},
+      {name:"target",type:"VARCHAR(100)"},
+      {name:"threshold_yellow",type:"DECIMAL(10,4)"},
+      {name:"threshold_red",type:"DECIMAL(10,4)"},
+      {name:"frequency",type:"ENUM",values:"diaria|semanal|mensual|por_sprint|unica|continua"},
+    ]},
+  { id:"metric_value", name:"metric_value", layer:"measure", desc:"Serie temporal de valores calculados por métrica", col:2, row:14,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"metric_id",type:"VARCHAR(30)",key:"FK → metric_definition"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"phase_id",type:"UUID",key:"FK → phase (nullable)"},
+      {name:"value",type:"DECIMAL(15,4)"},
+      {name:"status",type:"ENUM",values:"verde|amarillo|rojo"},
+      {name:"computed_at",type:"TIMESTAMP"},
+      {name:"period_label",type:"VARCHAR(30)"},
+    ]},
+  { id:"audit_event", name:"audit_event", layer:"measure", desc:"Bitácora inmutable de eventos del sistema", col:3, row:13,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"user_id",type:"UUID",key:"FK → user"},
+      {name:"entity_type",type:"VARCHAR(50)"},
+      {name:"entity_id",type:"UUID"},
+      {name:"action",type:"ENUM",values:"create|update|delete|approve|reject|transition"},
+      {name:"diff",type:"JSONB"},
+      {name:"ip_address",type:"VARCHAR(45)"},
+      {name:"timestamp",type:"TIMESTAMP"},
+    ]},
+  { id:"hse_event", name:"hse_event", layer:"measure", desc:"Eventos HSE (near-miss, incidentes, LTI)", col:3, row:14,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"borehole_id",type:"UUID",key:"FK → borehole (nullable)"},
+      {name:"type",type:"ENUM",values:"near_miss|primeros_aux|incidente|LTI|fatalidad"},
+      {name:"severity",type:"INT",desc:"1-5"},
+      {name:"description",type:"TEXT"},
+      {name:"reported_by",type:"UUID",key:"FK → user"},
+      {name:"occurred_at",type:"TIMESTAMP"},
+      {name:"man_hours_lost",type:"DECIMAL(6,2)"},
+      {name:"root_cause",type:"TEXT"},
+      {name:"corrective_actions",type:"TEXT"},
+    ]},
+  { id:"sprint", name:"sprint", layer:"measure", desc:"Sprint ágil para fases híbridas y adaptativas", col:4, row:13,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"phase_id",type:"UUID",key:"FK → phase"},
+      {name:"number",type:"INT"},
+      {name:"goal",type:"TEXT"},
+      {name:"start_date",type:"DATE"},
+      {name:"end_date",type:"DATE"},
+      {name:"status",type:"ENUM",values:"planeado|activo|cerrado"},
+      {name:"velocity",type:"DECIMAL(6,2)"},
+      {name:"retro_notes",type:"TEXT"},
+    ]},
+  { id:"kanban_card", name:"kanban_card", layer:"measure", desc:"Tarjeta Kanban genérica (sondeos, muestras, secciones de informe)", col:4, row:14,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"board_type",type:"ENUM",values:"sondeos|muestras|secciones|oferta|hipotesis"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"sprint_id",type:"UUID",key:"FK → sprint (nullable)"},
+      {name:"entity_ref",type:"UUID",desc:"ref polimórfica"},
+      {name:"entity_type",type:"VARCHAR(50)"},
+      {name:"state",type:"VARCHAR(50)"},
+      {name:"assignee_id",type:"UUID",key:"FK → user"},
+      {name:"priority",type:"INT"},
+      {name:"wip_position",type:"INT"},
+    ]},
+];
+
+const relationships = [
+  // CORE
+  {from:"organization",to:"user",card:"1:N",via:"organization_id",type:"ident"},
+  {from:"organization",to:"project",card:"1:N",via:"client_org_id",type:"ident"},
+  {from:"business_line",to:"project",card:"1:N",via:"business_line_id",type:"ident"},
+  {from:"user",to:"project",card:"1:N",via:"project_manager_id",type:"ident"},
+  {from:"project",to:"phase",card:"1:N",via:"project_id",type:"comp"},
+  {from:"project",to:"stakeholder",card:"1:N",via:"project_id",type:"comp"},
+  {from:"user",to:"stakeholder",card:"1:N",via:"user_id",type:"ident"},
+  {from:"organization",to:"stakeholder",card:"1:N",via:"organization_id",type:"ident"},
+  {from:"user",to:"phase",card:"1:N",via:"gate_approved_by",type:"ident"},
+  // PLANNING
+  {from:"project",to:"wbs_node",card:"1:N",via:"project_id",type:"comp"},
+  {from:"wbs_node",to:"wbs_node",card:"1:N",via:"parent_id",type:"self"},
+  {from:"user",to:"wbs_node",card:"1:N",via:"owner_id",type:"ident"},
+  {from:"wbs_node",to:"schedule_activity",card:"1:N",via:"wbs_node_id",type:"comp"},
+  {from:"schedule_activity",to:"activity_dependency",card:"N:N",via:"predecessor_id/successor_id",type:"join"},
+  {from:"wbs_node",to:"cost_package",card:"1:1",via:"wbs_node_id",type:"comp"},
+  {from:"project",to:"risk",card:"1:N",via:"project_id",type:"comp"},
+  {from:"wbs_node",to:"risk",card:"1:N",via:"wbs_node_id",type:"ident"},
+  {from:"user",to:"risk",card:"1:N",via:"owner_id",type:"ident"},
+  // EXECUTION
+  {from:"project",to:"borehole",card:"1:N",via:"project_id",type:"comp"},
+  {from:"user",to:"borehole",card:"1:N",via:"supervisor_id",type:"ident"},
+  {from:"borehole",to:"borehole_layer",card:"1:N",via:"borehole_id",type:"comp"},
+  {from:"borehole",to:"insitu_test",card:"1:N",via:"borehole_id",type:"comp"},
+  {from:"user",to:"insitu_test",card:"1:N",via:"operator_id",type:"ident"},
+  {from:"borehole",to:"sample",card:"1:N",via:"borehole_id",type:"comp"},
+  {from:"sample",to:"custody_event",card:"1:N",via:"sample_id",type:"comp"},
+  {from:"user",to:"custody_event",card:"1:N",via:"from_user_id",type:"ident"},
+  {from:"sample",to:"lab_test",card:"1:N",via:"sample_id",type:"comp"},
+  {from:"equipment",to:"lab_test",card:"1:N",via:"equipment_id",type:"ident"},
+  {from:"user",to:"lab_test",card:"1:N",via:"technician_id",type:"ident"},
+  {from:"business_line",to:"equipment",card:"1:N",via:"business_line_id",type:"ident"},
+  {from:"project",to:"geological_unit",card:"1:N",via:"project_id",type:"comp"},
+  {from:"geological_unit",to:"borehole_layer",card:"1:N",via:"geological_unit_id",type:"ident"},
+  {from:"geological_unit",to:"design_parameter",card:"1:N",via:"geological_unit_id",type:"comp"},
+  {from:"user",to:"design_parameter",card:"1:N",via:"validated_by",type:"ident"},
+  {from:"project",to:"hypothesis",card:"1:N",via:"project_id",type:"comp"},
+  {from:"project",to:"geo_model",card:"1:N",via:"project_id",type:"comp"},
+  // DELIVERY
+  {from:"project",to:"deliverable",card:"1:N",via:"project_id",type:"comp"},
+  {from:"user",to:"deliverable",card:"1:N",via:"owner_id",type:"ident"},
+  {from:"deliverable",to:"deliverable_comment",card:"1:N",via:"deliverable_id",type:"comp"},
+  {from:"user",to:"deliverable_comment",card:"1:N",via:"author_id",type:"ident"},
+  {from:"project",to:"billing_milestone",card:"1:N",via:"project_id",type:"comp"},
+  {from:"billing_milestone",to:"progress_record",card:"1:N",via:"milestone_id",type:"comp"},
+  {from:"billing_milestone",to:"invoice",card:"1:N",via:"milestone_id",type:"ident"},
+  {from:"progress_record",to:"invoice",card:"1:1",via:"progress_record_id",type:"ident"},
+  {from:"project",to:"lesson_learned",card:"1:N",via:"project_id",type:"comp"},
+  {from:"business_line",to:"lesson_learned",card:"1:N",via:"business_line_id",type:"ident"},
+  // MEASURE
+  {from:"project",to:"artifact_instance",card:"1:N",via:"project_id",type:"comp"},
+  {from:"phase",to:"artifact_instance",card:"1:N",via:"phase_id",type:"comp"},
+  {from:"artifact_type",to:"artifact_instance",card:"1:N",via:"artifact_type_id",type:"ident"},
+  {from:"artifact_instance",to:"artifact_version",card:"1:N",via:"artifact_instance_id",type:"comp"},
+  {from:"artifact_instance",to:"artifact_dependency",card:"N:N",via:"from/to",type:"join"},
+  {from:"metric_definition",to:"metric_value",card:"1:N",via:"metric_id",type:"comp"},
+  {from:"project",to:"metric_value",card:"1:N",via:"project_id",type:"ident"},
+  {from:"project",to:"audit_event",card:"1:N",via:"project_id",type:"comp"},
+  {from:"project",to:"hse_event",card:"1:N",via:"project_id",type:"comp"},
+  {from:"borehole",to:"hse_event",card:"1:N",via:"borehole_id",type:"ident"},
+  {from:"phase",to:"sprint",card:"1:N",via:"phase_id",type:"comp"},
+  {from:"sprint",to:"hypothesis",card:"1:N",via:"sprint_id",type:"ident"},
+  {from:"sprint",to:"kanban_card",card:"1:N",via:"sprint_id",type:"ident"},
+  {from:"project",to:"kanban_card",card:"1:N",via:"project_id",type:"comp"},
+];
+
+const CARD_COLORS = { "1:1":"#22d3ee", "1:N":"#fbbf24", "N:N":"#f472b6" };
+
+/* ═══════════════ LAYOUT ══════════════════════════════════════ */
+const COL_W = 260, PAD = 30;
+const LAYER_OFFSETS = { core:40, planning:560, execution:1120, delivery:1900, measure:2420 };
+const LAYER_ROW_BASE = { core:0, planning:4, execution:7, delivery:10, measure:13 };
+
+function entHeight(e){ return 36 + e.fields.length * 16 + 12; }
+
+function entPos(e){
+  const x = PAD + e.col * COL_W;
+  const localRow = e.row - LAYER_ROW_BASE[e.layer];
+  const y = LAYER_OFFSETS[e.layer] + localRow * (entHeight(e) + 20);
+  return {x, y};
+}
+
+const SVG_W = PAD*2 + 6*COL_W;
+const SVG_H = 2950;
+
+/* ═══════════════ STATE ══════════════════════════════════════ */
+let selected    = null;
+let layerFilter = "all";
+let view        = "diagram";
+
+const entById = {};
+entities.forEach(e=>entById[e.id]=e);
+
+/* stats */
+const byLayer = {};
+Object.keys(LAYERS).forEach(l=>byLayer[l]=0);
+entities.forEach(e=>byLayer[e.layer]++);
+const byCard = {"1:1":0,"1:N":0,"N:N":0};
+relationships.forEach(r=>byCard[r.card]++);
+const totalFields = entities.reduce((a,e)=>a+e.fields.length,0);
+
+/* ═══════════════ SVG HELPERS ══════════════════════════════ */
+const NS = "http://www.w3.org/2000/svg";
+function s(tag,attrs,text){
+  const el=document.createElementNS(NS,tag);
+  if(attrs) Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,String(v)));
+  if(text!==undefined) el.textContent=text;
+  return el;
+}
+
+/* ═══════════════ RENDER STATS BAR ══════════════════════════ */
+function renderStatsBar(){
+  const bar = document.getElementById('statsBar');
+  bar.innerHTML = Object.entries(LAYERS).map(([key,l])=>`
+    <div class="stat-chip" data-layer="${key}"
+      style="border-color:${layerFilter===key?l.color:l.color+'25'};border-left-color:${l.color};background:${layerFilter===key?l.color+'15':'rgba(15,25,45,.6)'}">
+      <div class="sc-head">
+        <div class="sc-dot" style="background:${l.color}"></div>
+        <span class="sc-lbl" style="color:${l.color}">${l.label}</span>
+      </div>
+      <div class="sc-val">${byLayer[key]}</div>
+      <div class="sc-sub">entidades</div>
+    </div>`).join('')+`
+    <div class="stat-chip" style="border-color:rgba(251,191,36,.25);border-left-color:#fbbf24;cursor:default">
+      <div class="sc-lbl" style="color:#fbbf24">1:N</div>
+      <div class="sc-val">${byCard["1:N"]}</div>
+      <div class="sc-sub">relaciones</div>
+    </div>
+    <div class="stat-chip" style="border-color:rgba(244,114,182,.25);border-left-color:#f472b6;cursor:default">
+      <div class="sc-lbl" style="color:#f472b6">N:N</div>
+      <div class="sc-val">${byCard["N:N"]}</div>
+      <div class="sc-sub">joins</div>
+    </div>`;
+}
+
+/* ═══════════════ RENDER DIAGRAM ════════════════════════════ */
+function buildDiagram(){
+  const svg = document.getElementById('erSvg');
+  svg.innerHTML='';
+  svg.setAttribute('width', SVG_W);
+  svg.setAttribute('height', SVG_H);
+
+  /* defs */
+  const defs=s('defs',{});
+
+  const mOne=s('marker',{id:'one',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'10',markerHeight:'10',orient:'auto-start-reverse'});
+  mOne.appendChild(s('line',{x1:'2',y1:'2',x2:'2',y2:'8',stroke:'#22d3ee','stroke-width':'1.5'}));
+  mOne.appendChild(s('line',{x1:'6',y1:'2',x2:'6',y2:'8',stroke:'#22d3ee','stroke-width':'1.5'}));
+  defs.appendChild(mOne);
+
+  const mMany=s('marker',{id:'many',viewBox:'0 0 12 10',refX:'11',refY:'5',markerWidth:'12',markerHeight:'10',orient:'auto-start-reverse'});
+  mMany.appendChild(s('path',{d:'M 1 5 L 10 2 M 1 5 L 10 5 M 1 5 L 10 8',stroke:'#fbbf24','stroke-width':'1.5',fill:'none'}));
+  defs.appendChild(mMany);
+
+  const mPink=s('marker',{id:'many-pink',viewBox:'0 0 12 10',refX:'11',refY:'5',markerWidth:'12',markerHeight:'10',orient:'auto-start-reverse'});
+  mPink.appendChild(s('path',{d:'M 1 5 L 10 2 M 1 5 L 10 5 M 1 5 L 10 8',stroke:'#f472b6','stroke-width':'1.5',fill:'none'}));
+  defs.appendChild(mPink);
+
+  svg.appendChild(defs);
+
+  /* relatedEntities */
+  let relSet=null;
+  if(selected){
+    relSet=new Set([selected]);
+    relationships.forEach(r=>{
+      if(r.from===selected) relSet.add(r.to);
+      if(r.to===selected)   relSet.add(r.from);
+    });
+  }
+
+  /* visible entities */
+  const vis = layerFilter==='all' ? entities : entities.filter(e=>e.layer===layerFilter);
+  const visIds = new Set(vis.map(e=>e.id));
+
+  /* Layer backgrounds */
+  const layersUsed = [...new Set(vis.map(e=>e.layer))];
+  layersUsed.forEach(key=>{
+    const l=LAYERS[key];
+    const ents=vis.filter(e=>e.layer===key);
+    const positions=ents.map(e=>({pos:entPos(e),h:entHeight(e)}));
+    const minY=Math.min(...positions.map(p=>p.pos.y))-30;
+    const maxY=Math.max(...positions.map(p=>p.pos.y+p.h))+15;
+    const g=s('g',{});
+    g.appendChild(s('rect',{x:10,y:minY,width:SVG_W-20,height:maxY-minY,fill:l.color,opacity:'0.02',rx:'6'}));
+    g.appendChild(s('text',{x:20,y:minY+18,fill:l.color,'font-size':'11','font-family':'inherit','font-weight':'700','letter-spacing':'4'},`◇ CAPA ${l.label} · ${l.desc.toUpperCase()}`));
+    svg.appendChild(g);
+  });
+
+  /* Connectors */
+  relationships.forEach((r,i)=>{
+    const fromE=entById[r.from];
+    const toE=entById[r.to];
+    if(!fromE||!toE||!visIds.has(r.from)||!visIds.has(r.to)) return;
+
+    const p1=entPos(fromE), p2=entPos(toE);
+
+    if(r.type==='self'){
+      const cx=p1.x+240, cy=p1.y+entHeight(fromE)/2;
+      svg.appendChild(s('path',{d:`M ${cx} ${cy} C ${cx+40} ${cy-30}, ${cx+40} ${cy+30}, ${cx} ${cy+10}`,fill:'none',stroke:'#a78bfa','stroke-width':'1','stroke-opacity':'0.5','stroke-dasharray':'3,2'}));
+      return;
+    }
+
+    const isHi=selected&&(r.from===selected||r.to===selected);
+    const isDim=selected&&!isHi;
+    const cardColor=CARD_COLORS[r.card];
+    const markerId=r.card==='N:N'?'many-pink':r.card==='1:N'?'many':'one';
+    const from={x:p1.x+230,y:p1.y+18};
+    const to={x:p2.x+10,y:p2.y+18};
+    const midX=(from.x+to.x)/2;
+
+    const g=s('g',{opacity:isDim?'0.08':'1'});
+    g.appendChild(s('path',{
+      d:`M ${from.x} ${from.y} C ${midX} ${from.y}, ${midX} ${to.y}, ${to.x} ${to.y}`,
+      fill:'none',stroke:cardColor,
+      'stroke-width':isHi?2:0.8,
+      'stroke-opacity':isHi?0.9:0.4,
+      'marker-end':`url(#${markerId})`
+    }));
+    svg.appendChild(g);
+  });
+
+  /* Entity nodes */
+  vis.forEach(e=>{
+    const p=entPos(e);
+    const l=LAYERS[e.layer];
+    const isSel=selected===e.id;
+    const isRel=relSet&&relSet.has(e.id);
+    const isDim=selected&&!isRel;
+    const h=entHeight(e);
+    const w=220;
+
+    const g=s('g',{'data-eid':e.id});
+    g.style.cursor='pointer';
+    g.style.opacity=isDim?'0.2':'1';
+    g.style.transition='opacity .2s';
+
+    if(isSel) g.appendChild(s('rect',{x:p.x+6,y:p.y-2,width:w+8,height:h+4,fill:l.color,opacity:'0.15',rx:'6'}));
+
+    g.appendChild(s('rect',{x:p.x+10,y:p.y,width:w,height:h,fill:'#0c1629',stroke:isSel?l.color:l.color+'50','stroke-width':isSel?2:1,rx:'4'}));
+    g.appendChild(s('rect',{x:p.x+10,y:p.y,width:w,height:28,fill:l.color,'fill-opacity':isSel?'0.25':'0.12',rx:'4'}));
+    g.appendChild(s('rect',{x:p.x+10,y:p.y+22,width:w,height:6,fill:l.color,'fill-opacity':isSel?'0.25':'0.12'}));
+    g.appendChild(s('text',{x:p.x+20,y:p.y+13,fill:l.color,'font-size':'8','font-family':'inherit','letter-spacing':'2','font-weight':'700'},e.isJoin?'⟷ JOIN':'◇ TABLE'));
+    g.appendChild(s('text',{x:p.x+20,y:p.y+24,fill:'#f1f5f9','font-size':'11.5','font-family':'inherit','font-weight':'700'},e.name));
+
+    e.fields.forEach((f,i)=>{
+      const fy=p.y+32+i*16;
+      const isPK=f.key==='PK';
+      const isFK=f.key&&f.key.toString().includes('FK');
+      const isUQ=f.key==='UQ';
+      const sym=isPK?'●':isFK?'◆':isUQ?'◈':'○';
+      const symColor=isPK?'#fbbf24':isFK?'#22d3ee':isUQ?'#a78bfa':'#64748b';
+      const nameColor=isPK||isFK?'#e2e8f0':'#94a3b8';
+      const nameBold=isPK||isFK?'600':'400';
+      g.appendChild(s('text',{x:p.x+18,y:fy+9,fill:symColor,'font-size':'8','font-family':'inherit','font-weight':'700'},sym));
+      g.appendChild(s('text',{x:p.x+30,y:fy+9,fill:nameColor,'font-size':'9','font-family':'inherit','font-weight':nameBold},f.name));
+      g.appendChild(s('text',{x:p.x+w-2,y:fy+9,fill:'#475569','font-size':'8','font-family':'inherit','text-anchor':'end'},f.type));
+    });
+
+    svg.appendChild(g);
+  });
+}
+
+/* ═══════════════ RENDER TABLES VIEW ═══════════════════════ */
+function buildTables(){
+  const vis = layerFilter==='all' ? entities : entities.filter(e=>e.layer===layerFilter);
+  const tv  = document.getElementById('tablesView');
+  const relCount = id=>relationships.filter(r=>r.from===id||r.to===id).length;
+
+  tv.innerHTML = vis.map(e=>{
+    const l=LAYERS[e.layer];
+    const isSel=selected===e.id;
+    const fieldsHTML=e.fields.map(f=>{
+      const isPK=f.key==='PK', isFK=f.key&&f.key.toString().includes('FK'), isUQ=f.key==='UQ';
+      const sym=isPK?'●':isFK?'◆':isUQ?'◈':'○';
+      const symColor=isPK?'#fbbf24':isFK?'#22d3ee':isUQ?'#a78bfa':'#475569';
+      const nameColor=isPK||isFK?'#e2e8f0':'#cbd5e1';
+      const keyColor=isPK?'#fbbf24':isFK?'#22d3ee':'#a78bfa';
+      return `<div class="tc-field">
+        <span class="fk" style="color:${symColor}">${sym}</span>
+        <span class="fn ${isPK||isFK?'bold':''}" style="color:${nameColor}">${f.name}</span>
+        <span class="ft">${f.type}</span>
+        ${f.key?`<span class="fkey" style="color:${keyColor}">${f.key.length>5?f.key.substring(0,5)+'…':f.key}</span>`:''}
+      </div>`;
+    }).join('');
+
+    return `<div class="tbl-card" data-eid="${e.id}"
+      style="border-color:${isSel?l.color:l.color+'30'};border-left-color:${l.color}">
+      <div class="tc-head">
+        <span class="tc-badge" style="color:${l.color};background:${l.color}15">${e.isJoin?'⟷ JOIN':l.label}</span>
+        <span class="tc-meta">· ${e.fields.length} campos · ${relCount(e.id)} rels</span>
+      </div>
+      <div class="tc-name">${e.name}</div>
+      <div class="tc-desc">${e.desc}</div>
+      <div class="tc-fields">${fieldsHTML}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════ FULL RENDER ══════════════════════════════ */
+function render(){
+  document.getElementById('mainTitle').textContent=
+    `Modelo de Datos — ${entities.length} entidades · ${relationships.length} relaciones · ${totalFields} campos`;
+
+  renderStatsBar();
+
+  /* view toggle */
+  document.querySelectorAll('[data-view]').forEach(b=>{
+    b.classList.toggle('active',b.dataset.view===view);
+  });
+
+  /* layer buttons in stats */
+  document.querySelectorAll('[data-layer]').forEach(chip=>{
+    const key=chip.dataset.layer;
+    const l=LAYERS[key];
+    chip.style.background=layerFilter===key?l.color+'15':'rgba(15,25,45,.6)';
+    chip.style.borderColor=layerFilter===key?l.color:l.color+'25';
+  });
+
+  /* all-layers btn */
+  document.getElementById('btnAllLayers').classList.toggle('active',layerFilter==='all');
+
+  /* clear btn */
+  const clearBtn=document.getElementById('clearBtn');
+  if(selected){
+    clearBtn.classList.add('visible');
+    document.getElementById('clearName').textContent=entById[selected]?.name||'';
+  } else {
+    clearBtn.classList.remove('visible');
+  }
+
+  /* diagram vs tables */
+  const dw=document.getElementById('diagramWrap');
+  const tv=document.getElementById('tablesView');
+  if(view==='diagram'){
+    dw.style.display='block'; tv.style.display='none';
+    buildDiagram();
+  } else {
+    dw.style.display='none'; tv.style.display='grid';
+    buildTables();
+  }
+}
+
+/* ═══════════════ EVENTS ══════════════════════════════════ */
+document.addEventListener('click',e=>{
+  /* view toggle */
+  const vBtn=e.target.closest('[data-view]');
+  if(vBtn){ view=vBtn.dataset.view; render(); return; }
+
+  /* layer filter from stats bar */
+  const layerChip=e.target.closest('[data-layer]');
+  if(layerChip){
+    const k=layerChip.dataset.layer;
+    layerFilter=layerFilter===k?'all':k;
+    selected=null; render(); return;
+  }
+
+  /* all layers btn */
+  if(e.target.id==='btnAllLayers'){ layerFilter='all'; selected=null; render(); return; }
+
+  /* clear selection */
+  if(e.target.closest('#clearBtn')){ selected=null; render(); return; }
+
+  /* entity click — diagram */
+  const nodeG=e.target.closest('[data-eid]');
+  if(nodeG){ selected=selected===nodeG.dataset.eid?null:nodeG.dataset.eid; render(); return; }
+});
+
+/* ═══════════════ INIT ════════════════════════════════════ */
+render();
+</script>
+</body>
+</html>

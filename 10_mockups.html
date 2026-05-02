@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mockups · Pantallas Críticas · GeoTech PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070d1a; --panel:#0c1629; --elevated:#0f1929; --sidebar:#0a1220;
+  --bs:rgba(255,255,255,0.06); --bb:rgba(255,255,255,0.1); --ba:rgba(34,211,238,0.4);
+  --tp:#f1f5f9; --ts:#cbd5e1; --tt:#94a3b8; --tm:#64748b; --td:#475569;
+  --cp:#22d3ee; --cv:#a78bfa; --cg:#34d399; --cw:#fbbf24; --cd:#f472b6; --cr:#ef4444; --ci:#60a5fa;
+  --font:'JetBrains Mono',ui-monospace,monospace;
+}
+html{background:var(--bg)}
+body{font-family:var(--font);color:var(--ts);background:var(--bg);min-height:100vh;padding:24px 20px;position:relative}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(34,211,238,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,0.025) 1px,transparent 1px);
+  background-size:48px 48px}
+.wrap{position:relative;z-index:1;max-width:1500px;margin:0 auto}
+
+/* ── HEADER ── */
+.hdr-meta{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.hdr-tag{color:var(--cp);font-size:10px;letter-spacing:4px}
+.hdr-rule{flex:1;height:1px;background:linear-gradient(90deg,rgba(34,211,238,.4),transparent)}
+.hdr-cnt{color:var(--td);font-size:10px;letter-spacing:2px}
+h1.page{font-size:22px;font-weight:700;color:var(--tp);letter-spacing:-.5px}
+.hdr-sub{color:var(--tt);font-size:12px;line-height:1.6;margin-top:8px;max-width:1050px}
+
+/* ── SCREEN SELECTOR ── */
+.selector{background:rgba(15,25,45,.5);border:1px solid var(--bs);border-radius:7px;padding:8px;margin-bottom:14px;
+  display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.sel-btn{padding:10px 8px;background:transparent;border:1px solid rgba(255,255,255,.08);border-radius:4px;
+  cursor:pointer;color:var(--tt);font-family:var(--font);text-align:left;transition:all .15s}
+.sel-btn:hover{background:rgba(34,211,238,.07)}
+.sel-btn.active{background:rgba(34,211,238,.15);border-color:var(--cp);color:var(--cp)}
+.sel-mod{font-size:8px;letter-spacing:1.5px;margin-bottom:2px;opacity:.7}
+.sel-lbl{font-size:11px;font-weight:600}
+
+/* ── BROWSER CHROME ── */
+.frame{background:rgba(15,25,45,.4);border:1px solid rgba(255,255,255,.08);border-radius:8px;overflow:hidden}
+.chrome{padding:8px 14px;background:rgba(0,0,0,.3);border-bottom:1px solid var(--bs);display:flex;align-items:center;gap:10px}
+.chrome-dots{display:flex;gap:5px}
+.dot{width:9px;height:9px;border-radius:50%}
+.url-bar{flex:1;padding:3px 10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:3px;color:var(--tm);font-size:10px;font-family:var(--font)}
+.chrome-role{color:var(--td);font-size:9px;letter-spacing:1.5px}
+
+/* ── SHELL ── */
+.shell{display:grid;grid-template-columns:200px 1fr;min-height:700px}
+.sidebar{background:var(--sidebar);border-right:1px solid var(--bs);padding:16px 10px}
+.sb-brand{margin-bottom:16px;padding-left:6px}
+.sb-brand-name{color:var(--cp);font-size:9px;letter-spacing:4px;font-weight:700}
+.sb-brand-sub{color:var(--td);font-size:9px;margin-top:2px}
+.sb-project{padding:8px 10px;background:rgba(34,211,238,.05);border:1px solid rgba(34,211,238,.2);border-radius:4px;margin-bottom:12px}
+.sb-proj-code{color:var(--cp);font-size:8px;letter-spacing:1.5px;font-weight:700}
+.sb-proj-name{color:var(--ts);font-size:10px;font-weight:600;margin-top:2px}
+.sb-proj-sub{color:var(--tm);font-size:9px;margin-top:2px}
+.sb-nav{display:flex;flex-direction:column;gap:1px}
+.sb-item{padding:7px 10px;border-radius:3px;background:transparent;border-left:2px solid transparent;display:flex;align-items:center;gap:8px;cursor:pointer;transition:all .12s}
+.sb-item.active{background:rgba(34,211,238,.1);border-left-color:var(--cp)}
+.sb-icon{font-size:11px;width:14px;color:var(--td)}
+.sb-item.active .sb-icon{color:var(--cp)}
+.sb-label{font-size:11px;color:var(--tt)}
+.sb-item.active .sb-label{color:var(--tp);font-weight:600}
+.sb-user{margin-top:24px;padding:8px 10px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:4px;display:flex;align-items:center;gap:8px}
+.avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a78bfa);display:flex;align-items:center;justify-content:center;color:#070d1a;font-size:10px;font-weight:700;flex-shrink:0}
+.main-content{padding:20px 22px;overflow:hidden}
+
+/* ── HELPERS ── */
+.section-hdr{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.section-hdr-title{color:var(--cp);font-size:9px;letter-spacing:3px;font-weight:700}
+.section-hdr-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(34,211,238,.2),transparent)}
+.tag-pill{display:inline-block;font-size:9px;letter-spacing:1.5px;font-weight:700;padding:2px 8px;border-radius:2px}
+.progress-bar-wrap{height:4px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:2px}
+
+/* ── KPI TILE ── */
+.kpi-tile{padding:12px 14px;background:rgba(15,25,45,.7);border-radius:5px;border-left:3px solid}
+.kpi-label{font-size:9px;letter-spacing:2px;font-weight:700}
+.kpi-value{font-size:26px;font-weight:700;letter-spacing:-.5px;margin-top:4px}
+.kpi-delta{font-size:11px;font-weight:600;margin-left:8px}
+.kpi-sub{color:var(--tm);font-size:9px;margin-top:4px}
+
+/* ── BIG METRIC ── */
+.big-metric{padding:12px 14px;background:rgba(15,25,45,.7);border-radius:5px;border-left:3px solid}
+.bm-label{font-size:9px;letter-spacing:2px;font-weight:700}
+.bm-value{font-size:24px;font-weight:700;letter-spacing:-.5px;margin-top:4px;color:var(--tp)}
+.bm-target{color:var(--tm);font-size:9px;margin-top:2px}
+
+/* ── PROJECT CARD ── */
+.proj-card{padding:12px 14px;background:rgba(15,25,45,.6);border-radius:5px;border-left:3px solid;cursor:pointer}
+.pc-code{font-size:9px;letter-spacing:1.5px;font-weight:700}
+.pc-phase{color:var(--td);font-size:9px;margin-left:auto}
+.pc-name{color:var(--tp);font-size:13px;font-weight:600;margin-bottom:8px}
+.pc-metrics{display:flex;gap:14px;margin-bottom:10px}
+.pc-m-label{color:var(--tm);font-size:8px;letter-spacing:1.5px}
+.pc-m-value{font-size:14px;font-weight:700}
+
+/* ── LINE CARD ── */
+.line-card{padding:12px 14px;background:rgba(15,25,45,.6);border-radius:5px;border-top:3px solid}
+.lc-name{font-size:9px;letter-spacing:2px;font-weight:700}
+.lc-count{font-size:26px;font-weight:700;margin-top:2px;color:var(--tp)}
+
+/* ── ALERT ── */
+.alert-card{padding:8px 10px;border-radius:3px;border-left:3px solid;margin-bottom:6px}
+.alert-row{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.alert-sym{font-size:10px}
+.alert-sev{font-size:8px;letter-spacing:2px;font-weight:700}
+.alert-text{color:var(--ts);font-size:11px;font-weight:500}
+.alert-who{color:var(--tm);font-size:9px;margin-top:2px}
+
+/* ── PENDING ITEM ── */
+.pending-item{padding:8px 10px;background:rgba(15,25,45,.5);border:1px solid rgba(255,255,255,.06);border-left:3px solid;border-radius:3px;cursor:pointer;margin-bottom:6px}
+.pi-title{color:var(--ts);font-size:11px;font-weight:600}
+.pi-sub{color:var(--tm);font-size:9px;margin-top:2px}
+
+/* ── ACTIVITY ── */
+.activity-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.04)}
+.act-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse;font-size:10.5px}
+thead tr{background:rgba(0,0,0,.2)}
+th{padding:8px 12px;color:var(--tm);font-size:9px;letter-spacing:2px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.06)}
+td{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--ts);font-size:11px}
+
+/* ── MINI KPI ── */
+.mini-kpi{padding:8px 12px;background:rgba(15,25,45,.5);border-radius:4px;border-left:2px solid}
+.mk-label{font-size:8px;letter-spacing:1.5px;font-weight:700}
+.mk-value{font-size:16px;font-weight:700;color:var(--tp);margin-top:2px}
+.mk-unit{color:var(--tm);font-size:9px;margin-top:1px}
+
+/* ── KANBAN ── */
+.kanban-col{background:rgba(15,25,45,.4);border-radius:4px;border-top:2px solid;min-height:380px}
+.kc-header{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.05);display:flex;justify-content:space-between;align-items:center}
+.kc-name{font-size:10px;letter-spacing:1.5px;font-weight:700}
+.kc-cnt{font-size:10px;font-weight:700;background:rgba(0,0,0,.3);padding:1px 8px;border-radius:2px}
+.kc-body{padding:6px;display:flex;flex-direction:column;gap:5px}
+.kanban-card{padding:8px 10px;background:rgba(15,25,45,.85);border:1px solid rgba(255,255,255,.06);border-radius:3px;cursor:pointer;border-left:2px solid}
+.kcard-header{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.kcard-code{font-size:9px;font-weight:700;letter-spacing:1px}
+.kcard-pri{font-size:8px;font-weight:700;margin-left:auto}
+.kcard-name{color:var(--ts);font-size:10.5px;font-weight:600}
+.kcard-sub{color:var(--tm);font-size:9px;margin-top:3px}
+.kcard-info{color:var(--tt);font-size:9px;margin-top:3px;font-style:italic}
+.kcard-prog-wrap{margin-top:5px}
+.kcard-prog-bar{height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden}
+.kcard-prog-pct{color:var(--tm);font-size:8px;margin-top:2px}
+.kc-more{padding:8px;margin-top:4px;background:rgba(255,255,255,.02);border:1px dashed rgba(255,255,255,.08);border-radius:3px;text-align:center;color:var(--td);font-size:9px}
+
+/* ── HYP CARD ── */
+.hyp-card{padding:8px 10px;background:rgba(15,25,45,.5);border-radius:3px;margin-bottom:6px;border-left:2px solid}
+.hyp-hdr{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.hyp-id{font-size:8px;font-weight:700;letter-spacing:1px}
+.hyp-st{font-size:8px;letter-spacing:1px}
+.hyp-pri{font-size:8px;margin-left:auto}
+.hyp-sprint{color:var(--tm);font-size:8px}
+.hyp-text{font-size:10.5px;line-height:1.4}
+
+/* ── STAT ── */
+.stat-box{flex:1;padding:6px 8px;border-radius:3px;text-align:center}
+.stat-val{font-size:16px;font-weight:700}
+.stat-lbl{font-size:8px;letter-spacing:1.5px;font-weight:700}
+
+/* ── COMMENT CARD ── */
+.comment-card{padding:8px 10px;background:rgba(15,25,45,.6);border:1px solid rgba(255,255,255,.06);border-left:2px solid;border-radius:3px;margin-bottom:6px}
+.cc-hdr{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.cc-role{font-size:9px;font-weight:700;letter-spacing:1px}
+.cc-author{color:var(--ts);font-size:10px;font-weight:600}
+.cc-sec{color:var(--td);font-size:9px;margin-left:auto}
+.cc-text{color:var(--ts);font-size:10px;line-height:1.5}
+.cc-time{color:var(--tm);font-size:9px;margin-top:4px}
+
+/* ── FILTER CHIP ── */
+.filter-chip{padding:3px 8px;border-radius:2px;cursor:pointer;font-size:9px;font-weight:700;letter-spacing:.5px;border:1px solid}
+
+/* ── PHASE TIMELINE ── */
+.phase-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+.phase-cell{padding:8px 6px;text-align:center;border-radius:3px;border:1px solid}
+.phase-code{font-size:9px;letter-spacing:1px;font-weight:700}
+.phase-name{font-size:9px;margin-top:2px}
+
+/* ── FOOTER ── */
+.footer{margin-top:14px;padding:10px 14px;background:rgba(15,25,45,.4);border:1px solid var(--bs);border-radius:5px;display:flex;justify-content:space-between}
+.footer-brand{color:var(--tm);font-size:10px;letter-spacing:2px}
+.footer-idx{color:var(--td);font-size:10px}
+
+/* ── SCREEN VISIBILITY ── */
+.screen{display:none}
+.screen.active{display:block}
+
+svg text{font-family:'JetBrains Mono',ui-monospace,monospace}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:rgba(34,211,238,.2);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ── HEADER ── -->
+  <div style="margin-bottom:18px">
+    <div class="hdr-meta">
+      <span class="hdr-tag">◈ MOCKUPS · PANTALLAS CRÍTICAS</span>
+      <div class="hdr-rule"></div>
+      <span class="hdr-cnt" id="screen-count">6 PANTALLAS</span>
+    </div>
+    <h1 class="page">Mockups de Alta Fidelidad</h1>
+    <p class="hdr-sub">Pantallas de mayor impacto del producto, construidas con el design system. Sirven como referencia visual para la implementación y validan que los tokens y componentes funcionan en composiciones reales.</p>
+  </div>
+
+  <!-- ── SELECTOR ── -->
+  <div class="selector">
+    <button class="sel-btn active" data-screen="portfolio">
+      <div class="sel-mod">01 · PORTAFOLIO</div><div class="sel-lbl">Portfolio Home</div>
+    </button>
+    <button class="sel-btn" data-screen="project">
+      <div class="sel-mod">02 · PROYECTO</div><div class="sel-lbl">Project Dashboard</div>
+    </button>
+    <button class="sel-btn" data-screen="evm">
+      <div class="sel-mod">03 · PROYECTO</div><div class="sel-lbl">EVM Dashboard</div>
+    </button>
+    <button class="sel-btn" data-screen="field">
+      <div class="sel-mod">04 · OPERACIÓN</div><div class="sel-lbl">Field Kanban</div>
+    </button>
+    <button class="sel-btn" data-screen="geomodel">
+      <div class="sel-mod">05 · TÉCNICO</div><div class="sel-lbl">Geo Model</div>
+    </button>
+    <button class="sel-btn" data-screen="deliverable">
+      <div class="sel-mod">06 · GOBERNANZA</div><div class="sel-lbl">Deliverable Review</div>
+    </button>
+  </div>
+
+  <!-- ── FRAME ── -->
+  <div class="frame">
+    <!-- Browser chrome -->
+    <div class="chrome">
+      <div class="chrome-dots">
+        <div class="dot" style="background:#ef4444"></div>
+        <div class="dot" style="background:#fbbf24"></div>
+        <div class="dot" style="background:#34d399"></div>
+      </div>
+      <div class="url-bar" id="url-bar">claude.ai/portfolio</div>
+      <span class="chrome-role" id="role-label">VIENDO COMO · SPONSOR</span>
+    </div>
+
+    <!-- Screens -->
+    <div style="background:var(--bg)">
+
+      <!-- ══════════════════════════════════════════════════
+           01 · PORTFOLIO HOME
+      ══════════════════════════════════════════════════ -->
+      <div id="screen-portfolio" class="screen active">
+        <div class="shell">
+          <!-- Sidebar portfolio -->
+          <div class="sidebar">
+            <div class="sb-brand">
+              <div class="sb-brand-name">◈ GEOTECH PM</div>
+              <div class="sb-brand-sub">Portafolio</div>
+            </div>
+            <div class="sb-nav">
+              <div class="sb-item active"><span class="sb-icon">◈</span><span class="sb-label">Portafolio</span></div>
+              <div class="sb-item"><span class="sb-icon">◉</span><span class="sb-label">Analítica</span></div>
+              <div class="sb-item"><span class="sb-icon">◊</span><span class="sb-label">Ofertas</span></div>
+              <div class="sb-item"><span class="sb-icon">◉</span><span class="sb-label">Conocimiento</span></div>
+              <div class="sb-item"><span class="sb-icon">◫</span><span class="sb-label">Equipos</span></div>
+              <div class="sb-item"><span class="sb-icon">⚙</span><span class="sb-label">Administración</span></div>
+            </div>
+            <div class="sb-user">
+              <div class="avatar">CR</div>
+              <div><div style="color:var(--ts);font-size:10px;font-weight:600">Carlos R.</div><div style="color:var(--tm);font-size:9px">Gerente Proyecto</div></div>
+            </div>
+          </div>
+          <!-- Main -->
+          <div class="main-content">
+            <div style="margin-bottom:18px">
+              <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:6px">
+                <span style="color:var(--cp);font-size:10px;letter-spacing:3px;font-weight:700">◈ PORTAFOLIO GLOBAL</span>
+                <span style="color:var(--td);font-size:10px">Q1 · 2026</span>
+              </div>
+              <h1 style="font-size:22px;font-weight:700;color:var(--tp);letter-spacing:-.5px">Vista Ejecutiva</h1>
+            </div>
+            <!-- KPIs -->
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px">
+              <div class="kpi-tile" style="border-left-color:#22d3ee;border:1px solid #22d3ee30">
+                <div class="kpi-label" style="color:#22d3ee">PROYECTOS ACTIVOS</div>
+                <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px">
+                  <span class="kpi-value" style="color:var(--tp)">23</span>
+                  <span class="kpi-delta" style="color:#34d399">+3</span>
+                </div>
+                <div class="kpi-sub">Vs trimestre anterior</div>
+              </div>
+              <div class="kpi-tile" style="border-left-color:#34d399;border:1px solid #34d39930">
+                <div class="kpi-label" style="color:#34d399">VALOR EN EJECUCIÓN</div>
+                <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px">
+                  <span class="kpi-value" style="color:var(--tp)">$12.0M</span>
+                  <span class="kpi-delta" style="color:#34d399">+18%</span>
+                </div>
+                <div class="kpi-sub">USD ejecutándose</div>
+              </div>
+              <div class="kpi-tile" style="border-left-color:#fbbf24;border:1px solid #fbbf2430">
+                <div class="kpi-label" style="color:#fbbf24">SPI PROMEDIO</div>
+                <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px">
+                  <span class="kpi-value" style="color:var(--tp)">0.96</span>
+                  <span class="kpi-delta" style="color:#fbbf24">-0.02</span>
+                </div>
+                <div class="kpi-sub">Meta ≥ 0.95</div>
+              </div>
+              <div class="kpi-tile" style="border-left-color:#34d399;border:1px solid #34d39930">
+                <div class="kpi-label" style="color:#34d399">CPI PROMEDIO</div>
+                <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px">
+                  <span class="kpi-value" style="color:var(--tp)">0.97</span>
+                  <span class="kpi-delta" style="color:#34d399">+0.01</span>
+                </div>
+                <div class="kpi-sub">Meta ≥ 0.95</div>
+              </div>
+            </div>
+            <!-- Líneas de negocio -->
+            <div style="margin-bottom:18px">
+              <div class="section-hdr"><span class="section-hdr-title">◈ POR LÍNEA DE NEGOCIO</span><div class="section-hdr-line"></div></div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+                <div class="line-card" style="border-top-color:#22d3ee;border:1px solid #22d3ee30"><div class="lc-name" style="color:#22d3ee">TALADROS</div><div class="lc-count">8<span style="color:var(--td);font-size:11px;margin-left:6px">proyectos</span></div><div style="display:flex;gap:6px;margin-top:8px;font-size:10px"><span style="color:#34d399">● 6</span><span style="color:#fbbf24">● 2</span><span style="color:#ef4444">● 0</span></div><div style="color:var(--tm);font-size:10px;margin-top:6px">Valor: <span style="color:#22d3ee">$4.2M USD</span></div></div>
+                <div class="line-card" style="border-top-color:#34d399;border:1px solid #34d39930"><div class="lc-name" style="color:#34d399">GEOFÍSICA</div><div class="lc-count">5<span style="color:var(--td);font-size:11px;margin-left:6px">proyectos</span></div><div style="display:flex;gap:6px;margin-top:8px;font-size:10px"><span style="color:#34d399">● 4</span><span style="color:#fbbf24">● 1</span><span style="color:#ef4444">● 0</span></div><div style="color:var(--tm);font-size:10px;margin-top:6px">Valor: <span style="color:#34d399">$2.8M USD</span></div></div>
+                <div class="line-card" style="border-top-color:#fbbf24;border:1px solid #fbbf2430"><div class="lc-name" style="color:#fbbf24">INSITU</div><div class="lc-count">6<span style="color:var(--td);font-size:11px;margin-left:6px">proyectos</span></div><div style="display:flex;gap:6px;margin-top:8px;font-size:10px"><span style="color:#34d399">● 4</span><span style="color:#fbbf24">● 1</span><span style="color:#ef4444">● 1</span></div><div style="color:var(--tm);font-size:10px;margin-top:6px">Valor: <span style="color:#fbbf24">$3.4M USD</span></div></div>
+                <div class="line-card" style="border-top-color:#f472b6;border:1px solid #f472b630"><div class="lc-name" style="color:#f472b6">LABORATORIO</div><div class="lc-count">4<span style="color:var(--td);font-size:11px;margin-left:6px">proyectos</span></div><div style="display:flex;gap:6px;margin-top:8px;font-size:10px"><span style="color:#34d399">● 3</span><span style="color:#fbbf24">● 1</span><span style="color:#ef4444">● 0</span></div><div style="color:var(--tm);font-size:10px;margin-top:6px">Valor: <span style="color:#f472b6">$1.6M USD</span></div></div>
+              </div>
+            </div>
+            <!-- Proyectos -->
+            <div class="section-hdr"><span class="section-hdr-title">◈ PROYECTOS DESTACADOS</span><div class="section-hdr-line"></div></div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
+              <div class="proj-card" style="border-left-color:#34d399;border:1px solid #34d39925"><div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px"><span class="pc-code" style="color:#34d399">GEO-2025-014</span><span class="pc-phase">F4 · Campo</span></div><div class="pc-name">Hidroeléctrica Río Cauca</div><div class="pc-metrics"><div><div class="pc-m-label">SPI</div><div class="pc-m-value" style="color:#34d399">0.97</div></div><div><div class="pc-m-label">CPI</div><div class="pc-m-value" style="color:#34d399">1.02</div></div><div style="flex:1"><div class="pc-m-label">AVANCE</div><div class="pc-m-value" style="color:var(--ts)">42%</div></div><div style="text-align:right"><div class="pc-m-label">DÍAS REST.</div><div class="pc-m-value" style="color:var(--ts)">38</div></div></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:42%;background:linear-gradient(90deg,#34d399,#34d39980)"></div></div></div>
+              <div class="proj-card" style="border-left-color:#22d3ee;border:1px solid #22d3ee25"><div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px"><span class="pc-code" style="color:#22d3ee">GEO-2025-021</span><span class="pc-phase">F5 · Laboratorio</span></div><div class="pc-name">Túnel Línea Metro Bogotá</div><div class="pc-metrics"><div><div class="pc-m-label">SPI</div><div class="pc-m-value" style="color:#34d399">1.04</div></div><div><div class="pc-m-label">CPI</div><div class="pc-m-value" style="color:#fbbf24">0.96</div></div><div style="flex:1"><div class="pc-m-label">AVANCE</div><div class="pc-m-value" style="color:var(--ts)">58%</div></div><div style="text-align:right"><div class="pc-m-label">DÍAS REST.</div><div class="pc-m-value" style="color:var(--ts)">22</div></div></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:58%;background:linear-gradient(90deg,#22d3ee,#22d3ee80)"></div></div></div>
+              <div class="proj-card" style="border-left-color:#fbbf24;border:1px solid #fbbf2425"><div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px"><span class="pc-code" style="color:#fbbf24">GEO-2025-018</span><span class="pc-phase">F4 · Campo</span></div><div class="pc-name">Puerto Buenaventura Fase II</div><div class="pc-metrics"><div><div class="pc-m-label">SPI</div><div class="pc-m-value" style="color:#fbbf24">0.88</div></div><div><div class="pc-m-label">CPI</div><div class="pc-m-value" style="color:#fbbf24">0.91</div></div><div style="flex:1"><div class="pc-m-label">AVANCE</div><div class="pc-m-value" style="color:var(--ts)">31%</div></div><div style="text-align:right"><div class="pc-m-label">DÍAS REST.</div><div class="pc-m-value" style="color:var(--ts)">67</div></div></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:31%;background:linear-gradient(90deg,#fbbf24,#fbbf2480)"></div></div></div>
+              <div class="proj-card" style="border-left-color:#22d3ee;border:1px solid #22d3ee25"><div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px"><span class="pc-code" style="color:#22d3ee">GEO-2025-022</span><span class="pc-phase">F6 · Análisis</span></div><div class="pc-name">Aeropuerto El Dorado Pista 3</div><div class="pc-metrics"><div><div class="pc-m-label">SPI</div><div class="pc-m-value" style="color:#34d399">1.01</div></div><div><div class="pc-m-label">CPI</div><div class="pc-m-value" style="color:#34d399">1.05</div></div><div style="flex:1"><div class="pc-m-label">AVANCE</div><div class="pc-m-value" style="color:var(--ts)">71%</div></div><div style="text-align:right"><div class="pc-m-label">DÍAS REST.</div><div class="pc-m-value" style="color:var(--ts)">14</div></div></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:71%;background:linear-gradient(90deg,#22d3ee,#22d3ee80)"></div></div></div>
+              <div class="proj-card" style="border-left-color:#f472b6;border:1px solid #f472b625"><div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px"><span class="pc-code" style="color:#f472b6">GEO-2025-009</span><span class="pc-phase">F7 · Entregables</span></div><div class="pc-name">Refinería Cartagena Tk-401</div><div class="pc-metrics"><div><div class="pc-m-label">SPI</div><div class="pc-m-value" style="color:#fbbf24">0.94</div></div><div><div class="pc-m-label">CPI</div><div class="pc-m-value" style="color:#fbbf24">0.99</div></div><div style="flex:1"><div class="pc-m-label">AVANCE</div><div class="pc-m-value" style="color:var(--ts)">88%</div></div><div style="text-align:right"><div class="pc-m-label">DÍAS REST.</div><div class="pc-m-value" style="color:var(--ts)">8</div></div></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:88%;background:linear-gradient(90deg,#f472b6,#f472b680)"></div></div></div>
+              <div class="proj-card" style="border-left-color:#34d399;border:1px solid #34d39925"><div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px"><span class="pc-code" style="color:#34d399">GEO-2025-016</span><span class="pc-phase">F4 · Campo</span></div><div class="pc-name">Puente Magdalena Norte</div><div class="pc-metrics"><div><div class="pc-m-label">SPI</div><div class="pc-m-value" style="color:#f472b6">0.78</div></div><div><div class="pc-m-label">CPI</div><div class="pc-m-value" style="color:#f472b6">0.85</div></div><div style="flex:1"><div class="pc-m-label">AVANCE</div><div class="pc-m-value" style="color:var(--ts)">22%</div></div><div style="text-align:right"><div class="pc-m-label">DÍAS REST.</div><div class="pc-m-value" style="color:var(--ts)">91</div></div></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:22%;background:linear-gradient(90deg,#34d399,#34d39980)"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /portfolio -->
+
+      <!-- ══════════════════════════════════════════════════
+           02 · PROJECT DASHBOARD
+      ══════════════════════════════════════════════════ -->
+      <div id="screen-project" class="screen">
+        <div class="shell">
+          <div class="sidebar">
+            <div class="sb-brand"><div class="sb-brand-name">◈ GEOTECH PM</div><div class="sb-brand-sub">Proyecto</div></div>
+            <div class="sb-project"><div class="sb-proj-code">GEO-2025-014</div><div class="sb-proj-name">Hidroeléctrica Río Cauca</div><div class="sb-proj-sub">F4 · Campo · Geofísica</div></div>
+            <div class="sb-nav">
+              <div class="sb-item active"><span class="sb-icon">◆</span><span class="sb-label">Dashboard</span></div>
+              <div class="sb-item"><span class="sb-icon">◎</span><span class="sb-label">EVM</span></div>
+              <div class="sb-item"><span class="sb-icon">◇</span><span class="sb-label">EDT/WBS</span></div>
+              <div class="sb-item"><span class="sb-icon">◉</span><span class="sb-label">Campo</span></div>
+              <div class="sb-item"><span class="sb-icon">⬢</span><span class="sb-label">Laboratorio</span></div>
+              <div class="sb-item"><span class="sb-icon">≋</span><span class="sb-label">Análisis</span></div>
+              <div class="sb-item"><span class="sb-icon">◇</span><span class="sb-label">Entregables</span></div>
+              <div class="sb-item"><span class="sb-icon">◈</span><span class="sb-label">Facturación</span></div>
+              <div class="sb-item"><span class="sb-icon">⚠</span><span class="sb-label">Riesgos</span></div>
+              <div class="sb-item"><span class="sb-icon">⊕</span><span class="sb-label">HSE</span></div>
+            </div>
+            <div class="sb-user"><div class="avatar">CR</div><div><div style="color:var(--ts);font-size:10px;font-weight:600">Carlos R.</div><div style="color:var(--tm);font-size:9px">Gerente Proyecto</div></div></div>
+          </div>
+          <div class="main-content">
+            <div style="margin-bottom:14px">
+              <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:4px">
+                <span style="color:var(--cp);font-size:9px;letter-spacing:2px;font-weight:700">GEO-2025-014</span>
+                <span style="color:#34d399;font-size:9px;letter-spacing:2px;font-weight:700;background:rgba(52,211,153,.1);padding:2px 8px;border-radius:2px">● EN EJECUCIÓN</span>
+                <span style="color:var(--td);font-size:10px">· Geofísica · Cliente: ISAGEN S.A.</span>
+              </div>
+              <h1 style="font-size:20px;font-weight:700;color:var(--tp);letter-spacing:-.3px">Hidroeléctrica Río Cauca</h1>
+            </div>
+            <!-- Phase timeline -->
+            <div style="padding:14px 16px;background:rgba(15,25,45,.5);border:1px solid rgba(255,255,255,.06);border-radius:5px;margin-bottom:14px">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+                <span style="color:var(--cp);font-size:9px;letter-spacing:3px;font-weight:700">◈ LÍNEA DE VIDA</span>
+                <span style="color:var(--td);font-size:9px">· 9 fases · día 124 / 290</span>
+              </div>
+              <div class="phase-grid">
+                <div class="phase-cell" style="background:rgba(255,255,255,.02);border-color:#34d39930"><div class="phase-code" style="color:#34d399">F1</div><div class="phase-name" style="color:var(--ts)">Oferta</div></div>
+                <div class="phase-cell" style="background:rgba(255,255,255,.02);border-color:#34d39930"><div class="phase-code" style="color:#34d399">F2</div><div class="phase-name" style="color:var(--ts)">Iniciación</div></div>
+                <div class="phase-cell" style="background:rgba(255,255,255,.02);border-color:#34d39930"><div class="phase-code" style="color:#34d399">F3</div><div class="phase-name" style="color:var(--ts)">Planificación</div></div>
+                <div class="phase-cell" style="background:linear-gradient(180deg,rgba(251,191,36,.18),rgba(251,191,36,.05));border-color:#fbbf24;box-shadow:0 0 14px rgba(251,191,36,.3)"><div class="phase-code" style="color:#fbbf24">F4</div><div class="phase-name" style="color:var(--ts)">Campo</div></div>
+                <div class="phase-cell" style="background:rgba(255,255,255,.02);border-color:#33415530"><div class="phase-code" style="color:#334155">F5</div><div class="phase-name" style="color:var(--td)">Laboratorio</div></div>
+                <div class="phase-cell" style="background:rgba(255,255,255,.02);border-color:#33415530"><div class="phase-code" style="color:#334155">F6</div><div class="phase-name" style="color:var(--td)">Análisis</div></div>
+                <div class="phase-cell" style="background:rgba(255,255,255,.02);border-color:#33415530"><div class="phase-code" style="color:#334155">F7</div><div class="phase-name" style="color:var(--td)">Entregables</div></div>
+                <div class="phase-cell" style="background:rgba(255,255,255,.02);border-color:#33415530"><div class="phase-code" style="color:#334155">F8</div><div class="phase-name" style="color:var(--td)">Facturación</div></div>
+                <div class="phase-cell" style="background:rgba(255,255,255,.02);border-color:#33415530"><div class="phase-code" style="color:#334155">F9</div><div class="phase-name" style="color:var(--td)">Cierre</div></div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:12px">
+              <div>
+                <div class="section-hdr"><span class="section-hdr-title">◈ INDICADORES CLAVE</span><div class="section-hdr-line"></div></div>
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px">
+                  <div class="big-metric" style="border-left-color:#34d399;border:1px solid #34d39930"><div class="bm-label" style="color:#34d399">SPI · SCHEDULE</div><div class="bm-value">0.97</div><div class="bm-target">Meta: ≥ 0.95</div></div>
+                  <div class="big-metric" style="border-left-color:#34d399;border:1px solid #34d39930"><div class="bm-label" style="color:#34d399">CPI · COST</div><div class="bm-value">1.02</div><div class="bm-target">Meta: ≥ 0.95</div></div>
+                  <div class="big-metric" style="border-left-color:#34d399;border:1px solid #34d39930"><div class="bm-label" style="color:#34d399">EAC</div><div class="bm-value">$1.31M</div><div class="bm-target">Meta: ≤ $1.34M</div></div>
+                  <div class="big-metric" style="border-left-color:#34d399;border:1px solid #34d39930"><div class="bm-label" style="color:#34d399">TCPI</div><div class="bm-value">0.99</div><div class="bm-target">Meta: ≤ 1.10</div></div>
+                </div>
+                <div class="section-hdr"><span class="section-hdr-title">◈ ACTIVIDAD RECIENTE</span><div class="section-hdr-line"></div></div>
+                <div style="background:rgba(15,25,45,.5);border:1px solid rgba(255,255,255,.06);border-radius:5px;padding:4px">
+                  <div class="activity-row"><div class="act-dot" style="background:#34d399"></div><span style="color:var(--ts);font-size:11px;flex:1">SP-014 validado por QC</span><span style="color:var(--tm);font-size:9px">QC · María L.</span><span style="color:var(--td);font-size:9px;margin-left:8px">hace 12 min</span></div>
+                  <div class="activity-row"><div class="act-dot" style="background:#fbbf24"></div><span style="color:var(--ts);font-size:11px;flex:1">Sprint planning F4 W12</span><span style="color:var(--tm);font-size:9px">GP · Carlos R.</span><span style="color:var(--td);font-size:9px;margin-left:8px">hace 2 h</span></div>
+                  <div class="activity-row"><div class="act-dot" style="background:#22d3ee"></div><span style="color:var(--ts);font-size:11px;flex:1">Cadena custodia M-127 → laboratorio</span><span style="color:var(--tm);font-size:9px">LID-CAMPO</span><span style="color:var(--td);font-size:9px;margin-left:8px">hace 4 h</span></div>
+                  <div class="activity-row"><div class="act-dot" style="background:#a78bfa"></div><span style="color:var(--ts);font-size:11px;flex:1">Comentario en sección 3.2</span><span style="color:var(--tm);font-size:9px">DIR-TEC</span><span style="color:var(--td);font-size:9px;margin-left:8px">ayer</span></div>
+                  <div class="activity-row" style="border-bottom:none"><div class="act-dot" style="background:#34d399"></div><span style="color:var(--ts);font-size:11px;flex:1">SP-013 perforación completa</span><span style="color:var(--tm);font-size:9px">LID-CAMPO</span><span style="color:var(--td);font-size:9px;margin-left:8px">ayer</span></div>
+                </div>
+              </div>
+              <div>
+                <div class="section-hdr"><span class="section-hdr-title">◈ ALERTAS · PRIORIDAD</span><div class="section-hdr-line"></div></div>
+                <div class="alert-card" style="background:#f472b608;border-color:#f472b630;border-left-color:#f472b6"><div class="alert-row"><span class="alert-sym" style="color:#f472b6">▲</span><span class="alert-sev" style="color:#f472b6">HIGH</span></div><div class="alert-text">Riesgo R-007 materializado · Lluvias en zona norte</div><div class="alert-who">Asignado: HSE</div></div>
+                <div class="alert-card" style="background:#fbbf2408;border-color:#fbbf2430;border-left-color:#fbbf24"><div class="alert-row"><span class="alert-sym" style="color:#fbbf24">◆</span><span class="alert-sev" style="color:#fbbf24">MEDIUM</span></div><div class="alert-text">Equipo perforadora-3 · Calibración vence en 8 días</div><div class="alert-who">LID-CAMPO</div></div>
+                <div class="alert-card" style="background:#22d3ee08;border-color:#22d3ee30;border-left-color:#22d3ee"><div class="alert-row"><span class="alert-sym" style="color:#22d3ee">◇</span><span class="alert-sev" style="color:#22d3ee">LOW</span></div><div class="alert-text">Hito 60% campo: 5 días para alcanzarlo</div><div class="alert-who">Información</div></div>
+                <div class="section-hdr" style="margin-top:14px"><span class="section-hdr-title">◈ APROBACIONES PENDIENTES</span><div class="section-hdr-line"></div></div>
+                <div class="pending-item" style="border-left-color:#34d399"><div class="pi-title">Acta de avance · Período W11</div><div class="pi-sub">Aprobación cliente · 2 días</div></div>
+                <div class="pending-item" style="border-left-color:#a78bfa"><div class="pi-title">Informe de campo semanal</div><div class="pi-sub">QC interno · pendiente</div></div>
+                <div class="pending-item" style="border-left-color:#fbbf24"><div class="pi-title">Re-ensayo M-098 (triaxial)</div><div class="pi-sub">QC laboratorio</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /project -->
+
+      <!-- ══════════════════════════════════════════════════
+           03 · EVM DASHBOARD
+      ══════════════════════════════════════════════════ -->
+      <div id="screen-evm" class="screen">
+        <div class="shell">
+          <div class="sidebar">
+            <div class="sb-brand"><div class="sb-brand-name">◈ GEOTECH PM</div><div class="sb-brand-sub">Proyecto</div></div>
+            <div class="sb-project"><div class="sb-proj-code">GEO-2025-014</div><div class="sb-proj-name">Hidroeléctrica Río Cauca</div><div class="sb-proj-sub">F4 · Campo · Geofísica</div></div>
+            <div class="sb-nav">
+              <div class="sb-item"><span class="sb-icon">◆</span><span class="sb-label">Dashboard</span></div>
+              <div class="sb-item active"><span class="sb-icon">◎</span><span class="sb-label">EVM</span></div>
+              <div class="sb-item"><span class="sb-icon">◇</span><span class="sb-label">EDT/WBS</span></div>
+              <div class="sb-item"><span class="sb-icon">◉</span><span class="sb-label">Campo</span></div>
+              <div class="sb-item"><span class="sb-icon">⬢</span><span class="sb-label">Laboratorio</span></div>
+              <div class="sb-item"><span class="sb-icon">≋</span><span class="sb-label">Análisis</span></div>
+              <div class="sb-item"><span class="sb-icon">◇</span><span class="sb-label">Entregables</span></div>
+              <div class="sb-item"><span class="sb-icon">◈</span><span class="sb-label">Facturación</span></div>
+              <div class="sb-item"><span class="sb-icon">⚠</span><span class="sb-label">Riesgos</span></div>
+              <div class="sb-item"><span class="sb-icon">⊕</span><span class="sb-label">HSE</span></div>
+            </div>
+            <div class="sb-user"><div class="avatar">CR</div><div><div style="color:var(--ts);font-size:10px;font-weight:600">Carlos R.</div><div style="color:var(--tm);font-size:9px">Gerente Proyecto</div></div></div>
+          </div>
+          <div class="main-content">
+            <div style="margin-bottom:14px">
+              <span style="color:var(--cp);font-size:9px;letter-spacing:3px;font-weight:700">◎ EARNED VALUE MANAGEMENT</span>
+              <h1 style="font-size:20px;font-weight:700;margin:4px 0 0;color:var(--tp);letter-spacing:-.3px">Dashboard EVM · Semana 12</h1>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px">
+              <div class="big-metric" style="border-left-color:#34d399;border:1px solid #34d39930"><div class="bm-label" style="color:#34d399">PV</div><div class="bm-value" style="font-size:20px">$520K</div></div>
+              <div class="big-metric" style="border-left-color:#34d399;border:1px solid #34d39930"><div class="bm-label" style="color:#34d399">EV</div><div class="bm-value" style="font-size:20px">$504K</div></div>
+              <div class="big-metric" style="border-left-color:#34d399;border:1px solid #34d39930"><div class="bm-label" style="color:#34d399">AC</div><div class="bm-value" style="font-size:20px">$494K</div></div>
+              <div class="big-metric" style="border-left-color:#34d399;border:1px solid #34d39930"><div class="bm-label" style="color:#34d399">SPI</div><div class="bm-value" style="font-size:20px">0.97</div><div class="bm-target">≥ 0.95</div></div>
+              <div class="big-metric" style="border-left-color:#34d399;border:1px solid #34d39930"><div class="bm-label" style="color:#34d399">CPI</div><div class="bm-value" style="font-size:20px">1.02</div><div class="bm-target">≥ 0.95</div></div>
+              <div class="big-metric" style="border-left-color:#34d399;border:1px solid #34d39930"><div class="bm-label" style="color:#34d399">TCPI</div><div class="bm-value" style="font-size:20px">0.99</div><div class="bm-target">≤ 1.10</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <!-- CPI vs SPI chart -->
+              <div style="padding:14px;background:rgba(15,25,45,.5);border:1px solid rgba(255,255,255,.06);border-radius:5px">
+                <div class="section-hdr"><span class="section-hdr-title">◈ INDICADORES CENTRADOS · CPI vs SPI</span><div class="section-hdr-line"></div></div>
+                <svg viewBox="0 0 320 280" style="width:100%;height:280px">
+                  <rect x="40" y="20" width="130" height="120" fill="rgba(251,191,36,0.04)"/>
+                  <rect x="170" y="20" width="120" height="120" fill="rgba(52,211,153,0.06)"/>
+                  <rect x="40" y="140" width="130" height="120" fill="rgba(244,114,182,0.06)"/>
+                  <rect x="170" y="140" width="120" height="120" fill="rgba(251,191,36,0.04)"/>
+                  <line x1="170" y1="20" x2="170" y2="260" stroke="rgba(255,255,255,0.15)" stroke-dasharray="3,3"/>
+                  <line x1="40" y1="140" x2="290" y2="140" stroke="rgba(255,255,255,0.15)" stroke-dasharray="3,3"/>
+                  <text x="290" y="138" fill="#64748b" font-size="8" text-anchor="end">CPI →</text>
+                  <text x="172" y="28" fill="#64748b" font-size="8">SPI ↑</text>
+                  <text x="170" y="155" fill="#22d3ee" font-size="8" text-anchor="middle">1.0</text>
+                  <text x="230" y="80" fill="#34d399" font-size="9" font-weight="700" text-anchor="middle">FAVORABLE</text>
+                  <text x="105" y="80" fill="#fbbf24" font-size="8" text-anchor="middle">tarde / barato</text>
+                  <text x="230" y="210" fill="#fbbf24" font-size="8" text-anchor="middle">temprano / caro</text>
+                  <text x="105" y="210" fill="#f472b6" font-size="9" font-weight="700" text-anchor="middle">CRÍTICO</text>
+                  <circle cx="152" cy="165" r="3" fill="#22d3ee" opacity="0.42"/>
+                  <circle cx="158" cy="158" r="3" fill="#22d3ee" opacity="0.54"/>
+                  <circle cx="165" cy="152" r="3" fill="#22d3ee" opacity="0.66"/>
+                  <circle cx="175" cy="145" r="3" fill="#22d3ee" opacity="0.78"/>
+                  <circle cx="183" cy="138" r="3" fill="#22d3ee" opacity="0.90"/>
+                  <circle cx="193" cy="130" r="9" fill="#34d399" opacity="0.3"/>
+                  <circle cx="193" cy="130" r="5" fill="#34d399"/>
+                  <text x="203" y="134" fill="#34d399" font-size="9" font-weight="700">W12 · 1.02 / 0.97</text>
+                </svg>
+              </div>
+              <!-- S-Curve -->
+              <div style="padding:14px;background:rgba(15,25,45,.5);border:1px solid rgba(255,255,255,.06);border-radius:5px">
+                <div class="section-hdr"><span class="section-hdr-title">◈ CURVA S · LIFECYCLE</span><div class="section-hdr-line"></div></div>
+                <svg viewBox="0 0 320 280" style="width:100%;height:280px">
+                  <line x1="40" y1="60" x2="290" y2="60" stroke="rgba(255,255,255,0.04)"/>
+                  <line x1="40" y1="120" x2="290" y2="120" stroke="rgba(255,255,255,0.04)"/>
+                  <line x1="40" y1="180" x2="290" y2="180" stroke="rgba(255,255,255,0.04)"/>
+                  <line x1="40" y1="240" x2="290" y2="240" stroke="rgba(255,255,255,0.04)"/>
+                  <path d="M 40 240 Q 100 220, 140 180 T 260 70 L 290 50" stroke="#94a3b8" stroke-width="1.5" fill="none" stroke-dasharray="4,3"/>
+                  <path d="M 40 240 Q 100 225, 135 195 T 230 100" stroke="#34d399" stroke-width="2" fill="none"/>
+                  <path d="M 40 240 Q 100 222, 138 192 T 232 105" stroke="#fbbf24" stroke-width="2" fill="none"/>
+                  <line x1="170" y1="30" x2="170" y2="260" stroke="rgba(34,211,238,0.3)" stroke-dasharray="3,3"/>
+                  <text x="170" y="25" fill="#22d3ee" font-size="9" text-anchor="middle">W12 · HOY</text>
+                  <text x="40" y="275" fill="#64748b" font-size="8">W1</text>
+                  <text x="170" y="275" fill="#22d3ee" font-size="8" text-anchor="middle">W12</text>
+                  <text x="290" y="275" fill="#64748b" font-size="8" text-anchor="end">W26</text>
+                  <g transform="translate(50,35)">
+                    <line x1="0" y1="0" x2="14" y2="0" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,2"/>
+                    <text x="18" y="3" fill="#94a3b8" font-size="9">PV</text>
+                    <line x1="50" y1="0" x2="64" y2="0" stroke="#34d399" stroke-width="2"/>
+                    <text x="68" y="3" fill="#34d399" font-size="9">EV</text>
+                    <line x1="95" y1="0" x2="109" y2="0" stroke="#fbbf24" stroke-width="2"/>
+                    <text x="113" y="3" fill="#fbbf24" font-size="9">AC</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <!-- EVM Table -->
+            <div style="margin-top:12px">
+              <div class="section-hdr"><span class="section-hdr-title">◈ DESEMPEÑO POR PAQUETE DE TRABAJO</span><div class="section-hdr-line"></div></div>
+              <div style="background:rgba(15,25,45,.5);border:1px solid rgba(255,255,255,.06);border-radius:5px;overflow:hidden">
+                <table>
+                  <thead><tr><th style="text-align:left">PAQUETE</th><th style="text-align:right">BAC</th><th style="text-align:right">EV</th><th style="text-align:right">AC</th><th style="text-align:center">SPI</th><th style="text-align:center">CPI</th><th>TENDENCIA</th></tr></thead>
+                  <tbody>
+                    <tr style="background:rgba(255,255,255,.01)"><td>1.1 Movilización</td><td style="text-align:right;color:var(--ts)">$85K</td><td style="text-align:right;color:#34d399;font-weight:600">$85K</td><td style="text-align:right;color:#fbbf24;font-weight:600">$82K</td><td style="text-align:center;color:#34d399;font-weight:600">1.00</td><td style="text-align:center;color:#34d399;font-weight:600">1.04</td><td><svg width="80" height="18"><polyline points="0,12 26,9 53,6 80,4" fill="none" stroke="#34d399" stroke-width="1.5"/><circle cx="80" cy="4" r="2" fill="#34d399"/></svg></td></tr>
+                    <tr><td>1.2 Sondeos zona N</td><td style="text-align:right;color:var(--ts)">$320K</td><td style="text-align:right;color:#34d399;font-weight:600">$168K</td><td style="text-align:right;color:#fbbf24;font-weight:600">$162K</td><td style="text-align:center;color:#34d399;font-weight:600">0.95</td><td style="text-align:center;color:#34d399;font-weight:600">1.04</td><td><svg width="80" height="18"><polyline points="0,14 26,11 53,8 80,9" fill="none" stroke="#34d399" stroke-width="1.5"/><circle cx="80" cy="9" r="2" fill="#34d399"/></svg></td></tr>
+                    <tr style="background:rgba(255,255,255,.01)"><td>1.3 Sondeos zona S</td><td style="text-align:right;color:var(--ts)">$280K</td><td style="text-align:right;color:#34d399;font-weight:600">$152K</td><td style="text-align:right;color:#fbbf24;font-weight:600">$148K</td><td style="text-align:center;color:#34d399;font-weight:600">0.98</td><td style="text-align:center;color:#34d399;font-weight:600">1.03</td><td><svg width="80" height="18"><polyline points="0,12 26,10 53,7 80,6" fill="none" stroke="#34d399" stroke-width="1.5"/><circle cx="80" cy="6" r="2" fill="#34d399"/></svg></td></tr>
+                    <tr><td>1.4 Ensayos in situ</td><td style="text-align:right;color:var(--ts)">$195K</td><td style="text-align:right;color:#34d399;font-weight:600">$99K</td><td style="text-align:right;color:#fbbf24;font-weight:600">$102K</td><td style="text-align:center;color:#34d399;font-weight:600">0.96</td><td style="text-align:center;color:#fbbf24;font-weight:600">0.97</td><td><svg width="80" height="18"><polyline points="0,13 26,11 53,9 80,8" fill="none" stroke="#34d399" stroke-width="1.5"/><circle cx="80" cy="8" r="2" fill="#34d399"/></svg></td></tr>
+                    <tr style="background:rgba(255,255,255,.01)"><td>1.5 Geofísica MASW</td><td style="text-align:right;color:var(--ts)">$110K</td><td style="text-align:right;color:#475569;font-weight:600">$0K</td><td style="text-align:right;color:#475569;font-weight:600">$0K</td><td style="text-align:center;color:#475569">—</td><td style="text-align:center;color:#475569">—</td><td style="color:#475569;font-size:10px">no iniciado</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /evm -->
+
+      <!-- ══════════════════════════════════════════════════
+           04 · FIELD KANBAN
+      ══════════════════════════════════════════════════ -->
+      <div id="screen-field" class="screen">
+        <div class="shell">
+          <div class="sidebar">
+            <div class="sb-brand"><div class="sb-brand-name">◈ GEOTECH PM</div><div class="sb-brand-sub">Proyecto</div></div>
+            <div class="sb-project"><div class="sb-proj-code">GEO-2025-014</div><div class="sb-proj-name">Hidroeléctrica Río Cauca</div><div class="sb-proj-sub">F4 · Campo · Geofísica</div></div>
+            <div class="sb-nav">
+              <div class="sb-item"><span class="sb-icon">◆</span><span class="sb-label">Dashboard</span></div>
+              <div class="sb-item"><span class="sb-icon">◎</span><span class="sb-label">EVM</span></div>
+              <div class="sb-item"><span class="sb-icon">◇</span><span class="sb-label">EDT/WBS</span></div>
+              <div class="sb-item active"><span class="sb-icon">◉</span><span class="sb-label">Campo</span></div>
+              <div class="sb-item"><span class="sb-icon">⬢</span><span class="sb-label">Laboratorio</span></div>
+              <div class="sb-item"><span class="sb-icon">≋</span><span class="sb-label">Análisis</span></div>
+              <div class="sb-item"><span class="sb-icon">◇</span><span class="sb-label">Entregables</span></div>
+              <div class="sb-item"><span class="sb-icon">◈</span><span class="sb-label">Facturación</span></div>
+              <div class="sb-item"><span class="sb-icon">⚠</span><span class="sb-label">Riesgos</span></div>
+              <div class="sb-item"><span class="sb-icon">⊕</span><span class="sb-label">HSE</span></div>
+            </div>
+            <div class="sb-user"><div class="avatar">CR</div><div><div style="color:var(--ts);font-size:10px;font-weight:600">Carlos R.</div><div style="color:var(--tm);font-size:9px">Gerente Proyecto</div></div></div>
+          </div>
+          <div class="main-content">
+            <div style="margin-bottom:14px">
+              <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:4px">
+                <span style="color:var(--cp);font-size:9px;letter-spacing:3px;font-weight:700">◉ KANBAN DE SONDEOS</span>
+                <span style="color:#fbbf24;font-size:9px;letter-spacing:2px;font-weight:700;background:rgba(251,191,36,.1);padding:2px 8px;border-radius:2px">SPRINT W12 · HÍBRIDO</span>
+              </div>
+              <h1 style="font-size:20px;font-weight:700;margin:4px 0 0;color:var(--tp);letter-spacing:-.3px">Operación de Campo</h1>
+            </div>
+            <!-- Mini KPIs -->
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px">
+              <div class="mini-kpi" style="border-left-color:#22d3ee;border:1px solid #22d3ee25"><div class="mk-label" style="color:#22d3ee">VELOCITY C-1</div><div class="mk-value">3.2</div><div class="mk-unit">sond/sem</div></div>
+              <div class="mini-kpi" style="border-left-color:#22d3ee;border:1px solid #22d3ee25"><div class="mk-label" style="color:#22d3ee">VELOCITY C-2</div><div class="mk-value">2.1</div><div class="mk-unit">sond/sem</div></div>
+              <div class="mini-kpi" style="border-left-color:#34d399;border:1px solid #34d39925"><div class="mk-label" style="color:#34d399">HSE · DÍAS</div><div class="mk-value">47</div><div class="mk-unit">sin LTI</div></div>
+              <div class="mini-kpi" style="border-left-color:#34d399;border:1px solid #34d39925"><div class="mk-label" style="color:#34d399">REPROCESO</div><div class="mk-value">2.1%</div><div class="mk-unit">meta ≤ 3%</div></div>
+              <div class="mini-kpi" style="border-left-color:#34d399;border:1px solid #34d39925"><div class="mk-label" style="color:#34d399">UTIL. EQUIPOS</div><div class="mk-value">78%</div><div class="mk-unit">meta ≥ 70%</div></div>
+            </div>
+            <!-- Kanban columns -->
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+              <!-- Pendiente -->
+              <div class="kanban-col" style="border-top-color:#64748b;border:1px solid #64748b20">
+                <div class="kc-header"><span class="kc-name" style="color:#64748b">PENDIENTE</span><span class="kc-cnt" style="color:#64748b">6</span></div>
+                <div class="kc-body">
+                  <div class="kanban-card" style="border-left-color:#64748b"><div class="kcard-header"><span class="kcard-code" style="color:#64748b">SP-018</span><span class="kcard-pri" style="color:#f472b6">● alta</span></div><div class="kcard-name">Sondeo Norte 18</div><div class="kcard-sub">20 m · C-1</div></div>
+                  <div class="kanban-card" style="border-left-color:#64748b"><div class="kcard-header"><span class="kcard-code" style="color:#64748b">SP-019</span><span class="kcard-pri" style="color:#fbbf24">● media</span></div><div class="kcard-name">Sondeo Norte 19</div><div class="kcard-sub">18 m · C-1</div></div>
+                  <div class="kanban-card" style="border-left-color:#64748b"><div class="kcard-header"><span class="kcard-code" style="color:#64748b">SP-020</span><span class="kcard-pri" style="color:#fbbf24">● media</span></div><div class="kcard-name">Sondeo Sur 5</div><div class="kcard-sub">25 m · C-2</div></div>
+                  <div class="kc-more">+ 3 más</div>
+                </div>
+              </div>
+              <!-- Perforando -->
+              <div class="kanban-col" style="border-top-color:#22d3ee;border:1px solid #22d3ee20">
+                <div class="kc-header"><span class="kc-name" style="color:#22d3ee">PERFORANDO</span><span class="kc-cnt" style="color:#22d3ee">3 / 4</span></div>
+                <div class="kc-body">
+                  <div class="kanban-card" style="border-left-color:#22d3ee"><div class="kcard-header"><span class="kcard-code" style="color:#22d3ee">SP-014</span><span class="kcard-pri" style="color:#f472b6">● alta</span></div><div class="kcard-name">Sondeo Norte 14</div><div class="kcard-sub">18 / 22 m · C-1</div><div class="kcard-prog-wrap"><div class="kcard-prog-bar"><div style="width:82%;height:100%;background:#22d3ee"></div></div><div class="kcard-prog-pct">82%</div></div></div>
+                  <div class="kanban-card" style="border-left-color:#22d3ee"><div class="kcard-header"><span class="kcard-code" style="color:#22d3ee">SP-015</span><span class="kcard-pri" style="color:#fbbf24">● media</span></div><div class="kcard-name">Sondeo Norte 15</div><div class="kcard-sub">11 / 20 m · C-1</div><div class="kcard-prog-wrap"><div class="kcard-prog-bar"><div style="width:55%;height:100%;background:#22d3ee"></div></div><div class="kcard-prog-pct">55%</div></div></div>
+                  <div class="kanban-card" style="border-left-color:#22d3ee"><div class="kcard-header"><span class="kcard-code" style="color:#22d3ee">SP-016</span><span class="kcard-pri" style="color:#fbbf24">● media</span></div><div class="kcard-name">Sondeo Sur 4</div><div class="kcard-sub">6 / 25 m · C-2</div><div class="kcard-prog-wrap"><div class="kcard-prog-bar"><div style="width:24%;height:100%;background:#22d3ee"></div></div><div class="kcard-prog-pct">24%</div></div></div>
+                </div>
+              </div>
+              <!-- Ensayando -->
+              <div class="kanban-col" style="border-top-color:#fbbf24;border:1px solid #fbbf2420">
+                <div class="kc-header"><span class="kc-name" style="color:#fbbf24">ENSAYANDO</span><span class="kc-cnt" style="color:#fbbf24">2 / 3</span></div>
+                <div class="kc-body">
+                  <div class="kanban-card" style="border-left-color:#fbbf24"><div class="kcard-header"><span class="kcard-code" style="color:#fbbf24">SP-013</span><span class="kcard-pri" style="color:#fbbf24">● media</span></div><div class="kcard-name">Sondeo Norte 13</div><div class="kcard-sub">20 m · C-1</div><div class="kcard-info">SPT en curso</div></div>
+                  <div class="kanban-card" style="border-left-color:#fbbf24"><div class="kcard-header"><span class="kcard-code" style="color:#fbbf24">SP-012</span><span class="kcard-pri" style="color:#f472b6">● alta</span></div><div class="kcard-name">Sondeo Sur 3</div><div class="kcard-sub">22 m · C-2</div><div class="kcard-info">CPTu pendiente</div></div>
+                </div>
+              </div>
+              <!-- En QC -->
+              <div class="kanban-col" style="border-top-color:#a78bfa;border:1px solid #a78bfa20">
+                <div class="kc-header"><span class="kc-name" style="color:#a78bfa">EN QC</span><span class="kc-cnt" style="color:#a78bfa">2 / 2</span></div>
+                <div class="kc-body">
+                  <div class="kanban-card" style="border-left-color:#a78bfa"><div class="kcard-header"><span class="kcard-code" style="color:#a78bfa">SP-011</span><span class="kcard-pri" style="color:#fbbf24">● media</span></div><div class="kcard-name">Sondeo Norte 11</div><div class="kcard-sub">19 m · C-1</div><div class="kcard-info">Bitácora en revisión</div></div>
+                  <div class="kanban-card" style="border-left-color:#a78bfa"><div class="kcard-header"><span class="kcard-code" style="color:#a78bfa">SP-010</span><span class="kcard-pri" style="color:#fbbf24">● media</span></div><div class="kcard-name">Sondeo Norte 10</div><div class="kcard-sub">21 m · C-1</div><div class="kcard-info">Esperando QC</div></div>
+                </div>
+              </div>
+              <!-- Validado -->
+              <div class="kanban-col" style="border-top-color:#34d399;border:1px solid #34d39920">
+                <div class="kc-header"><span class="kc-name" style="color:#34d399">VALIDADO</span><span class="kc-cnt" style="color:#34d399">8</span></div>
+                <div class="kc-body">
+                  <div class="kanban-card" style="border-left-color:#34d399"><div class="kcard-header"><span class="kcard-code" style="color:#34d399">SP-009</span></div><div class="kcard-name">Sondeo Sur 2</div><div class="kcard-sub">23 m · C-2</div></div>
+                  <div class="kanban-card" style="border-left-color:#34d399"><div class="kcard-header"><span class="kcard-code" style="color:#34d399">SP-008</span></div><div class="kcard-name">Sondeo Norte 8</div><div class="kcard-sub">20 m · C-1</div></div>
+                  <div class="kanban-card" style="border-left-color:#34d399"><div class="kcard-header"><span class="kcard-code" style="color:#34d399">SP-007</span></div><div class="kcard-name">Sondeo Norte 7</div><div class="kcard-sub">18 m · C-1</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /field -->
+
+      <!-- ══════════════════════════════════════════════════
+           05 · GEO MODEL
+      ══════════════════════════════════════════════════ -->
+      <div id="screen-geomodel" class="screen">
+        <div class="shell">
+          <div class="sidebar">
+            <div class="sb-brand"><div class="sb-brand-name">◈ GEOTECH PM</div><div class="sb-brand-sub">Proyecto</div></div>
+            <div class="sb-project"><div class="sb-proj-code">GEO-2025-014</div><div class="sb-proj-name">Hidroeléctrica Río Cauca</div><div class="sb-proj-sub">F6 · Análisis · Geofísica</div></div>
+            <div class="sb-nav">
+              <div class="sb-item"><span class="sb-icon">◆</span><span class="sb-label">Dashboard</span></div>
+              <div class="sb-item"><span class="sb-icon">◎</span><span class="sb-label">EVM</span></div>
+              <div class="sb-item"><span class="sb-icon">◇</span><span class="sb-label">EDT/WBS</span></div>
+              <div class="sb-item"><span class="sb-icon">◉</span><span class="sb-label">Campo</span></div>
+              <div class="sb-item"><span class="sb-icon">⬢</span><span class="sb-label">Laboratorio</span></div>
+              <div class="sb-item active"><span class="sb-icon">≋</span><span class="sb-label">Análisis</span></div>
+              <div class="sb-item"><span class="sb-icon">◇</span><span class="sb-label">Entregables</span></div>
+              <div class="sb-item"><span class="sb-icon">◈</span><span class="sb-label">Facturación</span></div>
+              <div class="sb-item"><span class="sb-icon">⚠</span><span class="sb-label">Riesgos</span></div>
+              <div class="sb-item"><span class="sb-icon">⊕</span><span class="sb-label">HSE</span></div>
+            </div>
+            <div class="sb-user"><div class="avatar">CR</div><div><div style="color:var(--ts);font-size:10px;font-weight:600">Carlos R.</div><div style="color:var(--tm);font-size:9px">Gerente Proyecto</div></div></div>
+          </div>
+          <div class="main-content">
+            <div style="margin-bottom:14px">
+              <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:4px">
+                <span style="color:#34d399;font-size:9px;letter-spacing:3px;font-weight:700">≋ MODELO GEOTÉCNICO · ADAPTATIVO</span>
+                <span style="color:#fbbf24;font-size:9px;letter-spacing:1.5px;font-weight:700;background:rgba(251,191,36,.1);padding:2px 8px;border-radius:2px">v0.7 · EN REVISIÓN</span>
+              </div>
+              <h1 style="font-size:20px;font-weight:700;margin:4px 0 0;color:var(--tp);letter-spacing:-.3px">Modelo Geológico-Geotécnico</h1>
+            </div>
+            <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:12px">
+              <!-- Perfil estratigráfico -->
+              <div style="padding:14px;background:rgba(15,25,45,.5);border:1px solid rgba(255,255,255,.06);border-radius:5px">
+                <div class="section-hdr"><span class="section-hdr-title">◈ PERFIL ESTRATIGRÁFICO · CORTE A-A</span><div class="section-hdr-line"></div></div>
+                <svg viewBox="0 0 500 280" style="width:100%;height:280px;background:rgba(0,0,0,.15);border-radius:4px">
+                  <path d="M 0 50 L 500 45 L 500 90 L 0 95 Z" fill="#a78bfa" opacity="0.25"/>
+                  <path d="M 0 95 L 500 90 L 500 145 L 0 150 Z" fill="#fbbf24" opacity="0.25"/>
+                  <path d="M 0 150 L 500 145 L 500 210 L 0 200 Z" fill="#34d399" opacity="0.25"/>
+                  <path d="M 0 200 L 500 210 L 500 280 L 0 280 Z" fill="#22d3ee" opacity="0.18"/>
+                  <path d="M 0 95 L 500 90" stroke="rgba(167,139,250,0.6)" stroke-width="1" fill="none"/>
+                  <path d="M 0 150 L 500 145" stroke="rgba(251,191,36,0.6)" stroke-width="1" fill="none"/>
+                  <path d="M 0 200 L 500 210" stroke="rgba(52,211,153,0.6)" stroke-width="1" fill="none"/>
+                  <g><line x1="80" y1="45" x2="80" y2="243" stroke="#22d3ee" stroke-width="1.5"/><circle cx="80" cy="45" r="3" fill="#22d3ee"/><text x="80" y="38" fill="#22d3ee" font-size="8" text-anchor="middle" font-weight="700">SP-08</text></g>
+                  <g><line x1="180" y1="45" x2="180" y2="270" stroke="#22d3ee" stroke-width="1.5"/><circle cx="180" cy="45" r="3" fill="#22d3ee"/><text x="180" y="38" fill="#22d3ee" font-size="8" text-anchor="middle" font-weight="700">SP-09</text></g>
+                  <g><line x1="280" y1="45" x2="280" y2="225" stroke="#22d3ee" stroke-width="1.5"/><circle cx="280" cy="45" r="3" fill="#22d3ee"/><text x="280" y="38" fill="#22d3ee" font-size="8" text-anchor="middle" font-weight="700">SP-10</text></g>
+                  <g><line x1="380" y1="45" x2="380" y2="261" stroke="#22d3ee" stroke-width="1.5"/><circle cx="380" cy="45" r="3" fill="#22d3ee"/><text x="380" y="38" fill="#22d3ee" font-size="8" text-anchor="middle" font-weight="700">SP-11</text></g>
+                  <g><line x1="460" y1="45" x2="460" y2="252" stroke="#22d3ee" stroke-width="1.5"/><circle cx="460" cy="45" r="3" fill="#22d3ee"/><text x="460" y="38" fill="#22d3ee" font-size="8" text-anchor="middle" font-weight="700">SP-12</text></g>
+                  <path d="M 0 110 Q 250 120, 500 105" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="4,3" fill="none"/>
+                  <text x="10" y="106" fill="#60a5fa" font-size="8">N.F.</text>
+                  <text x="490" y="75" fill="#a78bfa" font-size="9" font-weight="700" text-anchor="end">U-1 · Limos arenosos</text>
+                  <text x="490" y="125" fill="#fbbf24" font-size="9" font-weight="700" text-anchor="end">U-2 · Arcillas</text>
+                  <text x="490" y="180" fill="#34d399" font-size="9" font-weight="700" text-anchor="end">U-3 · Arenas densas</text>
+                  <text x="490" y="245" fill="#22d3ee" font-size="9" font-weight="700" text-anchor="end">U-4 · Roca alterada</text>
+                  <text x="5" y="50" fill="#475569" font-size="8">0 m</text>
+                  <text x="5" y="120" fill="#475569" font-size="8">10</text>
+                  <text x="5" y="190" fill="#475569" font-size="8">20</text>
+                  <text x="5" y="250" fill="#475569" font-size="8">30</text>
+                </svg>
+                <!-- Params table -->
+                <div style="margin-top:12px">
+                  <div style="color:var(--tm);font-size:9px;letter-spacing:2px;margin-bottom:6px">▸ PARÁMETROS DE DISEÑO POR UNIDAD</div>
+                  <table>
+                    <thead><tr style="background:rgba(0,0,0,.2)"><th>UNIDAD</th><th style="text-align:center">γ (kN/m³)</th><th style="text-align:center">c' (kPa)</th><th style="text-align:center">φ' (°)</th><th style="text-align:center">E (MPa)</th><th style="text-align:center">N</th></tr></thead>
+                    <tbody>
+                      <tr><td style="color:#a78bfa;font-weight:600">● U-1 Limos</td><td style="text-align:center">18.5</td><td style="text-align:center">12 ± 3</td><td style="text-align:center">28 ± 2</td><td style="text-align:center">8.5</td><td style="text-align:center;color:var(--tm)">n=24</td></tr>
+                      <tr><td style="color:#fbbf24;font-weight:600">● U-2 Arcillas</td><td style="text-align:center">17.8</td><td style="text-align:center">45 ± 8</td><td style="text-align:center">22 ± 1</td><td style="text-align:center">12</td><td style="text-align:center;color:var(--tm)">n=18</td></tr>
+                      <tr><td style="color:#34d399;font-weight:600">● U-3 Arenas</td><td style="text-align:center">19.2</td><td style="text-align:center">0</td><td style="text-align:center">34 ± 2</td><td style="text-align:center">28</td><td style="text-align:center;color:var(--tm)">n=22</td></tr>
+                      <tr><td style="color:#22d3ee;font-weight:600">● U-4 Roca alt.</td><td style="text-align:center">21.0</td><td style="text-align:center">120 ± 25</td><td style="text-align:center">38 ± 3</td><td style="text-align:center">180</td><td style="text-align:center;color:var(--tm)">n=8</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <!-- Right: Backlog + versions -->
+              <div>
+                <div class="section-hdr"><span class="section-hdr-title">◈ BACKLOG DE HIPÓTESIS · SPRINT 3</span><div class="section-hdr-line"></div></div>
+                <div style="display:flex;gap:6px;margin-bottom:12px">
+                  <div class="stat-box" style="background:#fbbf2408;border:1px solid #fbbf2430"><div class="stat-val" style="color:#fbbf24">4</div><div class="stat-lbl" style="color:#fbbf24">ABIERTAS</div></div>
+                  <div class="stat-box" style="background:#34d39908;border:1px solid #34d39930"><div class="stat-val" style="color:#34d399">11</div><div class="stat-lbl" style="color:#34d399">VALIDADAS</div></div>
+                  <div class="stat-box" style="background:#47556908;border:1px solid #47556930"><div class="stat-val" style="color:#475569">3</div><div class="stat-lbl" style="color:#475569">DESCARTADAS</div></div>
+                </div>
+                <div class="hyp-card" style="border-left-color:#fbbf24;border:1px solid #fbbf2420"><div class="hyp-hdr"><span class="hyp-id" style="color:#fbbf24">H-014</span><span class="hyp-st" style="color:#fbbf24">● abierta</span><span class="hyp-pri" style="color:#f472b6">alta</span><span class="hyp-sprint">S3</span></div><div class="hyp-text" style="color:var(--ts)">Continuidad estrato U-2 hacia el norte</div></div>
+                <div class="hyp-card" style="border-left-color:#fbbf24;border:1px solid #fbbf2420"><div class="hyp-hdr"><span class="hyp-id" style="color:#fbbf24">H-015</span><span class="hyp-st" style="color:#fbbf24">● abierta</span><span class="hyp-pri" style="color:#f472b6">alta</span><span class="hyp-sprint">S3</span></div><div class="hyp-text" style="color:var(--ts)">Profundidad de roca > 30m en zona sur</div></div>
+                <div class="hyp-card" style="border-left-color:#fbbf24;border:1px solid #fbbf2420"><div class="hyp-hdr"><span class="hyp-id" style="color:#fbbf24">H-013</span><span class="hyp-st" style="color:#fbbf24">● abierta</span><span class="hyp-pri" style="color:#fbbf24">media</span><span class="hyp-sprint">S3</span></div><div class="hyp-text" style="color:var(--ts)">Cohesión drenada U-2 &lt; 40 kPa</div></div>
+                <div class="hyp-card" style="border-left-color:#34d399;border:1px solid #34d39920"><div class="hyp-hdr"><span class="hyp-id" style="color:#34d399">H-012</span><span class="hyp-st" style="color:#34d399">● validada</span><span class="hyp-pri" style="color:#fbbf24">media</span><span class="hyp-sprint">S2</span></div><div class="hyp-text" style="color:var(--ts)">Permeabilidad U-3 anisotrópica</div></div>
+                <div class="hyp-card" style="border-left-color:#34d399;border:1px solid #34d39920"><div class="hyp-hdr"><span class="hyp-id" style="color:#34d399">H-011</span><span class="hyp-st" style="color:#34d399">● validada</span><span class="hyp-pri" style="color:#f472b6">alta</span><span class="hyp-sprint">S2</span></div><div class="hyp-text" style="color:var(--ts)">Licuefacción en U-1 Mw 6.5</div></div>
+                <div class="hyp-card" style="border-left-color:#475569;border:1px solid #47556920;opacity:.55"><div class="hyp-hdr"><span class="hyp-id" style="color:#475569">H-010</span><span class="hyp-st" style="color:#475569">● descartada</span><span class="hyp-pri" style="color:#fbbf24">media</span><span class="hyp-sprint">S2</span></div><div class="hyp-text" style="color:#94a3b8;text-decoration:line-through">Espesor U-2 uniforme 8-12m</div></div>
+                <!-- Versiones -->
+                <div style="margin-top:12px">
+                  <div class="section-hdr"><span class="section-hdr-title">◈ VERSIONES</span><div class="section-hdr-line"></div></div>
+                  <div style="padding:10px;background:rgba(15,25,45,.5);border:1px solid rgba(255,255,255,.06);border-radius:4px">
+                    <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)"><span style="color:#34d399;font-size:9px;font-weight:700;letter-spacing:1px;width:36px">v0.7</span><span style="color:#34d399;font-size:8px;letter-spacing:1px;width:70px">● actual</span><span style="color:var(--ts);font-size:10px;flex:1">Carlos R.</span><span style="color:var(--td);font-size:9px">Hoy</span></div>
+                    <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)"><span style="color:#475569;font-size:9px;font-weight:700;letter-spacing:1px;width:36px">v0.6</span><span style="color:#475569;font-size:8px;letter-spacing:1px;width:70px">● obsoleta</span><span style="color:var(--ts);font-size:10px;flex:1">Carlos R.</span><span style="color:var(--td);font-size:9px">5 días</span></div>
+                    <div style="display:flex;align-items:center;gap:8px;padding:5px 0"><span style="color:#475569;font-size:9px;font-weight:700;letter-spacing:1px;width:36px">v0.5</span><span style="color:#475569;font-size:8px;letter-spacing:1px;width:70px">● obsoleta</span><span style="color:var(--ts);font-size:10px;flex:1">ANALISTA</span><span style="color:var(--td);font-size:9px">12 días</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /geomodel -->
+
+      <!-- ══════════════════════════════════════════════════
+           06 · DELIVERABLE REVIEW
+      ══════════════════════════════════════════════════ -->
+      <div id="screen-deliverable" class="screen">
+        <div class="shell">
+          <div class="sidebar">
+            <div class="sb-brand"><div class="sb-brand-name">◈ GEOTECH PM</div><div class="sb-brand-sub">Proyecto</div></div>
+            <div class="sb-project"><div class="sb-proj-code">GEO-2025-014</div><div class="sb-proj-name">Hidroeléctrica Río Cauca</div><div class="sb-proj-sub">F7 · Entregables · Geofísica</div></div>
+            <div class="sb-nav">
+              <div class="sb-item"><span class="sb-icon">◆</span><span class="sb-label">Dashboard</span></div>
+              <div class="sb-item"><span class="sb-icon">◎</span><span class="sb-label">EVM</span></div>
+              <div class="sb-item"><span class="sb-icon">◇</span><span class="sb-label">EDT/WBS</span></div>
+              <div class="sb-item"><span class="sb-icon">◉</span><span class="sb-label">Campo</span></div>
+              <div class="sb-item"><span class="sb-icon">⬢</span><span class="sb-label">Laboratorio</span></div>
+              <div class="sb-item"><span class="sb-icon">≋</span><span class="sb-label">Análisis</span></div>
+              <div class="sb-item active"><span class="sb-icon">◇</span><span class="sb-label">Entregables</span></div>
+              <div class="sb-item"><span class="sb-icon">◈</span><span class="sb-label">Facturación</span></div>
+              <div class="sb-item"><span class="sb-icon">⚠</span><span class="sb-label">Riesgos</span></div>
+              <div class="sb-item"><span class="sb-icon">⊕</span><span class="sb-label">HSE</span></div>
+            </div>
+            <div class="sb-user"><div class="avatar">CR</div><div><div style="color:var(--ts);font-size:10px;font-weight:600">Carlos R.</div><div style="color:var(--tm);font-size:9px">Gerente Proyecto</div></div></div>
+          </div>
+          <div class="main-content">
+            <div style="margin-bottom:14px">
+              <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:4px">
+                <span style="color:#fbbf24;font-size:9px;letter-spacing:3px;font-weight:700">◇ INFORME GEOTÉCNICO · v1.2</span>
+                <span style="color:#a78bfa;font-size:9px;letter-spacing:1.5px;font-weight:700;background:rgba(167,139,250,.1);padding:2px 8px;border-radius:2px">EN REVISIÓN QC/QA</span>
+              </div>
+              <h1 style="font-size:20px;font-weight:700;margin:4px 0 0;color:var(--tp);letter-spacing:-.3px">Informe Final · Revisión de Calidad</h1>
+            </div>
+            <div style="display:grid;grid-template-columns:240px 1fr 280px;gap:12px">
+              <!-- Index -->
+              <div style="background:rgba(15,25,45,.5);border:1px solid rgba(255,255,255,.06);border-radius:5px;padding:8px">
+                <div style="color:var(--cp);font-size:9px;letter-spacing:2px;font-weight:700;padding:4px 6px">ÍNDICE · 7 SECCIONES</div>
+                <div style="padding:6px 8px;margin-bottom:1px;background:rgba(255,255,255,0);border-left:2px solid transparent;border-radius:2px;cursor:pointer"><div style="display:flex;align-items:center;gap:6px"><span style="color:#34d399;font-size:9px;font-weight:700;width:12px">1</span><span style="color:#34d399;font-size:8px;letter-spacing:1px">● approved</span><span style="color:var(--ts);font-size:11px;font-weight:400;flex:1">Introducción</span></div></div>
+                <div style="padding:6px 8px;margin-bottom:1px;background:rgba(255,255,255,0);border-left:2px solid transparent;border-radius:2px;cursor:pointer"><div style="display:flex;align-items:center;gap:6px"><span style="color:#34d399;font-size:9px;font-weight:700;width:12px">2</span><span style="color:#34d399;font-size:8px;letter-spacing:1px">● approved</span><span style="color:var(--ts);font-size:11px;font-weight:400;flex:1">Metodología</span></div></div>
+                <div style="padding:6px 8px;margin-bottom:1px;background:rgba(251,191,36,.1);border-left:2px solid #fbbf24;border-radius:2px;cursor:pointer"><div style="display:flex;align-items:center;gap:6px"><span style="color:#fbbf24;font-size:9px;font-weight:700;width:12px">3</span><span style="color:#fbbf24;font-size:8px;letter-spacing:1px">● active</span><span style="color:var(--tp);font-size:11px;font-weight:600;flex:1">Estratigrafía</span></div><div style="color:var(--td);font-size:9px;margin-left:18px;margin-top:2px">2 comentarios</div></div>
+                <div style="padding:6px 8px;margin-bottom:1px;background:rgba(255,255,255,0);border-left:2px solid transparent;border-radius:2px;cursor:pointer"><div style="display:flex;align-items:center;gap:6px"><span style="color:#a78bfa;font-size:9px;font-weight:700;width:12px">4</span><span style="color:#a78bfa;font-size:8px;letter-spacing:1px">● qc</span><span style="color:var(--ts);font-size:11px;font-weight:400;flex:1">Parámetros diseño</span></div></div>
+                <div style="padding:6px 8px;margin-bottom:1px;background:rgba(255,255,255,0);border-left:2px solid transparent;border-radius:2px;cursor:pointer"><div style="display:flex;align-items:center;gap:6px"><span style="color:#a78bfa;font-size:9px;font-weight:700;width:12px">5</span><span style="color:#a78bfa;font-size:8px;letter-spacing:1px">● qc</span><span style="color:var(--ts);font-size:11px;font-weight:400;flex:1">Capacidad portante</span></div></div>
+                <div style="padding:6px 8px;margin-bottom:1px;background:rgba(255,255,255,0);border-left:2px solid transparent;border-radius:2px;cursor:pointer"><div style="display:flex;align-items:center;gap:6px"><span style="color:#64748b;font-size:9px;font-weight:700;width:12px">6</span><span style="color:#64748b;font-size:8px;letter-spacing:1px">● draft</span><span style="color:var(--ts);font-size:11px;font-weight:400;flex:1">Asentamientos</span></div></div>
+                <div style="padding:6px 8px;background:rgba(255,255,255,0);border-left:2px solid transparent;border-radius:2px;cursor:pointer"><div style="display:flex;align-items:center;gap:6px"><span style="color:#64748b;font-size:9px;font-weight:700;width:12px">7</span><span style="color:#64748b;font-size:8px;letter-spacing:1px">● draft</span><span style="color:var(--ts);font-size:11px;font-weight:400;flex:1">Conclusiones</span></div></div>
+              </div>
+              <!-- Document view -->
+              <div style="background:rgba(15,25,45,.5);border:1px solid rgba(255,255,255,.06);border-radius:5px">
+                <div style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:10px">
+                  <span style="color:#fbbf24;font-size:9px;letter-spacing:2px;font-weight:700">SECCIÓN 3 · ESTRATIGRAFÍA</span>
+                  <span style="color:var(--td);font-size:9px;margin-left:auto">v1.2 · 8 páginas</span>
+                </div>
+                <div style="padding:16px 20px">
+                  <div style="padding:10px 14px;background:rgba(255,255,255,.02);border-radius:3px;font-size:11px;line-height:1.7;color:var(--ts)">
+                    <div style="color:var(--cp);font-size:12px;font-weight:700;margin-bottom:8px">3.1 Modelo geológico-geotécnico</div>
+                    <p style="margin:0 0 8px">Con base en los 28 sondeos ejecutados, el perfil estratigráfico identifica cuatro unidades geotécnicas claramente diferenciables. La unidad superficial <span style="color:#a78bfa;background:rgba(167,139,250,.1);padding:0 4px;border-radius:2px">U-1 (limos arenosos)</span> presenta espesores variables entre 4 y 8 m...</p>
+                    <div style="padding:8px 12px;margin-top:10px;background:rgba(244,114,182,.08);border:1px solid rgba(244,114,182,.3);border-left:3px solid #f472b6;border-radius:3px">
+                      <div style="color:#f472b6;font-size:8px;letter-spacing:1.5px;font-weight:700;margin-bottom:3px">▼ COMENTARIO QC · MARÍA L.</div>
+                      <div style="color:var(--ts);font-size:10.5px;font-style:italic">"Verificar consistencia con SP-018 y SP-019 que llegaron después de redactar esta sección. Los espesores de U-1 podrían variar."</div>
+                    </div>
+                    <p style="margin:12px 0 0">Bajo esta unidad se encuentra <span style="color:#fbbf24;background:rgba(251,191,36,.1);padding:0 4px;border-radius:2px">U-2 (arcillas medias)</span> con espesor promedio de 9.5 m y características de plasticidad alta...</p>
+                  </div>
+                </div>
+              </div>
+              <!-- Comments panel -->
+              <div>
+                <div class="section-hdr"><span class="section-hdr-title">◈ COMENTARIOS · 14 ABIERTOS</span><div class="section-hdr-line"></div></div>
+                <div style="display:flex;gap:5px;margin-bottom:8px">
+                  <span class="filter-chip" style="background:rgba(34,211,238,.15);border-color:#22d3ee;color:#22d3ee">TODOS · 14</span>
+                  <span class="filter-chip" style="background:transparent;border-color:rgba(255,255,255,.1);color:var(--tt)">QC · 8</span>
+                  <span class="filter-chip" style="background:transparent;border-color:rgba(255,255,255,.1);color:var(--tt)">CLIENTE · 6</span>
+                </div>
+                <div class="comment-card" style="border-left-color:#f472b6"><div class="cc-hdr"><span class="cc-role" style="color:#a78bfa">QC</span><span class="cc-author">María L.</span><span class="cc-sec">§ 3.1</span></div><div class="cc-text">Verificar consistencia con SP-018 y SP-019 que llegaron después...</div><div class="cc-time">hace 1 h</div></div>
+                <div class="comment-card" style="border-left-color:#fbbf24"><div class="cc-hdr"><span class="cc-role" style="color:#34d399">ISAGEN</span><span class="cc-author">Cliente</span><span class="cc-sec">§ 4.2</span></div><div class="cc-text">Solicitamos incluir análisis de sensibilidad de φ' en U-3.</div><div class="cc-time">hace 3 h</div></div>
+                <div class="comment-card" style="border-left-color:#22d3ee"><div class="cc-hdr"><span class="cc-role" style="color:#22d3ee">DIR-TEC</span><span class="cc-author">Andrés P.</span><span class="cc-sec">§ 5.0</span></div><div class="cc-text">Sección 5 lista para QC, faltan referencias a la norma.</div><div class="cc-time">ayer</div></div>
+                <div class="comment-card" style="border-left-color:#fbbf24"><div class="cc-hdr"><span class="cc-role" style="color:#a78bfa">QC</span><span class="cc-author">María L.</span><span class="cc-sec">§ 4.1</span></div><div class="cc-text">Tabla 4.1 · alinear unidades con el modelo geotécnico v0.7.</div><div class="cc-time">ayer</div></div>
+                <!-- Review metrics -->
+                <div style="margin-top:10px;padding:10px 12px;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.3);border-radius:4px">
+                  <div style="color:var(--cp);font-size:9px;letter-spacing:2px;font-weight:700;margin-bottom:4px">◈ MÉTRICAS DE REVISIÓN</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:10px">
+                    <div><span style="color:var(--tm)">Ciclo C-R:</span><span style="color:#34d399;font-weight:700;margin-left:4px">2.1 días</span></div>
+                    <div><span style="color:var(--tm)">Rework:</span><span style="color:#34d399;font-weight:700;margin-left:4px">17%</span></div>
+                    <div><span style="color:var(--tm)">SPI entreg.:</span><span style="color:#34d399;font-weight:700;margin-left:4px">0.96</span></div>
+                    <div><span style="color:var(--tm)">QA defectos:</span><span style="color:#fbbf24;font-weight:700;margin-left:4px">4.2/cap</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /deliverable -->
+
+    </div><!-- /screens-wrapper -->
+  </div><!-- /frame -->
+
+  <!-- ── FOOTER ── -->
+  <div class="footer">
+    <span class="footer-brand">◈ DESIGN SYSTEM EN ACCIÓN</span>
+    <span class="footer-idx" id="footer-idx">Mockup 1 de 6</span>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+const ROUTES = {
+  portfolio:   "claude.ai/portfolio",
+  project:     "claude.ai/projects/GEO-2025-014",
+  evm:         "claude.ai/projects/GEO-2025-014/evm",
+  field:       "claude.ai/projects/GEO-2025-014/field/kanban",
+  geomodel:    "claude.ai/projects/GEO-2025-014/analysis/model",
+  deliverable: "claude.ai/projects/GEO-2025-014/deliverables/report",
+};
+const ROLES = {
+  portfolio:   "VIENDO COMO · SPONSOR",
+  project:     "VIENDO COMO · GP",
+  evm:         "VIENDO COMO · GP / FIN",
+  field:       "VIENDO COMO · LID-CAMPO",
+  geomodel:    "VIENDO COMO · DIR-TEC",
+  deliverable: "VIENDO COMO · QC",
+};
+const SCREENS = ["portfolio","project","evm","field","geomodel","deliverable"];
+
+document.querySelectorAll('.sel-btn').forEach((btn,i) => {
+  btn.addEventListener('click', () => {
+    const id = btn.dataset.screen;
+    document.querySelectorAll('.sel-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('screen-' + id).classList.add('active');
+    document.getElementById('url-bar').textContent = ROUTES[id];
+    document.getElementById('role-label').textContent = ROLES[id];
+    document.getElementById('footer-idx').textContent = `Mockup ${SCREENS.indexOf(id)+1} de ${SCREENS.length}`;
+  });
+});
+</script>
+</body>
+</html>

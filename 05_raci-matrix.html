@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matriz RACI — Geotech PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #070d1a;
+    min-height: 100vh;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    color: #e2e8f0;
+    padding: 24px 20px 56px;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(34,211,238,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .root { position: relative; z-index: 1; max-width: 1500px; margin: 0 auto; }
+
+  /* HEADER */
+  .hd-top  { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .hd-eye  { color: #22d3ee; font-size: 10px; letter-spacing: 4px; }
+  .hd-line { flex: 1; height: 1px; background: linear-gradient(90deg,rgba(34,211,238,.4),transparent); }
+  .hd-ver  { color: #475569; font-size: 10px; letter-spacing: 2px; }
+  h1       { font-size: 22px; font-weight: 700; color: #f1f5f9; letter-spacing: -.5px; }
+  .hd-desc { color: #94a3b8; font-size: 12px; line-height: 1.6; margin-top: 8px; max-width: 1000px; }
+
+  /* VALIDATION BANNER */
+  .val-banner {
+    padding: 8px 14px;
+    border-radius: 5px; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+    border: 1px solid;
+  }
+  .val-sym   { font-size: 14px; }
+  .val-label { font-size: 10px; letter-spacing: 2px; font-weight: 700; }
+  .val-msg   { color: #cbd5e1; font-size: 11px; }
+
+  /* RACI LEGEND */
+  .raci-legend { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 16px; }
+  .raci-chip {
+    padding: 10px 14px;
+    border-radius: 5px; border: 1px solid; border-left: 3px solid;
+  }
+  .raci-chip-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .raci-sym {
+    font-size: 14px; font-weight: 700;
+    width: 22px; height: 22px; border-radius: 3px; border: 1px solid;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .raci-chip-lbl { font-size: 10px; letter-spacing: 2px; font-weight: 700; }
+  .raci-chip-desc { color: #94a3b8; font-size: 10.5px; line-height: 1.3; margin-top: 4px; }
+
+  /* PHASE SELECTOR */
+  .phase-sel {
+    background: rgba(15,25,45,.5);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 7px; padding: 12px; margin-bottom: 14px;
+  }
+  .phase-sel-lbl { color: #64748b; font-size: 9px; letter-spacing: 3px; margin-bottom: 8px; padding-left: 4px; }
+  .phase-grid { display: grid; grid-template-columns: repeat(9,1fr); gap: 4px; }
+  .phase-btn {
+    padding: 10px 6px; text-align: center; cursor: pointer;
+    border-radius: 5px; border: 1px solid rgba(255,255,255,.06);
+    background: rgba(255,255,255,.02); transition: all .2s;
+  }
+  .phase-btn:hover { filter: brightness(1.1); }
+  .phase-btn .pb-sym { font-size: 12px; margin-bottom: 3px; }
+  .phase-btn .pb-num { font-size: 10px; font-weight: 700; }
+  .phase-btn .pb-cnt { color: #64748b; font-size: 8px; margin-top: 2px; }
+
+  /* VIEW TOGGLE */
+  .view-toggle { display: flex; gap: 8px; margin-bottom: 14px; }
+  .view-btn {
+    flex: 1; padding: 10px 16px; border-radius: 5px; cursor: pointer;
+    font-family: inherit; font-size: 10px; letter-spacing: 2.5px; font-weight: 700;
+    background: rgba(15,25,45,.5); border: 1px solid rgba(255,255,255,.08); color: #94a3b8;
+    transition: all .15s;
+  }
+
+  /* PHASE HEADER BAR */
+  .phase-bar {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+    padding: 12px 16px; border-radius: 5px; border: 1px solid; border-left: 3px solid;
+  }
+  .phase-bar .pb-sym-big { font-size: 20px; }
+  .phase-bar .pb-code    { font-size: 9px; letter-spacing: 3px; font-weight: 700; margin-bottom: 2px; }
+  .phase-bar .pb-name    { color: #f1f5f9; font-size: 15px; font-weight: 700; }
+
+  /* MATRIX TABLE */
+  .matrix-wrap {
+    background: rgba(15,25,45,.5);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 7px; overflow: auto;
+    margin-bottom: 16px;
+  }
+  .raci-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+  .raci-table th, .raci-table td { padding: 0; }
+
+  .th-artifact {
+    position: sticky; left: 0; top: 0; z-index: 3;
+    background: #0c1629;
+    padding: 10px 12px; text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+    border-right: 1px solid rgba(255,255,255,.1);
+    color: #64748b; font-size: 9px; letter-spacing: 2px; font-weight: 700;
+    min-width: 210px;
+  }
+  .th-role {
+    position: sticky; top: 0; z-index: 2;
+    background: #0c1629;
+    padding: 8px 4px; text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+    cursor: pointer; min-width: 68px;
+    transition: background .15s;
+  }
+  .th-role .lvl-tag { font-size: 7px; letter-spacing: 1.5px; margin-bottom: 2px; }
+  .th-role .role-id { font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+  .th-role .role-nm { color: #64748b; font-size: 8px; margin-top: 2px; }
+
+  .td-art {
+    position: sticky; left: 0; z-index: 1;
+    padding: 8px 12px;
+    border-right: 1px solid rgba(255,255,255,.1);
+    border-bottom: 1px solid rgba(255,255,255,.04);
+  }
+  .td-art .art-id   { font-size: 8px; letter-spacing: 1.5px; font-weight: 700; }
+  .td-art .art-name { color: #cbd5e1; font-size: 11px; margin-top: 1px; font-weight: 500; }
+
+  .td-cell {
+    padding: 6px 3px; text-align: center;
+    border-left: 1px solid rgba(255,255,255,.04);
+    border-bottom: 1px solid rgba(255,255,255,.04);
+  }
+  .raci-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 3px; border: 1px solid;
+    font-size: 11px; font-weight: 700;
+  }
+
+  /* LOAD VIEW */
+  .load-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+  .load-card {
+    padding: 14px 16px; border-radius: 5px; border: 1px solid; border-left: 3px solid;
+    transition: opacity .2s;
+  }
+  .load-card .lc-lvl  { font-size: 8px; letter-spacing: 2px; font-weight: 700; }
+  .load-card .lc-id   { font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+  .load-card .lc-name { color: #f1f5f9; font-size: 12px; font-weight: 600; margin-bottom: 10px; margin-top: 3px; }
+  .load-raci { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; }
+  .load-raci-cell {
+    padding: 6px 4px; text-align: center; border-radius: 3px; border: 1px solid;
+  }
+  .load-raci-val { font-size: 14px; font-weight: 700; }
+  .load-raci-lbl { font-size: 8px; letter-spacing: 1px; }
+  .load-bar-wrap { height: 4px; background: rgba(255,255,255,.05); border-radius: 2px; overflow: hidden; display: flex; margin-top: 8px; }
+  .load-bar-seg  { transition: flex .3s; }
+  .load-total    { color: #64748b; font-size: 9px; margin-top: 4px; text-align: right; }
+
+  /* GLOBAL VIEW */
+  .global-lbl   { color: #64748b; font-size: 10px; letter-spacing: 2px; margin-bottom: 10px; }
+  .global-grid  { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 16px; }
+  .global-card  {
+    padding: 12px 16px; border-radius: 5px; border: 1px solid; border-left: 3px solid;
+    transition: opacity .2s;
+  }
+  .gc-head   { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .gc-meta   { flex: 1; }
+  .gc-lvl    { font-size: 8px; letter-spacing: 2px; }
+  .gc-id     { font-size: 9px; font-weight: 700; }
+  .gc-name   { color: #f1f5f9; font-size: 12.5px; font-weight: 600; margin-top: 2px; }
+  .gc-count  { text-align: right; }
+  .gc-count .gc-a   { color: #22d3ee; font-size: 22px; font-weight: 700; line-height: 1; }
+  .gc-count .gc-pct { color: #64748b; font-size: 8px; letter-spacing: 2px; }
+  .gc-bottom { display: flex; align-items: center; gap: 8px; font-size: 10px; }
+  .gc-phases { flex: 1; }
+  .gc-phases-lbl { color: #64748b; font-size: 8px; letter-spacing: 1.5px; margin-bottom: 3px; }
+  .gc-phases-chips { display: flex; gap: 3px; flex-wrap: wrap; }
+  .gc-phase-chip {
+    font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 2px; border: 1px solid;
+  }
+  .gc-no-acc { color: #475569; font-size: 9px; font-style: italic; }
+  .gc-divider { border-left: 1px solid rgba(255,255,255,.05); padding-left: 10px; text-align: right; }
+  .gc-stat-val { font-size: 11px; font-weight: 700; }
+  .gc-stat-lbl { color: #64748b; font-size: 8px; letter-spacing: 1px; }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 16px; padding: 10px 14px;
+    background: rgba(15,25,45,.4); border: 1px solid rgba(255,255,255,.06); border-radius: 5px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-lbl { color: #64748b; font-size: 10px; letter-spacing: 2px; }
+  .footer-stats { display: flex; gap: 18px; font-size: 10px; }
+</style>
+</head>
+<body>
+<div class="root">
+
+  <!-- HEADER -->
+  <div style="margin-bottom:20px">
+    <div class="hd-top">
+      <span class="hd-eye">◈ MATRIZ RACI · GOBERNANZA PMBOK 8</span>
+      <div class="hd-line"></div>
+      <span class="hd-ver" id="hd-ver">12 ROLES · — ARTEFACTOS</span>
+    </div>
+    <h1>Matriz de Responsabilidades por Fase</h1>
+    <p class="hd-desc">
+      Convención RACI estricta con Accountable único por artefacto. Esta matriz se traducirá directamente en políticas
+      de permisos, workflows de aprobación y reglas de notificación dentro de la aplicación.
+    </p>
+  </div>
+
+  <!-- VALIDATION BANNER -->
+  <div class="val-banner" id="valBanner"></div>
+
+  <!-- RACI LEGEND -->
+  <div class="raci-legend" id="raciLegend"></div>
+
+  <!-- PHASE SELECTOR -->
+  <div class="phase-sel">
+    <div class="phase-sel-lbl">SELECCIONA UNA FASE</div>
+    <div class="phase-grid" id="phaseGrid"></div>
+  </div>
+
+  <!-- VIEW TOGGLE -->
+  <div class="view-toggle" id="viewToggle"></div>
+
+  <!-- PHASE BAR -->
+  <div class="phase-bar" id="phaseBar"></div>
+
+  <!-- CONTENT -->
+  <div id="content"></div>
+
+  <!-- FOOTER -->
+  <div class="footer" id="footer"></div>
+
+</div>
+<script>
+/* ═══════════════ DATA ═══════════════════════════════════════ */
+const ROLES = [
+  { id:"SPONSOR",   name:"Patrocinador",      level:"strategic",   color:"#a78bfa" },
+  { id:"PMO",       name:"PMO",               level:"strategic",   color:"#a78bfa" },
+  { id:"GP",        name:"Gerente Proyecto",  level:"direction",   color:"#22d3ee" },
+  { id:"DIR-TEC",   name:"Director Técnico",  level:"direction",   color:"#22d3ee" },
+  { id:"COML",      name:"Gerente Comercial", level:"direction",   color:"#22d3ee" },
+  { id:"LID-CAMPO", name:"Líder de Campo",    level:"operational", color:"#fbbf24" },
+  { id:"LID-LAB",   name:"Líder Laboratorio", level:"operational", color:"#fbbf24" },
+  { id:"ANALISTA",  name:"Analista Geotécnico",level:"operational",color:"#fbbf24" },
+  { id:"HSE",       name:"Coord. HSE",        level:"operational", color:"#fbbf24" },
+  { id:"QC",        name:"Responsable QC/QA", level:"operational", color:"#fbbf24" },
+  { id:"FIN",       name:"Financiero",        level:"support",     color:"#34d399" },
+  { id:"CLIENTE",   name:"Cliente",           level:"support",     color:"#34d399" },
+];
+
+const LEVELS = {
+  strategic:   { label:"ESTRATÉGICO", color:"#a78bfa" },
+  direction:   { label:"DIRECCIÓN",   color:"#22d3ee" },
+  operational: { label:"OPERATIVO",   color:"#fbbf24" },
+  support:     { label:"SOPORTE",     color:"#34d399" },
+};
+
+const RACI_DEF = {
+  R: { label:"Responsible",  desc:"Ejecuta el trabajo",                    color:"#fbbf24", bg:"rgba(251,191,36,0.18)"  },
+  A: { label:"Accountable",  desc:"Responde por el resultado (único)",      color:"#22d3ee", bg:"rgba(34,211,238,0.22)"  },
+  C: { label:"Consulted",    desc:"Consultado antes de finalizar",          color:"#a78bfa", bg:"rgba(167,139,250,0.15)" },
+  I: { label:"Informed",     desc:"Informado al finalizar",                 color:"#64748b", bg:"rgba(100,116,139,0.12)" },
+};
+
+const APPROACHES = {
+  predictive: { color:"#22d3ee", symbol:"◆" },
+  hybrid:     { color:"#fbbf24", symbol:"◈" },
+  adaptive:   { color:"#34d399", symbol:"≋" },
+};
+
+const PHASES = [
+  { code:"F1", name:"Oferta Técnico-Económica", approach:"hybrid", artifacts:[
+    { id:"RFP-ANALYSIS",  name:"Análisis RFP",         raci:{SPONSOR:"I",PMO:"I",GP:"C","DIR-TEC":"R",COML:"A","LID-CAMPO":"","LID-LAB":"",ANALISTA:"R",HSE:"",QC:"C",FIN:"C",CLIENTE:""} },
+    { id:"COMPLIANCE-MTX",name:"Matriz Cumplimiento",   raci:{SPONSOR:"",PMO:"I",GP:"C","DIR-TEC":"R",COML:"A","LID-CAMPO":"","LID-LAB":"",ANALISTA:"R",HSE:"C",QC:"R",FIN:"",CLIENTE:""} },
+    { id:"TECH-PROPOSAL", name:"Propuesta Técnica",     raci:{SPONSOR:"I",PMO:"I",GP:"R","DIR-TEC":"A",COML:"C","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"R",HSE:"C",QC:"C",FIN:"",CLIENTE:""} },
+    { id:"COST-MODEL",    name:"Modelo Económico",      raci:{SPONSOR:"C",PMO:"I",GP:"R","DIR-TEC":"C",COML:"A","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"",HSE:"",QC:"",FIN:"R",CLIENTE:""} },
+    { id:"RISK-REG-BID",  name:"Riesgos de Oferta",     raci:{SPONSOR:"I",PMO:"C",GP:"R","DIR-TEC":"C",COML:"A","LID-CAMPO":"C","LID-LAB":"",ANALISTA:"C",HSE:"C",QC:"",FIN:"C",CLIENTE:""} },
+    { id:"GONOGO",        name:"Go/No-Go",              raci:{SPONSOR:"A",PMO:"C",GP:"R","DIR-TEC":"C",COML:"R","LID-CAMPO":"","LID-LAB":"",ANALISTA:"",HSE:"",QC:"",FIN:"C",CLIENTE:""} },
+  ]},
+  { code:"F2", name:"Iniciación", approach:"predictive", artifacts:[
+    { id:"CONTRACT",  name:"Contrato",            raci:{SPONSOR:"A",PMO:"I",GP:"C","DIR-TEC":"C",COML:"R","LID-CAMPO":"","LID-LAB":"",ANALISTA:"",HSE:"",QC:"",FIN:"C",CLIENTE:"C"} },
+    { id:"CHARTER",   name:"Project Charter",     raci:{SPONSOR:"A",PMO:"C",GP:"R","DIR-TEC":"C",COML:"C","LID-CAMPO":"I","LID-LAB":"I",ANALISTA:"I",HSE:"I",QC:"I",FIN:"I",CLIENTE:"I"} },
+    { id:"STK-REG",   name:"Registro Interesados",raci:{SPONSOR:"I",PMO:"I",GP:"A","DIR-TEC":"C",COML:"R","LID-CAMPO":"I","LID-LAB":"I",ANALISTA:"",HSE:"C",QC:"",FIN:"C",CLIENTE:"I"} },
+    { id:"PROJ-CODE", name:"Código ERP",           raci:{SPONSOR:"I",PMO:"I",GP:"C","DIR-TEC":"",COML:"C","LID-CAMPO":"","LID-LAB":"",ANALISTA:"",HSE:"",QC:"",FIN:"A",CLIENTE:""} },
+    { id:"KICKOFF",   name:"Acta Kick-off",        raci:{SPONSOR:"I",PMO:"I",GP:"A","DIR-TEC":"R",COML:"R","LID-CAMPO":"R","LID-LAB":"R",ANALISTA:"R",HSE:"R",QC:"R",FIN:"R",CLIENTE:"C"} },
+  ]},
+  { code:"F3", name:"Planificación de Trabajos", approach:"predictive", artifacts:[
+    { id:"WBS",       name:"EDT/WBS",              raci:{SPONSOR:"",PMO:"C",GP:"A","DIR-TEC":"R",COML:"C","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"C",HSE:"C",QC:"C",FIN:"C",CLIENTE:""} },
+    { id:"SCHED-BL",  name:"Cronograma Base",      raci:{SPONSOR:"I",PMO:"C",GP:"A","DIR-TEC":"R",COML:"C","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"C",HSE:"C",QC:"",FIN:"C",CLIENTE:"I"} },
+    { id:"COST-BL",   name:"Presupuesto (BAC)",    raci:{SPONSOR:"I",PMO:"C",GP:"A","DIR-TEC":"C",COML:"C","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"",HSE:"C",QC:"",FIN:"R",CLIENTE:""} },
+    { id:"RISK-REG",  name:"Matriz P×I",           raci:{SPONSOR:"I",PMO:"C",GP:"A","DIR-TEC":"R",COML:"C","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"C",HSE:"R",QC:"C",FIN:"C",CLIENTE:""} },
+    { id:"HSE-PLAN",  name:"Plan HSE",             raci:{SPONSOR:"I",PMO:"I",GP:"A","DIR-TEC":"C",COML:"I","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"",HSE:"R",QC:"C",FIN:"",CLIENTE:"I"} },
+    { id:"QUAL-PLAN", name:"Plan QC/QA",           raci:{SPONSOR:"I",PMO:"C",GP:"C","DIR-TEC":"A",COML:"","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"C",HSE:"C",QC:"R",FIN:"",CLIENTE:"I"} },
+    { id:"PROC-PLAN", name:"Plan Adquisiciones",   raci:{SPONSOR:"",PMO:"I",GP:"A","DIR-TEC":"C",COML:"C","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"",HSE:"C",QC:"",FIN:"R",CLIENTE:""} },
+    { id:"COMM-PLAN", name:"Plan Comunicaciones",  raci:{SPONSOR:"I",PMO:"C",GP:"A","DIR-TEC":"C",COML:"R","LID-CAMPO":"I","LID-LAB":"I",ANALISTA:"I",HSE:"I",QC:"I",FIN:"I",CLIENTE:"C"} },
+  ]},
+  { code:"F4", name:"Ejecución de Campo", approach:"hybrid", artifacts:[
+    { id:"SOND-LOG",     name:"Bitácora Sondeo",  raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"C",COML:"","LID-CAMPO":"A","LID-LAB":"I",ANALISTA:"I",HSE:"I",QC:"R",FIN:"",CLIENTE:""} },
+    { id:"SPT-REG",      name:"Registro SPT",     raci:{SPONSOR:"",PMO:"",GP:"","DIR-TEC":"C",COML:"","LID-CAMPO":"A","LID-LAB":"",ANALISTA:"I",HSE:"",QC:"R",FIN:"",CLIENTE:""} },
+    { id:"CPT-REG",      name:"Registro CPTu",    raci:{SPONSOR:"",PMO:"",GP:"","DIR-TEC":"C",COML:"","LID-CAMPO":"A","LID-LAB":"",ANALISTA:"I",HSE:"",QC:"R",FIN:"",CLIENTE:""} },
+    { id:"KANBAN-SOND",  name:"Kanban Sondeos",   raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"I",COML:"","LID-CAMPO":"A","LID-LAB":"I",ANALISTA:"I",HSE:"I",QC:"I",FIN:"",CLIENTE:""} },
+    { id:"DAILY-REP",    name:"Parte Diario",     raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"I",COML:"I","LID-CAMPO":"A","LID-LAB":"",ANALISTA:"",HSE:"C",QC:"I",FIN:"I",CLIENTE:"I"} },
+    { id:"HSE-LOG",      name:"Registros HSE",    raci:{SPONSOR:"I",PMO:"I",GP:"I","DIR-TEC":"",COML:"","LID-CAMPO":"R","LID-LAB":"",ANALISTA:"",HSE:"A",QC:"",FIN:"",CLIENTE:"I"} },
+    { id:"EVM-WK",       name:"Dashboard EVM",    raci:{SPONSOR:"I",PMO:"C",GP:"A","DIR-TEC":"I",COML:"I","LID-CAMPO":"I","LID-LAB":"I",ANALISTA:"",HSE:"",QC:"",FIN:"R",CLIENTE:""} },
+    { id:"CHAIN-CUSTODY",name:"Cadena Custodia",  raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"I",COML:"","LID-CAMPO":"R","LID-LAB":"A",ANALISTA:"",HSE:"",QC:"C",FIN:"",CLIENTE:""} },
+  ]},
+  { code:"F5", name:"Ejecución de Laboratorios", approach:"hybrid", artifacts:[
+    { id:"LAB-PLAN",   name:"Plan Ensayos",   raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"C",COML:"","LID-CAMPO":"C","LID-LAB":"A",ANALISTA:"C",HSE:"",QC:"C",FIN:"I",CLIENTE:""} },
+    { id:"LAB-KANBAN", name:"Kanban Muestras",raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"I",COML:"","LID-CAMPO":"I","LID-LAB":"A",ANALISTA:"I",HSE:"",QC:"I",FIN:"",CLIENTE:""} },
+    { id:"TEST-REP",   name:"Reporte Ensayo", raci:{SPONSOR:"",PMO:"",GP:"","DIR-TEC":"C",COML:"","LID-CAMPO":"","LID-LAB":"A",ANALISTA:"I",HSE:"",QC:"R",FIN:"",CLIENTE:""} },
+    { id:"LAB-QC",     name:"QC Laboratorio", raci:{SPONSOR:"",PMO:"I",GP:"I","DIR-TEC":"I",COML:"","LID-CAMPO":"","LID-LAB":"R",ANALISTA:"",HSE:"",QC:"A",FIN:"",CLIENTE:""} },
+    { id:"PARAM-DB",   name:"BD Parámetros",  raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"A",COML:"","LID-CAMPO":"","LID-LAB":"R",ANALISTA:"R",HSE:"",QC:"C",FIN:"",CLIENTE:""} },
+  ]},
+  { code:"F6", name:"Análisis e Interpretación", approach:"adaptive", artifacts:[
+    { id:"HYP-BACKLOG",  name:"Backlog Hipótesis",       raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"A",COML:"","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"R",HSE:"",QC:"C",FIN:"",CLIENTE:""} },
+    { id:"STRAT-PROF",   name:"Perfiles Estratigráficos",raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"A",COML:"","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"R",HSE:"",QC:"C",FIN:"",CLIENTE:""} },
+    { id:"GEO-MODEL",    name:"Modelo Geotécnico",       raci:{SPONSOR:"I",PMO:"",GP:"I","DIR-TEC":"A",COML:"I","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"R",HSE:"",QC:"C",FIN:"",CLIENTE:"I"} },
+    { id:"DESIGN-PARAM", name:"Parámetros Diseño",       raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"A",COML:"","LID-CAMPO":"","LID-LAB":"C",ANALISTA:"R",HSE:"",QC:"C",FIN:"",CLIENTE:"I"} },
+    { id:"ANAL-MEMOS",   name:"Memorias Análisis",       raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"A",COML:"","LID-CAMPO":"","LID-LAB":"",ANALISTA:"R",HSE:"",QC:"R",FIN:"",CLIENTE:""} },
+    { id:"REV-LOG",      name:"Bitácora Revisión",       raci:{SPONSOR:"",PMO:"I",GP:"I","DIR-TEC":"A",COML:"","LID-CAMPO":"","LID-LAB":"",ANALISTA:"C",HSE:"",QC:"R",FIN:"",CLIENTE:""} },
+  ]},
+  { code:"F7", name:"Generación de Entregables", approach:"hybrid", artifacts:[
+    { id:"REP-INDEX",    name:"Índice Informe",           raci:{SPONSOR:"",PMO:"I",GP:"C","DIR-TEC":"A",COML:"C","LID-CAMPO":"","LID-LAB":"",ANALISTA:"R",HSE:"",QC:"R",FIN:"",CLIENTE:"C"} },
+    { id:"DELIV-KANBAN", name:"Kanban Secciones",         raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"I",COML:"","LID-CAMPO":"","LID-LAB":"",ANALISTA:"I",HSE:"",QC:"A",FIN:"",CLIENTE:""} },
+    { id:"FINAL-REP",    name:"Informe Final",             raci:{SPONSOR:"I",PMO:"C",GP:"C","DIR-TEC":"A",COML:"C","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"R",HSE:"C",QC:"R",FIN:"I",CLIENTE:"C"} },
+    { id:"DRAWINGS",     name:"Planos",                   raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"A",COML:"","LID-CAMPO":"C","LID-LAB":"",ANALISTA:"R",HSE:"",QC:"R",FIN:"",CLIENTE:"I"} },
+    { id:"CALC-MEM",     name:"Memorias Cálculo",         raci:{SPONSOR:"",PMO:"",GP:"I","DIR-TEC":"A",COML:"","LID-CAMPO":"","LID-LAB":"C",ANALISTA:"R",HSE:"",QC:"R",FIN:"",CLIENTE:"I"} },
+    { id:"CLIENT-COMM",  name:"Comentarios Cliente",      raci:{SPONSOR:"I",PMO:"",GP:"A","DIR-TEC":"R",COML:"R","LID-CAMPO":"","LID-LAB":"",ANALISTA:"R",HSE:"",QC:"C",FIN:"",CLIENTE:"R"} },
+    { id:"EXEC-PRES",    name:"Presentación Ejecutiva",   raci:{SPONSOR:"I",PMO:"I",GP:"A","DIR-TEC":"R",COML:"R","LID-CAMPO":"","LID-LAB":"",ANALISTA:"C",HSE:"",QC:"C",FIN:"",CLIENTE:"I"} },
+  ]},
+  { code:"F8", name:"Facturación", approach:"predictive", artifacts:[
+    { id:"BILL-PLAN",  name:"Plan Facturación",     raci:{SPONSOR:"I",PMO:"I",GP:"C","DIR-TEC":"",COML:"C","LID-CAMPO":"","LID-LAB":"",ANALISTA:"",HSE:"",QC:"",FIN:"A",CLIENTE:"C"} },
+    { id:"PROG-ACT",   name:"Acta Avance",          raci:{SPONSOR:"",PMO:"",GP:"A","DIR-TEC":"C",COML:"C","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"",HSE:"C",QC:"C",FIN:"R",CLIENTE:"C"} },
+    { id:"INVOICE",    name:"Factura",              raci:{SPONSOR:"I",PMO:"",GP:"C","DIR-TEC":"",COML:"C","LID-CAMPO":"","LID-LAB":"",ANALISTA:"",HSE:"",QC:"",FIN:"A",CLIENTE:"I"} },
+    { id:"COMPL-CERT", name:"Certif. Cumplimiento", raci:{SPONSOR:"",PMO:"",GP:"C","DIR-TEC":"C",COML:"","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"",HSE:"R",QC:"R",FIN:"A",CLIENTE:"I"} },
+    { id:"PAZ-SALVO",  name:"Paz y Salvo",          raci:{SPONSOR:"I",PMO:"I",GP:"C","DIR-TEC":"",COML:"C","LID-CAMPO":"","LID-LAB":"",ANALISTA:"",HSE:"",QC:"",FIN:"A",CLIENTE:"R"} },
+  ]},
+  { code:"F9", name:"Cierre y Lecciones Aprendidas", approach:"hybrid", artifacts:[
+    { id:"CLOSE-ACT", name:"Acta Cierre",          raci:{SPONSOR:"A",PMO:"C",GP:"R","DIR-TEC":"C",COML:"R","LID-CAMPO":"","LID-LAB":"",ANALISTA:"",HSE:"",QC:"C",FIN:"C",CLIENTE:"R"} },
+    { id:"PERF-REP",  name:"Informe Desempeño",    raci:{SPONSOR:"I",PMO:"C",GP:"A","DIR-TEC":"C",COML:"C","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"",HSE:"C",QC:"C",FIN:"R",CLIENTE:""} },
+    { id:"RETRO",     name:"Retrospectiva",        raci:{SPONSOR:"I",PMO:"C",GP:"A","DIR-TEC":"R",COML:"R","LID-CAMPO":"R","LID-LAB":"R",ANALISTA:"R",HSE:"R",QC:"R",FIN:"R",CLIENTE:""} },
+    { id:"LL-REG",    name:"Lecciones Aprendidas", raci:{SPONSOR:"I",PMO:"A",GP:"R","DIR-TEC":"R",COML:"R","LID-CAMPO":"R","LID-LAB":"R",ANALISTA:"R",HSE:"R",QC:"R",FIN:"R",CLIENTE:""} },
+    { id:"DOSSIER",   name:"Dossier Proyecto",     raci:{SPONSOR:"",PMO:"A",GP:"R","DIR-TEC":"C",COML:"C","LID-CAMPO":"C","LID-LAB":"C",ANALISTA:"C",HSE:"C",QC:"C",FIN:"C",CLIENTE:""} },
+    { id:"CSAT-SURV", name:"Encuesta CSAT",        raci:{SPONSOR:"I",PMO:"I",GP:"C","DIR-TEC":"I",COML:"A","LID-CAMPO":"","LID-LAB":"",ANALISTA:"",HSE:"",QC:"",FIN:"",CLIENTE:"R"} },
+  ]},
+];
+
+/* ═══════════════ PRE-COMPUTED GLOBALS ═══════════════════════ */
+const totalArtifacts = PHASES.reduce((a,p)=>a+p.artifacts.length,0);
+
+const validationIssues = [];
+PHASES.forEach(p=>p.artifacts.forEach(art=>{
+  const aCount=Object.values(art.raci).filter(v=>v==='A').length;
+  if(aCount!==1) validationIssues.push({phase:p.code,artifact:art.id,
+    issue:aCount===0?'Sin Accountable':`${aCount} Accountables`});
+}));
+
+const globalAccountability = {};
+ROLES.forEach(r=>globalAccountability[r.id]={A:0,R:0,total:0,phases:new Set()});
+PHASES.forEach(p=>p.artifacts.forEach(art=>ROLES.forEach(r=>{
+  const v=art.raci[r.id];
+  if(v){
+    if(v==='A'){ globalAccountability[r.id].A++; globalAccountability[r.id].phases.add(p.code); }
+    if(v==='R') globalAccountability[r.id].R++;
+    globalAccountability[r.id].total++;
+  }
+})));
+
+const totalR = PHASES.reduce((a,p)=>a+p.artifacts.reduce((b,art)=>b+Object.values(art.raci).filter(v=>v==='R').length,0),0);
+
+/* ═══════════════ STATE ═══════════════════════════════════════ */
+let selectedPhase = "F4";
+let selectedRole  = null;
+let view          = "matrix";
+
+/* ═══════════════ PHASE LOAD CALCULATOR ═══════════════════════ */
+function calcPhaseLoad(phase){
+  const load={};
+  ROLES.forEach(r=>load[r.id]={R:0,A:0,C:0,I:0,total:0});
+  phase.artifacts.forEach(art=>ROLES.forEach(r=>{
+    const v=art.raci[r.id];
+    if(v){ load[r.id][v]++; load[r.id].total++; }
+  }));
+  return load;
+}
+
+/* ═══════════════ STATIC RENDERS ═════════════════════════════ */
+function renderValidation(){
+  const ok=validationIssues.length===0;
+  const el=document.getElementById('valBanner');
+  el.style.background=ok?'rgba(52,211,153,.08)':'rgba(244,114,182,.08)';
+  el.style.borderColor=ok?'rgba(52,211,153,.3)':'rgba(244,114,182,.3)';
+  el.innerHTML=`
+    <span class="val-sym" style="color:${ok?'#34d399':'#f472b6'}">${ok?'✓':'⚠'}</span>
+    <span class="val-label" style="color:${ok?'#34d399':'#f472b6'}">VALIDACIÓN</span>
+    <span class="val-msg">${ok
+      ?`Todos los ${totalArtifacts} artefactos tienen exactamente un Accountable`
+      :`${validationIssues.length} artefactos con violación de regla`}</span>`;
+}
+
+function renderRaciLegend(){
+  document.getElementById('raciLegend').innerHTML=Object.entries(RACI_DEF).map(([k,v])=>`
+    <div class="raci-chip" style="background:${v.bg};border-color:${v.color}40;border-left-color:${v.color}">
+      <div class="raci-chip-head">
+        <div class="raci-sym" style="color:${v.color};background:${v.bg};border-color:${v.color}">${k}</div>
+        <span class="raci-chip-lbl" style="color:${v.color}">${v.label.toUpperCase()}</span>
+      </div>
+      <div class="raci-chip-desc">${v.desc}</div>
+    </div>`).join('');
+}
+
+function renderFooter(){
+  document.getElementById('footer').innerHTML=`
+    <div class="footer-lbl">◈ PMBOK 8 · DOMINIO DE EQUIPO / INTERESADOS</div>
+    <div class="footer-stats">
+      <span style="color:#22d3ee">${totalArtifacts} A globales</span>
+      <span style="color:#64748b">·</span>
+      <span style="color:#fbbf24">${totalR} R globales</span>
+      <span style="color:#64748b">·</span>
+      <span style="color:#a78bfa">12 roles</span>
+    </div>`;
+  document.getElementById('hd-ver').textContent=`12 ROLES · ${totalArtifacts} ARTEFACTOS`;
+}
+
+/* ═══════════════ DYNAMIC RENDERS ════════════════════════════ */
+function renderPhaseGrid(){
+  document.getElementById('phaseGrid').innerHTML=PHASES.map(p=>{
+    const a=APPROACHES[p.approach];
+    const sel=p.code===selectedPhase;
+    return `<div class="phase-btn" data-phase="${p.code}"
+      style="background:${sel?`linear-gradient(180deg,${a.color}25,${a.color}08)`:'rgba(255,255,255,.02)'};
+             border-color:${sel?a.color:'rgba(255,255,255,.06)'};
+             box-shadow:${sel?`0 0 14px ${a.color}30`:'none'}">
+      <div class="pb-sym" style="color:${a.color}">${a.symbol}</div>
+      <div class="pb-num" style="color:${sel?'#f1f5f9':'#cbd5e1'}">${p.code}</div>
+      <div class="pb-cnt">${p.artifacts.length} artef.</div>
+    </div>`;
+  }).join('');
+}
+
+function renderViewToggle(){
+  const phase=PHASES.find(p=>p.code===selectedPhase);
+  const a=APPROACHES[phase.approach];
+  document.getElementById('viewToggle').innerHTML=[
+    {id:'matrix',label:'MATRIZ'},
+    {id:'load',label:'CARGA POR ROL'},
+    {id:'global',label:'VISTA GLOBAL'},
+  ].map(v=>`<button class="view-btn" data-view="${v.id}"
+    style="background:${view===v.id?`${a.color}15`:'rgba(15,25,45,.5)'};
+           border-color:${view===v.id?a.color:'rgba(255,255,255,.08)'};
+           color:${view===v.id?a.color:'#94a3b8'}">${v.label}</button>`).join('');
+}
+
+function renderPhaseBar(){
+  const phase=PHASES.find(p=>p.code===selectedPhase);
+  const a=APPROACHES[phase.approach];
+  const bar=document.getElementById('phaseBar');
+  bar.style.background=`linear-gradient(90deg,${a.color}10,transparent)`;
+  bar.style.borderColor=a.color+'30';
+  bar.style.borderLeftColor=a.color;
+  bar.innerHTML=`
+    <div class="pb-sym-big" style="color:${a.color}">${a.symbol}</div>
+    <div>
+      <div class="pb-code" style="color:${a.color}">${phase.code} · ${phase.approach.toUpperCase()}</div>
+      <div class="pb-name">${phase.name}</div>
+    </div>`;
+}
+
+/* ─── MATRIX VIEW ──────────────────────────────────────────── */
+function renderMatrix(){
+  const phase=PHASES.find(p=>p.code===selectedPhase);
+  const a=APPROACHES[phase.approach];
+
+  const thead=`<thead><tr>
+    <th class="th-artifact">ARTEFACTO</th>
+    ${ROLES.map(r=>{
+      const lvl=LEVELS[r.level];
+      const isSel=selectedRole===r.id;
+      return `<th class="th-role" data-role="${r.id}"
+        style="background:${isSel?r.color+'20':'#0c1629'};border-left:2px solid ${lvl.color}25">
+        <div class="lvl-tag" style="color:${lvl.color}">${lvl.label}</div>
+        <div class="role-id" style="color:${r.color}">${r.id}</div>
+        <div class="role-nm">${r.name}</div>
+      </th>`;
+    }).join('')}
+  </tr></thead>`;
+
+  const tbody=`<tbody>${phase.artifacts.map((art,idx)=>`
+    <tr style="background:${idx%2===0?'rgba(255,255,255,.01)':'transparent'}">
+      <td class="td-art" style="background:${idx%2===0?'#0a1220':'#0c1629'}">
+        <div class="art-id" style="color:${a.color}">${art.id}</div>
+        <div class="art-name">${art.name}</div>
+      </td>
+      ${ROLES.map(r=>{
+        const v=art.raci[r.id];
+        const rd=v?RACI_DEF[v]:null;
+        const isSel=selectedRole===r.id;
+        return `<td class="td-cell" style="background:${isSel?r.color+'08':'transparent'}">
+          ${v?`<div class="raci-badge"
+            style="background:${rd.bg};border-color:${rd.color}${isSel?'':'80'};color:${rd.color};
+                   box-shadow:${v==='A'?`0 0 8px ${rd.color}40`:'none'}">${v}</div>`:''}
+        </td>`;
+      }).join('')}
+    </tr>`).join('')}</tbody>`;
+
+  return `<div class="matrix-wrap"><table class="raci-table">${thead}${tbody}</table></div>`;
+}
+
+/* ─── LOAD VIEW ────────────────────────────────────────────── */
+function renderLoad(){
+  const phase=PHASES.find(p=>p.code===selectedPhase);
+  const load=calcPhaseLoad(phase);
+  const maxVal=phase.artifacts.length;
+
+  return `<div class="load-grid">${ROLES.map(r=>{
+    const l=load[r.id];
+    const lvl=LEVELS[r.level];
+    const hasLoad=l.total>0;
+    const bars=['A','R','C','I'].filter(k=>l[k]>0).map(k=>
+      `<div class="load-bar-seg" style="flex:${l[k]};background:${RACI_DEF[k].color}"></div>`).join('');
+
+    return `<div class="load-card"
+      style="border-color:${hasLoad?r.color+'30':'rgba(255,255,255,.04)'};
+             border-left-color:${hasLoad?r.color:'rgba(255,255,255,.1)'};
+             opacity:${hasLoad?1:.4}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+        <span class="lc-lvl" style="color:${lvl.color}">${lvl.label}</span>
+        <span style="color:#475569;font-size:8px">·</span>
+        <span class="lc-id" style="color:${r.color}">${r.id}</span>
+      </div>
+      <div class="lc-name">${r.name}</div>
+      <div class="load-raci">
+        ${['A','R','C','I'].map(k=>`
+          <div class="load-raci-cell"
+            style="background:${l[k]>0?RACI_DEF[k].bg:'rgba(255,255,255,.02)'};
+                   border-color:${l[k]>0?RACI_DEF[k].color+'50':'rgba(255,255,255,.05)'}">
+            <div class="load-raci-val" style="color:${l[k]>0?RACI_DEF[k].color:'#475569'}">${l[k]}</div>
+            <div class="load-raci-lbl" style="color:${l[k]>0?RACI_DEF[k].color:'#475569'}">${k}</div>
+          </div>`).join('')}
+      </div>
+      ${hasLoad?`
+        <div class="load-bar-wrap">${bars}</div>
+        <div class="load-total">${l.total} / ${maxVal} participaciones</div>`:''
+      }
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* ─── GLOBAL VIEW ──────────────────────────────────────────── */
+function renderGlobal(){
+  const sorted=[...ROLES].map(r=>({
+    ...r,...globalAccountability[r.id]
+  })).sort((a,b)=>b.A-a.A);
+
+  return `<div>
+    <div class="global-lbl">ACCOUNTABILITY GLOBAL — DISTRIBUCIÓN DE "A" POR ROL EN TODO EL CICLO DE VIDA</div>
+    <div class="global-grid">${sorted.map(r=>{
+      const lvl=LEVELS[r.level];
+      const pctA=totalArtifacts>0?((r.A/totalArtifacts)*100).toFixed(0):0;
+      const hasA=r.A>0;
+      const phaseChips=[...r.phases].sort().map(pc=>
+        `<span class="gc-phase-chip" style="color:${r.color};background:${r.color}15;border-color:${r.color}40">${pc}</span>`
+      ).join('');
+
+      return `<div class="global-card"
+        style="background:${hasA?'rgba(15,25,45,.6)':'rgba(15,25,45,.3)'};
+               border-color:${hasA?r.color+'30':'rgba(255,255,255,.04)'};
+               border-left-color:${hasA?r.color:'rgba(255,255,255,.1)'};
+               opacity:${hasA?1:.5}">
+        <div class="gc-head">
+          <div class="gc-meta">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="gc-lvl" style="color:${lvl.color}">${lvl.label}</span>
+              <span style="color:#475569;font-size:8px">·</span>
+              <span class="gc-id" style="color:${r.color}">${r.id}</span>
+            </div>
+            <div class="gc-name">${r.name}</div>
+          </div>
+          <div class="gc-count">
+            <div class="gc-a">${r.A}</div>
+            <div class="gc-pct">${pctA}% de A</div>
+          </div>
+        </div>
+        <div class="gc-bottom">
+          <div class="gc-phases">
+            <div class="gc-phases-lbl">FASES CON ACCOUNTABILITY</div>
+            <div class="gc-phases-chips">
+              ${hasA?phaseChips:'<span class="gc-no-acc">sin accountability</span>'}
+            </div>
+          </div>
+          <div class="gc-divider">
+            <div class="gc-stat-val" style="color:${RACI_DEF.R.color}">${r.R}</div>
+            <div class="gc-stat-lbl">R</div>
+          </div>
+          <div style="text-align:right">
+            <div class="gc-stat-val" style="color:#cbd5e1">${r.total}</div>
+            <div class="gc-stat-lbl">TOTAL</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+    </div>
+  </div>`;
+}
+
+/* ═══════════════ FULL RENDER ═════════════════════════════════ */
+function render(){
+  renderPhaseGrid();
+  renderViewToggle();
+  renderPhaseBar();
+  const content=document.getElementById('content');
+  if(view==='matrix')      content.innerHTML=renderMatrix();
+  else if(view==='load')   content.innerHTML=renderLoad();
+  else                     content.innerHTML=renderGlobal();
+}
+
+/* ═══════════════ EVENTS ══════════════════════════════════════ */
+document.addEventListener('click', e=>{
+  const phaseBtn=e.target.closest('[data-phase]');
+  if(phaseBtn){ selectedPhase=phaseBtn.dataset.phase; selectedRole=null; render(); return; }
+
+  const viewBtn=e.target.closest('[data-view]');
+  if(viewBtn){ view=viewBtn.dataset.view; render(); return; }
+
+  const roleHdr=e.target.closest('[data-role]');
+  if(roleHdr){ selectedRole=selectedRole===roleHdr.dataset.role?null:roleHdr.dataset.role; render(); return; }
+});
+
+/* ═══════════════ INIT ════════════════════════════════════════ */
+renderValidation();
+renderRaciLegend();
+renderFooter();
+render();
+</script>
+</body>
+</html>

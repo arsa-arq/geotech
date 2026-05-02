@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geotech PM · Mission Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070d1a;
+    --panel: #0c1629;
+    --panel-light: #0f1e38;
+    --border: rgba(34,211,238,0.12);
+    --border-strong: rgba(34,211,238,0.25);
+    --cyan: #22d3ee;
+    --violet: #a78bfa;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --pink: #f472b6;
+    --red: #ef4444;
+    --blue: #60a5fa;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --subtle: #334155;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(34,211,238,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  * { position: relative; z-index: 1; }
+
+  /* ─── NAV ──────────────────────────────────────────────── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 40px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(7,13,26,0.9);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-logo .logo-icon {
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid var(--cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 12px rgba(34,211,238,0.3);
+  }
+
+  .nav-logo .logo-text {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+  }
+
+  .nav-logo .logo-sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  nav ul {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  nav a:hover { color: var(--cyan); }
+
+  .nav-badge {
+    background: rgba(34,211,238,0.1);
+    border: 1px solid rgba(34,211,238,0.3);
+    color: var(--cyan);
+    font-size: 9px;
+    padding: 3px 10px;
+    letter-spacing: 0.12em;
+  }
+
+  /* ─── HERO ──────────────────────────────────────────────── */
+  .hero {
+    padding: 80px 40px 64px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  h1 {
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  h1 .accent { color: var(--cyan); text-shadow: 0 0 24px rgba(34,211,238,0.4); }
+
+  .hero-tagline {
+    font-size: 14px;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    margin-top: 16px;
+    max-width: 600px;
+    line-height: 1.7;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 40px;
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+
+  .hero-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .hero-stat .val {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--cyan);
+    text-shadow: 0 0 16px rgba(34,211,238,0.3);
+  }
+
+  .hero-stat .lbl {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* ─── SECTION ──────────────────────────────────────────── */
+  section {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 48px 40px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .section-tag {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border: 1px solid;
+  }
+
+  .tag-cyan { border-color: rgba(34,211,238,0.4); color: var(--cyan); }
+  .tag-violet { border-color: rgba(167,139,250,0.4); color: var(--violet); }
+  .tag-green { border-color: rgba(52,211,153,0.4); color: var(--green); }
+  .tag-yellow { border-color: rgba(251,191,36,0.4); color: var(--yellow); }
+  .tag-pink { border-color: rgba(244,114,182,0.4); color: var(--pink); }
+
+  .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  /* ─── GRID ──────────────────────────────────────────────── */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+  /* ─── PANEL ──────────────────────────────────────────────── */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 20px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .panel:hover {
+    border-color: var(--border-strong);
+    box-shadow: 0 0 20px rgba(34,211,238,0.05);
+  }
+
+  .panel-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title::before {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+  }
+
+  .panel-title.c-cyan { color: var(--cyan); }
+  .panel-title.c-violet { color: var(--violet); }
+  .panel-title.c-green { color: var(--green); }
+  .panel-title.c-yellow { color: var(--yellow); }
+  .panel-title.c-pink { color: var(--pink); }
+
+  /* ─── STACK ROW ──────────────────────────────────────────── */
+  .stack-table { width: 100%; border-collapse: collapse; }
+  .stack-table tr { border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .stack-table tr:last-child { border-bottom: none; }
+  .stack-table td { padding: 8px 0; vertical-align: top; }
+  .stack-table .lbl { color: var(--muted); width: 38%; font-size: 10px; }
+  .stack-table .val { color: var(--text); font-size: 10px; }
+  .stack-table .val strong { color: var(--cyan); font-weight: 600; }
+
+  /* ─── PHASES ──────────────────────────────────────────────── */
+  .phases-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .phase-row {
+    display: grid;
+    grid-template-columns: 28px 180px 1fr 80px;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .phase-row:hover {
+    background: rgba(34,211,238,0.04);
+    border-color: var(--border);
+  }
+
+  .phase-num {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .phase-name {
+    font-size: 11px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .phase-bar-wrap {
+    height: 2px;
+    background: rgba(255,255,255,0.06);
+    position: relative;
+  }
+
+  .phase-bar {
+    position: absolute;
+    height: 100%;
+    top: 0;
+    left: 0;
+  }
+
+  .phase-type {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-align: right;
+    text-transform: uppercase;
+  }
+
+  .type-hybrid { color: var(--yellow); }
+  .type-pred { color: var(--cyan); }
+  .type-adapt { color: var(--green); }
+
+  /* ─── METRICS PALETTE ──────────────────────────────────────── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .metric-chip {
+    padding: 14px 12px;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.02);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .metric-chip .num {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .metric-chip .desc {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  /* ─── ROADMAP ──────────────────────────────────────────────── */
+  .roadmap {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+
+  .roadmap::before {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--cyan), rgba(34,211,238,0.1));
+  }
+
+  .milestone {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 20px;
+    padding: 0 0 24px 0;
+  }
+
+  .milestone-dot {
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--cyan);
+    background: var(--bg);
+    margin-top: 4px;
+    margin-left: 14px;
+    box-shadow: 0 0 10px rgba(34,211,238,0.4);
+    flex-shrink: 0;
+    z-index: 2;
+  }
+
+  .milestone-content { }
+
+  .milestone-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .milestone-id {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 0.12em;
+  }
+
+  .milestone-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .milestone-weeks {
+    margin-left: auto;
+    font-size: 9px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .milestone-desc {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  /* ─── PALETTE STRIP ──────────────────────────────────────────── */
+  .palette-row {
+    display: flex;
+    gap: 0;
+    height: 8px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .palette-row span { flex: 1; }
+
+  /* ─── BUSINESS LINES ──────────────────────────────────────────── */
+  .biz-lines {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .biz-line {
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .biz-line::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+  }
+
+  .biz-line .biz-name {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .biz-line .biz-desc {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* ─── ROLES GRID ──────────────────────────────────────────────── */
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+
+  .role-chip {
+    padding: 10px 12px;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.02);
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .role-chip:hover {
+    border-color: rgba(167,139,250,0.3);
+    color: var(--violet);
+    background: rgba(167,139,250,0.06);
+  }
+
+  /* ─── RISK ──────────────────────────────────────────────────────── */
+  .risk-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.02);
+    margin-bottom: 8px;
+  }
+
+  .risk-num {
+    font-size: 20px;
+    font-weight: 700;
+    color: rgba(239,68,68,0.4);
+    line-height: 1;
+    min-width: 32px;
+  }
+
+  .risk-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .risk-mitigation {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+  }
+
+  .risk-mitigation strong { color: var(--green); }
+
+  /* ─── STATUS BAR ──────────────────────────────────────────────── */
+  .status-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 28px;
+    background: rgba(7,13,26,0.95);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+    gap: 32px;
+    z-index: 100;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+  }
+
+  .status-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+
+  .status-dot.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .status-dot.warn { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+
+  /* ─── FOOTER ──────────────────────────────────────────────── */
+  footer {
+    padding: 48px 40px 60px;
+    border-top: 1px solid var(--border);
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ─── ANIMATIONS ──────────────────────────────────────────── */
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .pulse { animation: pulse-glow 2s ease-in-out infinite; }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero { animation: fade-up 0.6s ease-out; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--subtle); }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0 40px;
+  }
+
+  .token-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9px;
+    padding: 3px 10px;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .token-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+  }
+
+  /* ─── DOMAINS ──────────────────────────────────────────────── */
+  .domains-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .domain-chip {
+    padding: 8px 14px;
+    border: 1px solid rgba(167,139,250,0.2);
+    background: rgba(167,139,250,0.06);
+    color: var(--violet);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .domain-chip .abbr {
+    font-size: 9px;
+    font-weight: 700;
+    color: rgba(167,139,250,0.6);
+  }
+
+  /* ─── ARCHITECTURE PILLS ──────────────────────────────────── */
+  .arch-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .arch-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .arch-num {
+    min-width: 20px;
+    color: var(--cyan);
+    font-weight: 700;
+    font-size: 9px;
+    padding-top: 1px;
+  }
+
+  .arch-text { color: var(--muted); }
+  .arch-text strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-icon">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <rect x="1" y="1" width="5" height="5" stroke="#22d3ee" stroke-width="1.2"/>
+        <rect x="8" y="1" width="5" height="5" stroke="#22d3ee" stroke-width="1.2" opacity="0.5"/>
+        <rect x="1" y="8" width="5" height="5" stroke="#22d3ee" stroke-width="1.2" opacity="0.5"/>
+        <rect x="8" y="8" width="5" height="5" stroke="#22d3ee" stroke-width="1.2" opacity="0.3"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">GEOTECH PM</div>
+      <div class="logo-sub">Mission Control</div>
+    </div>
+  </div>
+  <ul>
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#fases">Fases</a></li>
+    <li><a href="#arquitectura">Arquitectura</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#riesgos">Riesgos</a></li>
+  </ul>
+  <div class="nav-badge">PMI/PMBOK 8 · Híbrido</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Plataforma de Gestión de Proyectos de Exploración Geotécnica</div>
+  <h1>Geotech <span class="accent">PM</span></h1>
+  <div class="hero-tagline">
+    Sistema de gestión multi-línea de negocio alineado con PMI/PMBOK 8 y ciclo de vida híbrido. Diseñado para operar sondeos, geofísica, ensayos in situ y laboratorio con trazabilidad completa campo→entregable.
+  </div>
+  <div class="hero-meta">
+    <div class="hero-stat"><span class="val">53</span><span class="lbl">Artefactos</span></div>
+    <div class="hero-stat"><span class="val" style="color:var(--violet)">22</span><span class="lbl">Módulos</span></div>
+    <div class="hero-stat"><span class="val" style="color:var(--green)">37</span><span class="lbl">Entidades DB</span></div>
+    <div class="hero-stat"><span class="val" style="color:var(--yellow)">55</span><span class="lbl">Métricas</span></div>
+    <div class="hero-stat"><span class="val" style="color:var(--pink)">23</span><span class="lbl">Semanas</span></div>
+    <div class="hero-stat"><span class="val" style="color:var(--blue)">~90</span><span class="lbl">Pantallas</span></div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- LÍNEAS DE NEGOCIO -->
+<section>
+  <div class="section-header">
+    <span class="section-tag tag-cyan">Líneas de negocio</span>
+    <span class="section-title">Cuatro dominios operativos</span>
+  </div>
+  <div class="biz-lines">
+    <div class="biz-line" style="--c:#22d3ee">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#22d3ee;box-shadow:0 0 8px #22d3ee"></div>
+      <div class="biz-name" style="color:#22d3ee">Taladros</div>
+      <div class="biz-desc">Planificación y ejecución de sondeos. Cadena de custodia de muestras. Logs geotécnicos digitales.</div>
+    </div>
+    <div class="biz-line" style="--c:#34d399">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#34d399;box-shadow:0 0 8px #34d399"></div>
+      <div class="biz-name" style="color:#34d399">Geofísica</div>
+      <div class="biz-desc">Campañas sísmicas, resistividad, tomografías. Gestión de equipos de campo y procesamiento de señales.</div>
+    </div>
+    <div class="biz-line" style="--c:#fbbf24">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#fbbf24;box-shadow:0 0 8px #fbbf24"></div>
+      <div class="biz-name" style="color:#fbbf24">In Situ</div>
+      <div class="biz-desc">SPT, CPT, vane shear, permeabilidad. Trazabilidad de ensayos directamente al modelo geotécnico.</div>
+    </div>
+    <div class="biz-line" style="--c:#f472b6">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#f472b6;box-shadow:0 0 8px #f472b6"></div>
+      <div class="biz-name" style="color:#f472b6">Laboratorio</div>
+      <div class="biz-desc">Flujos de ensayos mecánicos y físicos. Trazabilidad muestra→resultado→informe con custodia firmada.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- STACK -->
+<section id="stack">
+  <div class="section-header">
+    <span class="section-tag tag-cyan">Stack tecnológico</span>
+    <span class="section-title">Decisiones cerradas</span>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-title c-cyan">Frontend</div>
+      <table class="stack-table">
+        <tr><td class="lbl">Framework</td><td class="val"><strong>Next.js 15</strong> App Router + React 19 + TypeScript strict</td></tr>
+        <tr><td class="lbl">Styling</td><td class="val"><strong>Tailwind CSS</strong> + design tokens en lib/design-tokens.ts</td></tr>
+        <tr><td class="lbl">Tipografía</td><td class="val"><strong>JetBrains Mono</strong> primaria · Inter para prosa MDX</td></tr>
+        <tr><td class="lbl">Editor</td><td class="val"><strong>Tiptap</strong> (Lexical fallback) para informes</td></tr>
+        <tr><td class="lbl">Mapas</td><td class="val"><strong>Mapbox GL</strong> o Leaflet</td></tr>
+        <tr><td class="lbl">Visualización</td><td class="val"><strong>Recharts</strong> + SVG inline + D3 grafos custom</td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <div class="panel-title c-violet">Backend &amp; Infraestructura</div>
+      <table class="stack-table">
+        <tr><td class="lbl">Base de datos</td><td class="val"><strong>PostgreSQL</strong> (Neon / Supabase) + Drizzle ORM</td></tr>
+        <tr><td class="lbl">Auth</td><td class="val"><strong>NextAuth (Auth.js)</strong> · magic links + Google OAuth · RLS</td></tr>
+        <tr><td class="lbl">Eventos</td><td class="val"><strong>Inngest</strong> / Trigger.dev · cron jobs nativos</td></tr>
+        <tr><td class="lbl">Notificaciones</td><td class="val"><strong>Resend</strong> (email) + Web Push + Twilio (SMS HSE)</td></tr>
+        <tr><td class="lbl">Hosting &amp; CI</td><td class="val"><strong>Vercel</strong> + GitHub Actions + Sentry</td></tr>
+        <tr><td class="lbl">Testing</td><td class="val"><strong>Vitest</strong> (unit) + Playwright (E2E)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:12px">
+    <div class="panel">
+      <div class="panel-title c-green">Estructura de carpetas</div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">
+        <div style="padding:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06)">
+          <div style="color:#22d3ee;font-size:10px;font-weight:600;margin-bottom:4px">/app</div>
+          <div style="font-size:9px;color:var(--muted)">Rutas + docs MDX</div>
+        </div>
+        <div style="padding:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06)">
+          <div style="color:#a78bfa;font-size:10px;font-weight:600;margin-bottom:4px">/components</div>
+          <div style="font-size:9px;color:var(--muted)">React shared + docs + app</div>
+        </div>
+        <div style="padding:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06)">
+          <div style="color:#34d399;font-size:10px;font-weight:600;margin-bottom:4px">/lib</div>
+          <div style="font-size:9px;color:var(--muted)">Utils, design-tokens, db</div>
+        </div>
+        <div style="padding:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06)">
+          <div style="color:#fbbf24;font-size:10px;font-weight:600;margin-bottom:4px">/data</div>
+          <div style="font-size:9px;color:var(--muted)">Fuente única de verdad</div>
+        </div>
+        <div style="padding:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06)">
+          <div style="color:#f472b6;font-size:10px;font-weight:600;margin-bottom:4px">/db</div>
+          <div style="font-size:9px;color:var(--muted)">Drizzle + migraciones</div>
+        </div>
+        <div style="padding:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06)">
+          <div style="color:#60a5fa;font-size:10px;font-weight:600;margin-bottom:4px">/content</div>
+          <div style="font-size:9px;color:var(--muted)">Archivos MDX</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- FASES -->
+<section id="fases">
+  <div class="section-header">
+    <span class="section-tag tag-yellow">Marco metodológico</span>
+    <span class="section-title">9 fases · PMBOK 8 · 8 dominios activos</span>
+  </div>
+
+  <div class="grid-2" style="gap:24px">
+    <div>
+      <div class="phases-list">
+        <div class="phase-row">
+          <span class="phase-num">F1</span>
+          <span class="phase-name">Oferta Técnico-Económica</span>
+          <div class="phase-bar-wrap"><div class="phase-bar" style="width:100%;background:#fbbf24"></div></div>
+          <span class="phase-type type-hybrid">Híbrido</span>
+        </div>
+        <div class="phase-row">
+          <span class="phase-num">F2</span>
+          <span class="phase-name">Iniciación</span>
+          <div class="phase-bar-wrap"><div class="phase-bar" style="width:100%;background:#22d3ee"></div></div>
+          <span class="phase-type type-pred">Predictivo</span>
+        </div>
+        <div class="phase-row">
+          <span class="phase-num">F3</span>
+          <span class="phase-name">Planificación</span>
+          <div class="phase-bar-wrap"><div class="phase-bar" style="width:100%;background:#22d3ee"></div></div>
+          <span class="phase-type type-pred">Predictivo</span>
+        </div>
+        <div class="phase-row">
+          <span class="phase-num">F4</span>
+          <span class="phase-name">Ejecución de Campo</span>
+          <div class="phase-bar-wrap"><div class="phase-bar" style="width:100%;background:#fbbf24"></div></div>
+          <span class="phase-type type-hybrid">Híbrido</span>
+        </div>
+        <div class="phase-row">
+          <span class="phase-num">F5</span>
+          <span class="phase-name">Ejecución de Laboratorios</span>
+          <div class="phase-bar-wrap"><div class="phase-bar" style="width:100%;background:#fbbf24"></div></div>
+          <span class="phase-type type-hybrid">Híbrido</span>
+        </div>
+        <div class="phase-row">
+          <span class="phase-num">F6</span>
+          <span class="phase-name">Análisis e Interpretación</span>
+          <div class="phase-bar-wrap"><div class="phase-bar" style="width:100%;background:#34d399"></div></div>
+          <span class="phase-type type-adapt">Adaptativo</span>
+        </div>
+        <div class="phase-row">
+          <span class="phase-num">F7</span>
+          <span class="phase-name">Generación de Entregables</span>
+          <div class="phase-bar-wrap"><div class="phase-bar" style="width:100%;background:#fbbf24"></div></div>
+          <span class="phase-type type-hybrid">Híbrido</span>
+        </div>
+        <div class="phase-row">
+          <span class="phase-num">F8</span>
+          <span class="phase-name">Facturación</span>
+          <div class="phase-bar-wrap"><div class="phase-bar" style="width:100%;background:#22d3ee"></div></div>
+          <span class="phase-type type-pred">Predictivo</span>
+        </div>
+        <div class="phase-row">
+          <span class="phase-num">F9</span>
+          <span class="phase-name">Cierre y Lecciones Aprendidas</span>
+          <div class="phase-bar-wrap"><div class="phase-bar" style="width:100%;background:#fbbf24"></div></div>
+          <span class="phase-type type-hybrid">Híbrido</span>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:9px;color:var(--muted);padding-left:16px">
+        Stage Gates entre fases requieren aprobación del rol Accountable
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="panel">
+        <div class="panel-title c-violet">Dominios PMBOK 8 activos</div>
+        <div class="domains-wrap">
+          <div class="domain-chip"><span class="abbr">STK</span> Stakeholders</div>
+          <div class="domain-chip"><span class="abbr">TEAM</span> Equipo</div>
+          <div class="domain-chip"><span class="abbr">LC</span> Ciclo de Vida</div>
+          <div class="domain-chip"><span class="abbr">PLAN</span> Planificación</div>
+          <div class="domain-chip"><span class="abbr">WORK</span> Trabajo</div>
+          <div class="domain-chip"><span class="abbr">DELIV</span> Entregables</div>
+          <div class="domain-chip"><span class="abbr">MEAS</span> Medición</div>
+          <div class="domain-chip"><span class="abbr">UNC</span> Incertidumbre</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title c-yellow">Workflows formales</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <div style="padding:6px 10px;border:1px solid rgba(251,191,36,0.2);background:rgba(251,191,36,0.05);font-size:10px;color:#fbbf24">Offer</div>
+          <div style="padding:6px 10px;border:1px solid rgba(251,191,36,0.2);background:rgba(251,191,36,0.05);font-size:10px;color:#fbbf24">Project</div>
+          <div style="padding:6px 10px;border:1px solid rgba(251,191,36,0.2);background:rgba(251,191,36,0.05);font-size:10px;color:#fbbf24">Phase</div>
+          <div style="padding:6px 10px;border:1px solid rgba(251,191,36,0.2);background:rgba(251,191,36,0.05);font-size:10px;color:#fbbf24">Sample</div>
+          <div style="padding:6px 10px;border:1px solid rgba(251,191,36,0.2);background:rgba(251,191,36,0.05);font-size:10px;color:#fbbf24">GeoModel</div>
+          <div style="padding:6px 10px;border:1px solid rgba(251,191,36,0.2);background:rgba(251,191,36,0.05);font-size:10px;color:#fbbf24">Deliverable</div>
+          <div style="padding:6px 10px;border:1px solid rgba(251,191,36,0.2);background:rgba(251,191,36,0.05);font-size:10px;color:#fbbf24">Invoice</div>
+        </div>
+        <div style="display:flex;gap:24px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.04)">
+          <div><div style="font-size:18px;font-weight:700;color:#fbbf24">45</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em">Estados</div></div>
+          <div><div style="font-size:18px;font-weight:700;color:#fbbf24">58</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em">Transiciones</div></div>
+          <div><div style="font-size:18px;font-weight:700;color:#fbbf24">38</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em">Eventos bus</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- MAGNITUD -->
+<section>
+  <div class="section-header">
+    <span class="section-tag tag-green">Magnitud del sistema</span>
+    <span class="section-title">Escala completa</span>
+  </div>
+  <div class="metrics-grid">
+    <div class="metric-chip"><span class="num" style="color:#22d3ee">53</span><span class="desc">Artefactos catálogo polimórfico JSONB</span></div>
+    <div class="metric-chip"><span class="num" style="color:#a78bfa">55</span><span class="desc">Métricas en 13 categorías cromáticas</span></div>
+    <div class="metric-chip"><span class="num" style="color:#34d399">37</span><span class="desc">Entidades en 5 capas de datos</span></div>
+    <div class="metric-chip"><span class="num" style="color:#fbbf24">22</span><span class="desc">Módulos funcionales activos</span></div>
+    <div class="metric-chip"><span class="num" style="color:#f472b6">~90</span><span class="desc">Pantallas en toda la aplicación</span></div>
+    <div class="metric-chip"><span class="num" style="color:#60a5fa">12</span><span class="desc">Roles RACI (A único por artefacto)</span></div>
+    <div class="metric-chip"><span class="num" style="color:#22d3ee">7</span><span class="desc">Workflows formales documentados</span></div>
+    <div class="metric-chip"><span class="num" style="color:#a78bfa">38</span><span class="desc">Eventos del bus de notificaciones</span></div>
+    <div class="metric-chip"><span class="num" style="color:#34d399">5</span><span class="desc">Canales de notificación activos</span></div>
+    <div class="metric-chip"><span class="num" style="color:#ef4444">4</span><span class="desc">Niveles de severidad HSE</span></div>
+  </div>
+
+  <div style="margin-top:16px">
+    <div class="panel">
+      <div class="panel-title c-violet">Roles RACI (12)</div>
+      <div class="roles-grid">
+        <div class="role-chip">Project Manager</div>
+        <div class="role-chip">Field Engineer</div>
+        <div class="role-chip">Lab Analyst</div>
+        <div class="role-chip">Geophysicist</div>
+        <div class="role-chip">HSE Officer</div>
+        <div class="role-chip">PMO Director</div>
+        <div class="role-chip">Client</div>
+        <div class="role-chip">Reviewer</div>
+        <div class="role-chip">Driller</div>
+        <div class="role-chip">Data Manager</div>
+        <div class="role-chip">Finance</div>
+        <div class="role-chip">Admin</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ARQUITECTURA -->
+<section id="arquitectura">
+  <div class="section-header">
+    <span class="section-tag tag-violet">Decisiones arquitectónicas</span>
+    <span class="section-title">8 principios clave</span>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-title c-cyan">Modelo de datos</div>
+      <div class="arch-list">
+        <div class="arch-item"><span class="arch-num">01</span><span class="arch-text"><strong>Tabla polimórfica artifact_instance</strong> con JSONB para los 53 tipos (evita 53 tablas separadas)</span></div>
+        <div class="arch-item"><span class="arch-num">02</span><span class="arch-text"><strong>Entidades fuertes</strong> donde importa: boreholes, samples, lab_tests, risks, invoices</span></div>
+        <div class="arch-item"><span class="arch-num">03</span><span class="arch-text"><strong>Sample como eje de trazabilidad</strong> campo→laboratorio con cadena de custodia firmada</span></div>
+        <div class="arch-item"><span class="arch-num">04</span><span class="arch-text"><strong>Versionado explícito</strong> para bucles iterativos (modelo geotécnico y entregables)</span></div>
+        <div class="arch-item"><span class="arch-num">05</span><span class="arch-text"><strong>Auditoría inmutable</strong>: tabla audit_event solo INSERT — sin UPDATE ni DELETE</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title c-violet">Seguridad &amp; Operaciones</div>
+      <div class="arch-list">
+        <div class="arch-item"><span class="arch-num">06</span><span class="arch-text"><strong>RLS por proyecto y organización</strong> — aislamiento a nivel de base de datos</span></div>
+        <div class="arch-item"><span class="arch-num">07</span><span class="arch-text"><strong>Severidad determina canales</strong> automáticamente — SMS solo para eventos HSE críticos</span></div>
+        <div class="arch-item"><span class="arch-num">08</span><span class="arch-text"><strong>Documentación + app en el mismo repo</strong> — comparten /data como fuente única de verdad</span></div>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.04)">
+        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px">URLs de la aplicación</div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="display:flex;gap:10px;font-size:10px"><span style="color:#22d3ee;min-width:100px">/portfolio</span><span style="color:var(--muted)">Vistas multi-proyecto</span></div>
+          <div style="display:flex;gap:10px;font-size:10px"><span style="color:#22d3ee;min-width:100px">/projects/[id]</span><span style="color:var(--muted)">Trabajo dentro de proyecto</span></div>
+          <div style="display:flex;gap:10px;font-size:10px"><span style="color:#22d3ee;min-width:100px">/admin</span><span style="color:var(--muted)">Configuración del sistema</span></div>
+          <div style="display:flex;gap:10px;font-size:10px"><span style="color:#22d3ee;min-width:100px">/client</span><span style="color:var(--muted)">Portal restringido para clientes</span></div>
+          <div style="display:flex;gap:10px;font-size:10px"><span style="color:#22d3ee;min-width:100px">/docs</span><span style="color:var(--muted)">Documentación MDX</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="section-header">
+    <span class="section-tag tag-cyan">Roadmap</span>
+    <span class="section-title">23 semanas · 1 dev senior · 9 milestones</span>
+  </div>
+  <div class="grid-2" style="gap:40px;align-items:start">
+    <div class="roadmap">
+      <div class="milestone">
+        <div style="display:flex;justify-content:center"><div class="milestone-dot pulse"></div></div>
+        <div class="milestone-content">
+          <div class="milestone-head">
+            <span class="milestone-id">M0</span>
+            <span class="milestone-name">Scaffold &amp; Foundations</span>
+            <span class="milestone-weeks">Sem 1–2</span>
+          </div>
+          <div class="milestone-desc">Next.js + Tailwind + design tokens + MDX. Base técnica del proyecto.</div>
+        </div>
+      </div>
+      <div class="milestone">
+        <div style="display:flex;justify-content:center"><div class="milestone-dot"></div></div>
+        <div class="milestone-content">
+          <div class="milestone-head">
+            <span class="milestone-id">M1</span>
+            <span class="milestone-name">Data Layer &amp; Content</span>
+            <span class="milestone-weeks">Sem 3–4</span>
+          </div>
+          <div class="milestone-desc">Extracción a /data + páginas docs MDX. Migración antes que construcción.</div>
+        </div>
+      </div>
+      <div class="milestone">
+        <div style="display:flex;justify-content:center"><div class="milestone-dot"></div></div>
+        <div class="milestone-content">
+          <div class="milestone-head">
+            <span class="milestone-id">M2</span>
+            <span class="milestone-name">Database &amp; Auth</span>
+            <span class="milestone-weeks">Sem 5–6</span>
+          </div>
+          <div class="milestone-desc">PostgreSQL + NextAuth + RLS. Auth antes que cualquier feature de dominio.</div>
+        </div>
+      </div>
+      <div class="milestone">
+        <div style="display:flex;justify-content:center"><div class="milestone-dot"></div></div>
+        <div class="milestone-content">
+          <div class="milestone-head">
+            <span class="milestone-id">M3</span>
+            <span class="milestone-name">Portfolio &amp; Project Shell</span>
+            <span class="milestone-weeks">Sem 7–9</span>
+          </div>
+          <div class="milestone-desc">Portfolio, dashboard, Stage Gates. Shell funcional antes que profundidad.</div>
+        </div>
+      </div>
+      <div class="milestone">
+        <div style="display:flex;justify-content:center"><div class="milestone-dot"></div></div>
+        <div class="milestone-content">
+          <div class="milestone-head">
+            <span class="milestone-id">M4</span>
+            <span class="milestone-name">Planning &amp; EVM</span>
+            <span class="milestone-weeks">Sem 10–12</span>
+          </div>
+          <div class="milestone-desc">EDT, cronograma, Earned Value Management, gestión de riesgos.</div>
+        </div>
+      </div>
+    </div>
+    <div class="roadmap">
+      <div class="milestone">
+        <div style="display:flex;justify-content:center"><div class="milestone-dot"></div></div>
+        <div class="milestone-content">
+          <div class="milestone-head">
+            <span class="milestone-id">M5</span>
+            <span class="milestone-name">Field &amp; Lab Operations</span>
+            <span class="milestone-weeks">Sem 13–16</span>
+          </div>
+          <div class="milestone-desc">Sondeos, ensayos, kanban de campo, cadena de custodia de muestras.</div>
+        </div>
+      </div>
+      <div class="milestone">
+        <div style="display:flex;justify-content:center"><div class="milestone-dot"></div></div>
+        <div class="milestone-content">
+          <div class="milestone-head">
+            <span class="milestone-id">M6</span>
+            <span class="milestone-name">Analysis &amp; Deliverables</span>
+            <span class="milestone-weeks">Sem 17–19</span>
+          </div>
+          <div class="milestone-desc">Modelo geotécnico, informes Tiptap, portal cliente restringido.</div>
+        </div>
+      </div>
+      <div class="milestone">
+        <div style="display:flex;justify-content:center"><div class="milestone-dot"></div></div>
+        <div class="milestone-content">
+          <div class="milestone-head">
+            <span class="milestone-id">M7</span>
+            <span class="milestone-name">Billing, Closing &amp; Knowledge</span>
+            <span class="milestone-weeks">Sem 20–21</span>
+          </div>
+          <div class="milestone-desc">Facturación, cierre de proyectos, lecciones aprendidas y knowledge base.</div>
+        </div>
+      </div>
+      <div class="milestone" style="padding-bottom:0">
+        <div style="display:flex;justify-content:center"><div class="milestone-dot"></div></div>
+        <div class="milestone-content">
+          <div class="milestone-head">
+            <span class="milestone-id">M8</span>
+            <span class="milestone-name">Notifications &amp; Polish</span>
+            <span class="milestone-weeks">Sem 22–23</span>
+          </div>
+          <div class="milestone-desc">Bus de eventos completo, performance, accesibilidad WCAG AA, tests E2E.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:24px" class="panel">
+    <div class="panel-title c-green">Principios del plan</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+      <div style="font-size:10px;color:var(--muted);line-height:1.5"><strong style="color:var(--green);display:block;margin-bottom:4px">Migración primero</strong>M1 dedica 2 semanas completas a /data antes de codificar features</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.5"><strong style="color:var(--green);display:block;margin-bottom:4px">Auth antes que features</strong>M2 cierra auth y permisos antes de construir cualquier módulo</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.5"><strong style="color:var(--green);display:block;margin-bottom:4px">Shell antes que profundidad</strong>M3 entrega portfolio funcional vacío end-to-end</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.5"><strong style="color:var(--green);display:block;margin-bottom:4px">Notificaciones al final</strong>M8 las dispara cuando ya hay transiciones reales que observar</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- DEFINITION OF DONE -->
+<section>
+  <div class="section-header">
+    <span class="section-tag tag-green">Definition of Done</span>
+    <span class="section-title">Criterios globales de aceptación</span>
+  </div>
+  <div class="grid-3">
+    <div class="panel">
+      <div class="panel-title c-cyan">Código</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:10px"><span style="color:#22d3ee">✓</span><span style="color:var(--muted)">TypeScript strict — cero <code style="color:var(--text)">any</code></span></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:10px"><span style="color:#22d3ee">✓</span><span style="color:var(--muted)">Sin violaciones ESLint</span></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:10px"><span style="color:#22d3ee">✓</span><span style="color:var(--muted)">Tests unitarios ≥ 70% cobertura</span></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:10px"><span style="color:#22d3ee">✓</span><span style="color:var(--muted)">E2E en todos los flujos críticos</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title c-green">Performance</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:10px"><span style="color:#34d399">✓</span><span style="color:var(--muted)">Lighthouse Performance ≥ <strong style="color:var(--text)">90</strong></span></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:10px"><span style="color:#34d399">✓</span><span style="color:var(--muted)">Accessibility WCAG AA ≥ <strong style="color:var(--text)">95</strong></span></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:10px"><span style="color:#34d399">✓</span><span style="color:var(--muted)">Deploy preview verificado</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title c-violet">Seguridad</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:10px"><span style="color:#a78bfa">✓</span><span style="color:var(--muted)">Permisos RACI a nivel de endpoint</span></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:10px"><span style="color:#a78bfa">✓</span><span style="color:var(--muted)">RLS validado por organización</span></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:10px"><span style="color:#a78bfa">✓</span><span style="color:var(--muted)">Auditoría inmutable activa</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- RIESGOS -->
+<section id="riesgos">
+  <div class="section-header">
+    <span class="section-tag tag-pink">Riesgos top 3</span>
+    <span class="section-title">Con mitigación documentada</span>
+  </div>
+  <div class="risk-row">
+    <span class="risk-num">R1</span>
+    <div>
+      <div class="risk-title">Editor de informes (M6)</div>
+      <div class="risk-mitigation">Complejidad alta de Tiptap + extensiones custom para informes geotécnicos.<br><strong>Mitigación:</strong> Spike técnico con Tiptap antes de iniciar M6. Lexical como fallback documentado.</div>
+    </div>
+  </div>
+  <div class="risk-row">
+    <span class="risk-num">R2</span>
+    <div>
+      <div class="risk-title">Cálculo EVM con baselines versionadas</div>
+      <div class="risk-mitigation">EVM sobre cronogramas iterativos con múltiples baselines es matemáticamente complejo.<br><strong>Mitigación:</strong> Test cases con datos PMI estándar antes de implementar. Validación cruzada con PM experimentado.</div>
+    </div>
+  </div>
+  <div class="risk-row">
+    <span class="risk-num">R3</span>
+    <div>
+      <div class="risk-title">Performance del portafolio con 100+ proyectos</div>
+      <div class="risk-mitigation">Queries complejas sobre muchos proyectos simultáneos pueden degradar UX del portfolio.<br><strong>Mitigación:</strong> Materialized views en PostgreSQL + caché Redis para agregaciones frecuentes.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PALETA -->
+<section>
+  <div class="section-header">
+    <span class="section-tag tag-cyan">Estética Mission Control</span>
+    <span class="section-title">Paleta semántica — significado, no decoración</span>
+  </div>
+  <div class="palette-row">
+    <span style="background:#22d3ee"></span>
+    <span style="background:#a78bfa"></span>
+    <span style="background:#34d399"></span>
+    <span style="background:#fbbf24"></span>
+    <span style="background:#f472b6"></span>
+    <span style="background:#ef4444"></span>
+    <span style="background:#60a5fa"></span>
+  </div>
+  <div class="grid-4" style="gap:8px">
+    <div class="metric-chip" style="border-color:rgba(34,211,238,0.2)">
+      <span class="num" style="color:#22d3ee;font-size:10px">#22d3ee</span>
+      <span class="desc">Cian — marca, predictivo, focal</span>
+    </div>
+    <div class="metric-chip" style="border-color:rgba(167,139,250,0.2)">
+      <span class="num" style="color:#a78bfa;font-size:10px">#a78bfa</span>
+      <span class="desc">Violeta — gobernanza, PMO, dominios</span>
+    </div>
+    <div class="metric-chip" style="border-color:rgba(52,211,153,0.2)">
+      <span class="num" style="color:#34d399;font-size:10px">#34d399</span>
+      <span class="desc">Verde — adaptativo, ok, financiero</span>
+    </div>
+    <div class="metric-chip" style="border-color:rgba(251,191,36,0.2)">
+      <span class="num" style="color:#fbbf24;font-size:10px">#fbbf24</span>
+      <span class="desc">Amarillo — híbrido, alertas medias</span>
+    </div>
+    <div class="metric-chip" style="border-color:rgba(244,114,182,0.2)">
+      <span class="num" style="color:#f472b6;font-size:10px">#f472b6</span>
+      <span class="desc">Rosa — alta severidad, retroalimentación</span>
+    </div>
+    <div class="metric-chip" style="border-color:rgba(239,68,68,0.2)">
+      <span class="num" style="color:#ef4444;font-size:10px">#ef4444</span>
+      <span class="desc">Rojo — HSE crítico</span>
+    </div>
+    <div class="metric-chip" style="border-color:rgba(96,165,250,0.2)">
+      <span class="num" style="color:#60a5fa;font-size:10px">#60a5fa</span>
+      <span class="desc">Azul — satisfacción, datos</span>
+    </div>
+    <div class="metric-chip" style="border-color:rgba(255,255,255,0.06)">
+      <span class="num" style="color:var(--muted);font-size:10px">#070d1a</span>
+      <span class="desc">Deep navy — fondo Mission Control</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div style="display:flex;align-items:center;gap:16px">
+    <span>Geotech PM · Brief de Implementación</span>
+    <span style="color:rgba(255,255,255,0.15)">|</span>
+    <span>Stack: Next.js 15 · Drizzle · PostgreSQL · NextAuth</span>
+  </div>
+  <div style="display:flex;gap:12px">
+    <div class="token-badge"><span class="token-dot" style="background:#34d399"></span>PMI/PMBOK 8</div>
+    <div class="token-badge"><span class="token-dot" style="background:#fbbf24"></span>Ciclo híbrido</div>
+    <div class="token-badge"><span class="token-dot" style="background:#22d3ee"></span>Multi-línea de negocio</div>
+  </div>
+</footer>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="status-item"><span class="status-dot ok"></span>M0 — Listo para iniciar</div>
+  <div class="status-item"><span class="status-dot ok"></span>Stack definido</div>
+  <div class="status-item"><span class="status-dot ok"></span>Brief completo — 12 bloques</div>
+  <div class="status-item"><span class="status-dot warn"></span>23 semanas · 1 dev senior</div>
+  <div style="margin-left:auto;color:var(--muted)">Geotech PM · Mission Control v1.0</div>
+</div>
+
+</body>
+</html>

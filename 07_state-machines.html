@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Máquinas de Estado — Geotech PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #070d1a;
+    min-height: 100vh;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    color: #e2e8f0;
+    padding: 24px 20px 56px;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(34,211,238,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .root { position: relative; z-index: 1; max-width: 1500px; margin: 0 auto; }
+
+  /* HEADER */
+  .hd-top  { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .hd-eye  { color: #22d3ee; font-size: 10px; letter-spacing: 4px; }
+  .hd-line { flex: 1; height: 1px; background: linear-gradient(90deg,rgba(34,211,238,.4),transparent); }
+  .hd-ver  { color: #475569; font-size: 10px; letter-spacing: 2px; }
+  h1       { font-size: 22px; font-weight: 700; color: #f1f5f9; letter-spacing: -.5px; }
+  .hd-desc { color: #94a3b8; font-size: 12px; line-height: 1.6; margin-top: 8px; max-width: 1050px; }
+
+  /* WORKFLOW SELECTOR */
+  .wf-selector {
+    background: rgba(15,25,45,.5);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 7px; padding: 8px; margin-bottom: 14px;
+    display: flex; gap: 4px; flex-wrap: wrap;
+  }
+  .wf-btn {
+    padding: 8px 14px; border-radius: 4px; cursor: pointer;
+    font-family: inherit; font-size: 10.5px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+    min-width: 130px; border: 1px solid rgba(255,255,255,.08);
+    background: transparent; color: #94a3b8; transition: all .15s;
+  }
+  .wf-btn .wf-scope { font-size: 9px; letter-spacing: 2px; opacity: .7; }
+  .wf-btn.active {
+    background: rgba(34,211,238,.15);
+    border-color: #22d3ee; color: #22d3ee;
+  }
+
+  /* WORKFLOW HEADER BAR */
+  .wf-bar {
+    padding: 14px 18px;
+    background: linear-gradient(90deg,rgba(34,211,238,.08),transparent);
+    border: 1px solid rgba(34,211,238,.3);
+    border-left: 3px solid #22d3ee;
+    border-radius: 5px; margin-bottom: 14px;
+  }
+  .wf-bar-top { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+  .wf-bar-scope { color: #22d3ee; font-size: 9px; letter-spacing: 3px; font-weight: 700; }
+  .wf-bar-meta  { color: #64748b; font-size: 10px; }
+  .wf-bar-name  { color: #f1f5f9; font-size: 17px; font-weight: 700; letter-spacing: -.3px; margin-bottom: 6px; }
+  .wf-bar-desc  { color: #cbd5e1; font-size: 11.5px; line-height: 1.6; }
+
+  /* LEGEND */
+  .legend {
+    display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+    padding: 8px 12px;
+    background: rgba(15,25,45,.4);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 5px;
+  }
+  .leg-item { display: flex; align-items: center; gap: 6px; font-size: 10px; }
+  .leg-sym  { font-size: 12px; }
+  .leg-lbl  { font-weight: 700; letter-spacing: 1.5px; }
+  .leg-desc { color: #64748b; }
+  .leg-sep  { width: 1px; height: 16px; background: rgba(255,255,255,.1); }
+
+  /* SVG DIAGRAM */
+  .svg-wrap {
+    background: rgba(15,25,45,.4);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 8px;
+    overflow-x: auto;
+    margin-bottom: 14px;
+  }
+  .svg-wrap svg { display: block; }
+  .node-g { cursor: default; }
+  .edge-g { cursor: pointer; }
+
+  /* EDGE DETAIL */
+  .edge-detail {
+    padding: 14px 18px;
+    border-radius: 6px; border: 1px solid;
+    margin-bottom: 14px;
+  }
+  .ed-header { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .ed-from, .ed-to { display: flex; flex-direction: column; gap: 2px; }
+  .ed-state-kind { font-size: 8px; letter-spacing: 2px; font-weight: 700; }
+  .ed-state-name { font-size: 12px; font-weight: 600; color: #f1f5f9; }
+  .ed-arrow { font-size: 22px; }
+  .ed-body { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ed-field {
+    padding: 8px 12px;
+    background: rgba(0,0,0,.2);
+    border: 1px solid; border-radius: 3px;
+  }
+  .ed-field-lbl { color: #64748b; font-size: 9px; letter-spacing: 2px; margin-bottom: 3px; }
+  .ed-field-val { color: #cbd5e1; font-size: 12px; font-weight: 600; }
+  .ed-field-val.italic { font-style: italic; font-size: 11px; font-weight: 400; }
+
+  /* TRANSITION TABLE */
+  .tr-wrap {
+    background: rgba(15,25,45,.5);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 7px; overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .tr-head-bar {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .tr-head-lbl { color: #22d3ee; font-size: 9px; letter-spacing: 3px; font-weight: 700; }
+  .tr-head-hint { color: #64748b; font-size: 9px; }
+  .tr-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+  .tr-table th {
+    padding: 8px 10px; text-align: left; font-size: 9px; letter-spacing: 2px; font-weight: 700;
+    color: #64748b; background: rgba(0,0,0,.2);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .tr-table td {
+    padding: 8px 10px; color: #cbd5e1;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+  }
+  .tr-table tr { cursor: pointer; transition: background .15s; }
+  .tr-table tr:hover td { background: rgba(255,255,255,.03); }
+  .role-chip {
+    font-size: 9px; font-weight: 700; letter-spacing: 1px;
+    padding: 2px 6px; border-radius: 2px; border: 1px solid;
+    white-space: nowrap;
+  }
+
+  /* FOOTER STATS */
+  .footer {
+    margin-top: 14px; padding: 10px 14px;
+    background: rgba(15,25,45,.4);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 5px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-lbl   { color: #64748b; font-size: 10px; letter-spacing: 2px; }
+  .footer-stats { display: flex; gap: 14px; font-size: 10px; }
+</style>
+</head>
+<body>
+<div class="root">
+
+  <!-- HEADER -->
+  <div style="margin-bottom:18px">
+    <div class="hd-top">
+      <span class="hd-eye">◈ DIAGRAMAS DE ESTADO · STATE MACHINES</span>
+      <div class="hd-line"></div>
+      <span class="hd-ver" id="wfCount"></span>
+    </div>
+    <h1>Workflows de las Entidades Críticas</h1>
+    <p class="hd-desc">
+      Cada máquina de estado define los estados válidos, las transiciones permitidas, el rol autorizado
+      a disparar cada transición y las condiciones de guarda. Esta especificación se implementa directamente
+      en el backend como validaciones de estado y en el frontend como botones de acción contextuales.
+    </p>
+  </div>
+
+  <!-- WORKFLOW SELECTOR -->
+  <div class="wf-selector" id="wfSelector"></div>
+
+  <!-- WORKFLOW HEADER BAR -->
+  <div class="wf-bar" id="wfBar"></div>
+
+  <!-- LEGEND -->
+  <div class="legend" id="legend"></div>
+
+  <!-- SVG DIAGRAM -->
+  <div class="svg-wrap"><svg id="diagram"></svg></div>
+
+  <!-- EDGE DETAIL (shown when edge selected) -->
+  <div id="edgeDetail" style="display:none"></div>
+
+  <!-- TRANSITION TABLE -->
+  <div class="tr-wrap">
+    <div class="tr-head-bar">
+      <span class="tr-head-lbl">◎ TABLA DE TRANSICIONES</span>
+      <span class="tr-head-hint">Clic en una fila para resaltar en el diagrama</span>
+    </div>
+    <table class="tr-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>ESTADO ORIGEN</th>
+          <th>→</th>
+          <th>ESTADO DESTINO</th>
+          <th>ACCIÓN</th>
+          <th>ROL</th>
+          <th>GUARDA / PRECONDICIÓN</th>
+        </tr>
+      </thead>
+      <tbody id="trBody"></tbody>
+    </table>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer" id="footer"></div>
+
+</div>
+<script>
+/* ═══════════════ DATA ═══════════════════════════════════════ */
+const ROLES_COLOR = {
+  SPONSOR:"#a78bfa", PMO:"#a78bfa",
+  GP:"#22d3ee", "DIR-TEC":"#22d3ee", COML:"#22d3ee",
+  "LID-CAMPO":"#fbbf24","LID-LAB":"#fbbf24",ANALISTA:"#fbbf24",HSE:"#fbbf24",QC:"#fbbf24",
+  FIN:"#34d399", CLIENTE:"#34d399", SYSTEM:"#64748b",
+};
+
+const STATE_KINDS = {
+  initial:  { color:"#22d3ee", label:"INICIAL",   symbol:"◉" },
+  active:   { color:"#fbbf24", label:"ACTIVO",    symbol:"◆" },
+  review:   { color:"#a78bfa", label:"REVISIÓN",  symbol:"◈" },
+  blocked:  { color:"#f472b6", label:"BLOQUEO",   symbol:"⊗" },
+  terminal: { color:"#34d399", label:"TERMINAL",  symbol:"●" },
+  cancel:   { color:"#ef4444", label:"CANCELADO", symbol:"✕" },
+};
+
+const WORKFLOWS = [
+  { id:"offer", entity:"Offer", name:"Ciclo de la Oferta", scope:"F1",
+    description:"Desde la identificación del RFP hasta la adjudicación o declinación. Se materializa en F1 y termina creando un proyecto o archivándose.",
+    nodes:[
+      {id:"identified", name:"Identificada",   kind:"initial",  x:0,y:1, desc:"RFP capturado en pipeline"},
+      {id:"drafting",   name:"En Preparación", kind:"active",   x:1,y:1, desc:"Construcción de propuesta en sprints"},
+      {id:"review",     name:"En Revisión QC", kind:"review",   x:2,y:0, desc:"QC cruzada técnica/comercial"},
+      {id:"gonogo",     name:"Go/No-Go Gate",  kind:"review",   x:2,y:1, desc:"Decisión ejecutiva"},
+      {id:"submitted",  name:"Entregada",      kind:"active",   x:3,y:1, desc:"Propuesta radicada al cliente"},
+      {id:"awarded",    name:"Adjudicada",     kind:"terminal", x:4,y:0, desc:"Genera entidad project"},
+      {id:"lost",       name:"Perdida",        kind:"cancel",   x:4,y:2, desc:"No adjudicada"},
+      {id:"declined",   name:"Declinada",      kind:"cancel",   x:2,y:2, desc:"No-Go interno"},
+    ],
+    edges:[
+      {from:"identified",to:"drafting",  label:"Iniciar preparación",   role:"COML",    guard:"Asignación de equipo"},
+      {from:"drafting",  to:"review",    label:"Solicitar QC",          role:"COML",    guard:"Compliance ≥ 95%"},
+      {from:"review",    to:"drafting",  label:"Observaciones",         role:"QC",      guard:"Comentarios abiertos"},
+      {from:"review",    to:"gonogo",    label:"QC aprobado",           role:"QC",      guard:"Sin observaciones mayores"},
+      {from:"gonogo",    to:"submitted", label:"Go + Entregar",         role:"SPONSOR", guard:"Firma sponsor + margen ok"},
+      {from:"gonogo",    to:"declined",  label:"No-Go interno",         role:"SPONSOR", guard:"Riesgo o margen insuficiente"},
+      {from:"submitted", to:"awarded",   label:"Adjudicación",          role:"CLIENTE", guard:"Notificación oficial"},
+      {from:"submitted", to:"lost",      label:"No adjudicada",         role:"CLIENTE", guard:"Notificación oficial"},
+    ]},
+  { id:"project", entity:"Project", name:"Ciclo del Proyecto", scope:"F2–F9",
+    description:"Ciclo de vida end-to-end del proyecto, desde la iniciación post-adjudicación hasta el cierre y archivo. Cada transición refleja un Stage Gate formal.",
+    nodes:[
+      {id:"initiating", name:"Iniciación",   kind:"initial",  x:0,y:1, desc:"F2 · Charter + Contrato"},
+      {id:"planning",   name:"Planificación",kind:"active",   x:1,y:1, desc:"F3 · Baseline aprobada"},
+      {id:"executing",  name:"En Ejecución", kind:"active",   x:2,y:1, desc:"F4–F7 · Trabajo operativo"},
+      {id:"on_hold",    name:"Suspendido",   kind:"blocked",  x:2,y:0, desc:"Fuerza mayor / cliente"},
+      {id:"closing",    name:"En Cierre",    kind:"review",   x:3,y:1, desc:"F8–F9 · Facturación + cierre"},
+      {id:"closed",     name:"Cerrado",      kind:"terminal", x:4,y:1, desc:"Archivo y paz y salvo"},
+      {id:"cancelled",  name:"Cancelado",    kind:"cancel",   x:2,y:2, desc:"Terminación anticipada"},
+    ],
+    edges:[
+      {from:"initiating",to:"planning",  label:"Kick-off aprobado",          role:"SPONSOR", guard:"Charter firmado"},
+      {from:"planning",  to:"executing", label:"Gate 1: baseline aprobada",  role:"GP",      guard:"WBS + cronograma + BAC"},
+      {from:"executing", to:"on_hold",   label:"Suspender",                  role:"SPONSOR", guard:"Causal formal"},
+      {from:"on_hold",   to:"executing", label:"Reanudar",                   role:"SPONSOR", guard:"Causal resuelto"},
+      {from:"executing", to:"closing",   label:"Gate 2: entregables aceptados",role:"GP",   guard:"Informe final aprobado"},
+      {from:"closing",   to:"closed",    label:"Gate 3: paz y salvo",        role:"SPONSOR", guard:"Factura final cobrada + LL"},
+      {from:"executing", to:"cancelled", label:"Terminación",                role:"SPONSOR", guard:"Acta bilateral"},
+      {from:"planning",  to:"cancelled", label:"Cancelación temprana",       role:"SPONSOR", guard:"Pre-ejecución"},
+    ]},
+  { id:"phase", entity:"Phase", name:"Ciclo de una Fase", scope:"F1–F9",
+    description:"Estado individual de cada una de las 9 fases dentro del proyecto. Cada fase atraviesa este ciclo y su cierre habilita la siguiente vía Stage Gate.",
+    nodes:[
+      {id:"pending",      name:"Pendiente",      kind:"initial",  x:0,y:1, desc:"Aún no iniciada"},
+      {id:"active",       name:"Activa",         kind:"active",   x:1,y:1, desc:"Trabajo en curso"},
+      {id:"gate_pending", name:"Gate Pendiente", kind:"review",   x:2,y:1, desc:"Esperando aprobación"},
+      {id:"blocked",      name:"Bloqueada",      kind:"blocked",  x:1,y:0, desc:"Dependencia no satisfecha"},
+      {id:"completed",    name:"Completada",     kind:"terminal", x:3,y:1, desc:"Gate aprobado"},
+    ],
+    edges:[
+      {from:"pending",      to:"active",       label:"Iniciar",          role:"GP",      guard:"Fase anterior completada"},
+      {from:"active",       to:"blocked",      label:"Bloquear",         role:"GP",      guard:"Dependencia crítica"},
+      {from:"blocked",      to:"active",       label:"Desbloquear",      role:"GP",      guard:"Dependencia resuelta"},
+      {from:"active",       to:"gate_pending", label:"Solicitar gate",   role:"GP",      guard:"DoD de la fase"},
+      {from:"gate_pending", to:"active",       label:"Observaciones",    role:"SPONSOR", guard:"Criterios no cumplidos"},
+      {from:"gate_pending", to:"completed",    label:"Aprobar gate",     role:"SPONSOR", guard:"Stage Gate firmado"},
+    ]},
+  { id:"sample", entity:"Sample", name:"Ciclo de Muestra", scope:"F4 → F5",
+    description:"Lifecycle de una muestra desde su toma en campo hasta su liberación en laboratorio. Entidad crítica de trazabilidad con cadena de custodia obligatoria en cada transición.",
+    nodes:[
+      {id:"planned",    name:"Planeada",    kind:"initial",  x:0,y:1, desc:"Prevista en plan de sondeo"},
+      {id:"taken",      name:"Tomada",      kind:"active",   x:1,y:1, desc:"Extraída en campo"},
+      {id:"in_transit", name:"En Tránsito", kind:"active",   x:2,y:1, desc:"Transporte a laboratorio"},
+      {id:"received",   name:"Recibida",    kind:"active",   x:3,y:1, desc:"En custodia laboratorio"},
+      {id:"testing",    name:"En Ensayo",   kind:"active",   x:4,y:1, desc:"Ensayos en progreso"},
+      {id:"qc",         name:"En QC",       kind:"review",   x:5,y:1, desc:"Validación de resultados"},
+      {id:"released",   name:"Liberada",    kind:"terminal", x:6,y:1, desc:"Parámetros en BD"},
+      {id:"rejected",   name:"Rechazada",   kind:"cancel",   x:3,y:2, desc:"Calidad insuficiente"},
+      {id:"discarded",  name:"Descartada",  kind:"cancel",   x:6,y:2, desc:"Fallo de ensayo"},
+    ],
+    edges:[
+      {from:"planned",    to:"taken",      label:"Tomar",           role:"LID-CAMPO", guard:"Registro en bitácora"},
+      {from:"taken",      to:"in_transit", label:"Despachar",       role:"LID-CAMPO", guard:"Evento custodia"},
+      {from:"in_transit", to:"received",   label:"Recibir",         role:"LID-LAB",   guard:"Verificación + custodia"},
+      {from:"received",   to:"rejected",   label:"Rechazar",        role:"LID-LAB",   guard:"Condición inadecuada"},
+      {from:"received",   to:"testing",    label:"Asignar ensayo",  role:"LID-LAB",   guard:"Plan aprobado"},
+      {from:"testing",    to:"qc",         label:"Finalizar ensayo",role:"LID-LAB",   guard:"Resultados registrados"},
+      {from:"qc",         to:"testing",    label:"Re-ensayo",       role:"QC",        guard:"QC no aprobado"},
+      {from:"qc",         to:"released",   label:"Liberar",         role:"QC",        guard:"Firma QC + DIR-TEC"},
+      {from:"qc",         to:"discarded",  label:"Descartar",       role:"QC",        guard:"Muestra no viable"},
+    ]},
+  { id:"geo_model", entity:"GeoModel", name:"Ciclo del Modelo Geotécnico", scope:"F6",
+    description:"Workflow adaptativo del modelo geotécnico versionado. Cada iteración refina hipótesis y genera versiones hasta lograr aprobación por el Director Técnico en F6.",
+    nodes:[
+      {id:"draft",     name:"Borrador (v0.x)",  kind:"initial",  x:0,y:1, desc:"Construcción inicial"},
+      {id:"in_review", name:"En Revisión",       kind:"review",   x:1,y:1, desc:"Revisión técnica senior"},
+      {id:"iterating", name:"Iterando",          kind:"active",   x:2,y:0, desc:"Nuevas hipótesis"},
+      {id:"candidate", name:"Candidato v1.0",    kind:"review",   x:2,y:1, desc:"Versión propuesta"},
+      {id:"approved",  name:"Aprobado",          kind:"terminal", x:3,y:1, desc:"Firmado DIR-TEC"},
+      {id:"obsolete",  name:"Obsoleto",          kind:"cancel",   x:3,y:2, desc:"Reemplazado por versión nueva"},
+    ],
+    edges:[
+      {from:"draft",     to:"in_review", label:"Solicitar revisión",   role:"ANALISTA", guard:"Cobertura de hipótesis ≥ 80%"},
+      {from:"in_review", to:"iterating", label:"Observaciones",        role:"DIR-TEC",  guard:"Nuevas hipótesis identificadas"},
+      {from:"iterating", to:"in_review", label:"Revisar nuevamente",   role:"ANALISTA", guard:"Hipótesis cerradas"},
+      {from:"in_review", to:"candidate", label:"Proponer v1.0",        role:"DIR-TEC",  guard:"Sin observaciones mayores"},
+      {from:"candidate", to:"in_review", label:"Rechazar candidato",   role:"DIR-TEC",  guard:"Reserva técnica"},
+      {from:"candidate", to:"approved",  label:"Aprobar v1.0",         role:"DIR-TEC",  guard:"Firma + DoD cumplida"},
+      {from:"approved",  to:"obsolete",  label:"Superseding",          role:"DIR-TEC",  guard:"Nueva versión aprobada"},
+    ]},
+  { id:"deliverable", entity:"Deliverable", name:"Ciclo del Entregable", scope:"F7",
+    description:"Workflow de producción del informe final con ciclos de QC interno y revisión por el cliente. Soporta múltiples iteraciones de comentarios antes de la aprobación formal.",
+    nodes:[
+      {id:"draft",       name:"Borrador",        kind:"initial",  x:0,y:1, desc:"En redacción"},
+      {id:"peer_review", name:"Revisión Par",    kind:"review",   x:1,y:1, desc:"Revisión técnica cruzada"},
+      {id:"qc",          name:"QC/QA",           kind:"review",   x:2,y:1, desc:"Control de calidad interno"},
+      {id:"client_rev",  name:"En Cliente",      kind:"review",   x:3,y:1, desc:"Revisión del cliente"},
+      {id:"comments",    name:"Con Comentarios", kind:"active",   x:3,y:0, desc:"Respondiendo comentarios"},
+      {id:"approved",    name:"Aprobado",        kind:"terminal", x:4,y:1, desc:"Aceptación formal"},
+      {id:"rejected",    name:"Rechazado",       kind:"cancel",   x:2,y:2, desc:"No superó QC"},
+    ],
+    edges:[
+      {from:"draft",       to:"peer_review", label:"Solicitar peer review", role:"ANALISTA", guard:"Sección completa"},
+      {from:"peer_review", to:"draft",       label:"Observaciones par",     role:"ANALISTA", guard:"Correcciones requeridas"},
+      {from:"peer_review", to:"qc",          label:"Enviar a QC",           role:"ANALISTA", guard:"Par aprobado"},
+      {from:"qc",          to:"draft",       label:"Rework",                role:"QC",       guard:"Observaciones menores"},
+      {from:"qc",          to:"rejected",    label:"Rechazar",              role:"QC",       guard:"Defectos mayores"},
+      {from:"qc",          to:"client_rev",  label:"Enviar a cliente",      role:"GP",       guard:"QC aprobado + firma DIR-TEC"},
+      {from:"client_rev",  to:"comments",    label:"Recibir comentarios",   role:"CLIENTE",  guard:"Comentarios radicados"},
+      {from:"comments",    to:"qc",          label:"Resolver comentarios",  role:"ANALISTA", guard:"Todos cerrados"},
+      {from:"client_rev",  to:"approved",    label:"Aprobar",               role:"CLIENTE",  guard:"Aceptación formal"},
+    ]},
+  { id:"invoice", entity:"Invoice", name:"Ciclo de la Factura", scope:"F8",
+    description:"Workflow administrativo-contable de la factura, desde la habilitación por acta de avance hasta el cobro efectivo. Se sincroniza con el ERP en cada transición.",
+    nodes:[
+      {id:"draft",     name:"Borrador",   kind:"initial",  x:0,y:1, desc:"Pre-emisión"},
+      {id:"issued",    name:"Emitida",    kind:"active",   x:1,y:1, desc:"Generada en ERP"},
+      {id:"filed",     name:"Radicada",   kind:"active",   x:2,y:1, desc:"Enviada al cliente"},
+      {id:"approved",  name:"Aprobada",   kind:"active",   x:3,y:1, desc:"OK cliente, en plazo"},
+      {id:"paid",      name:"Pagada",     kind:"terminal", x:4,y:1, desc:"Cobro confirmado"},
+      {id:"rejected",  name:"Rechazada",  kind:"blocked",  x:2,y:2, desc:"Devuelta por cliente"},
+      {id:"overdue",   name:"Vencida",    kind:"blocked",  x:4,y:0, desc:"Fuera de plazo"},
+      {id:"cancelled", name:"Anulada",    kind:"cancel",   x:1,y:2, desc:"Nota crédito emitida"},
+    ],
+    edges:[
+      {from:"draft",    to:"issued",    label:"Emitir",   role:"FIN",      guard:"Acta de avance firmada"},
+      {from:"issued",   to:"filed",     label:"Radicar",  role:"FIN",      guard:"Envío formal al cliente"},
+      {from:"issued",   to:"cancelled", label:"Anular",   role:"FIN",      guard:"Pre-radicación"},
+      {from:"filed",    to:"rejected",  label:"Rechazar", role:"CLIENTE",  guard:"Soportes incompletos"},
+      {from:"rejected", to:"draft",     label:"Corregir", role:"FIN",      guard:"Observaciones atendidas"},
+      {from:"filed",    to:"approved",  label:"Aprobar",  role:"CLIENTE",  guard:"Conformidad del cliente"},
+      {from:"approved", to:"paid",      label:"Pagar",    role:"CLIENTE",  guard:"Transferencia confirmada"},
+      {from:"approved", to:"overdue",   label:"Vencer",   role:"SYSTEM",   guard:"Plazo excedido"},
+      {from:"overdue",  to:"paid",      label:"Cobrar",   role:"CLIENTE",  guard:"Pago tardío"},
+    ]},
+];
+
+/* ═══════════════ LAYOUT CONSTANTS ═══════════════════════════ */
+const COL_W=190, ROW_H=140, PAD_X=60, PAD_Y=50, NODE_W=150, NODE_H=64;
+
+/* ═══════════════ STATE ══════════════════════════════════════ */
+let selWf   = "sample";
+let selEdge = null;
+
+/* ═══════════════ HELPERS ════════════════════════════════════ */
+const NS = "http://www.w3.org/2000/svg";
+function s(tag,attrs,text){
+  const el=document.createElementNS(NS,tag);
+  if(attrs) Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,String(v)));
+  if(text!==undefined) el.textContent=text;
+  return el;
+}
+
+function nodePos(n){
+  return {
+    x:  PAD_X+n.x*COL_W,
+    y:  PAD_Y+n.y*ROW_H,
+    cx: PAD_X+n.x*COL_W+NODE_W/2,
+    cy: PAD_Y+n.y*ROW_H+NODE_H/2,
+  };
+}
+
+function edgePath(edge, idx, nodeById){
+  const from=nodeById[edge.from], to=nodeById[edge.to];
+  const p1=nodePos(from), p2=nodePos(to);
+  let x1,y1,x2,y2;
+  if(from.x===to.x){
+    if(to.y>from.y){ x1=p1.cx;y1=p1.y+NODE_H; x2=p2.cx;y2=p2.y; }
+    else           { x1=p1.cx;y1=p1.y;         x2=p2.cx;y2=p2.y+NODE_H; }
+    const mid=(y1+y2)/2;
+    return { path:`M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`,
+             labelX:(x1+x2)/2, labelY:mid };
+  }
+  if(to.x>from.x){ x1=p1.x+NODE_W;y1=p1.cy; x2=p2.x;y2=p2.cy; }
+  else           { x1=p1.x;y1=p1.cy;         x2=p2.x+NODE_W;y2=p2.cy; }
+  const dx=x2-x1;
+  const sameRow=from.y===to.y;
+  let offsetY=0;
+  if(sameRow&&to.x<from.x) offsetY=idx%2===0?-40:40;
+  const c1x=x1+dx*0.35, c2x=x2-dx*0.35;
+  return {
+    path:`M ${x1} ${y1} C ${c1x} ${sameRow?y1+offsetY:y1}, ${c2x} ${sameRow?y2+offsetY:y2}, ${x2} ${y2}`,
+    labelX:(x1+x2)/2,
+    labelY:sameRow?y1+offsetY:(y1+y2)/2,
+  };
+}
+
+/* ═══════════════ RENDER WF SELECTOR ═════════════════════════ */
+function renderSelector(){
+  document.getElementById('wfSelector').innerHTML=WORKFLOWS.map(w=>`
+    <button class="wf-btn${w.id===selWf?' active':''}" data-wf="${w.id}">
+      <span class="wf-scope">${w.scope}</span>
+      <span>${w.entity}</span>
+    </button>`).join('');
+  document.getElementById('wfCount').textContent=`${WORKFLOWS.length} WORKFLOWS`;
+}
+
+/* ═══════════════ RENDER WF BAR ══════════════════════════════ */
+function renderWfBar(wf,nodeById){
+  const rolesUsed=new Set(wf.edges.map(e=>e.role));
+  document.getElementById('wfBar').innerHTML=`
+    <div class="wf-bar-top">
+      <span class="wf-bar-scope">${wf.scope} · ${wf.entity.toUpperCase()}</span>
+      <span class="wf-bar-meta">${wf.nodes.length} estados · ${wf.edges.length} transiciones · ${rolesUsed.size} actores</span>
+    </div>
+    <div class="wf-bar-name">${wf.name}</div>
+    <div class="wf-bar-desc">${wf.description}</div>`;
+}
+
+/* ═══════════════ RENDER LEGEND ══════════════════════════════ */
+function renderLegend(){
+  document.getElementById('legend').innerHTML=
+    Object.entries(STATE_KINDS).map(([,k],i)=>`
+      ${i>0?'<div class="leg-sep"></div>':''}
+      <div class="leg-item">
+        <span class="leg-sym" style="color:${k.color}">${k.symbol}</span>
+        <span class="leg-lbl" style="color:${k.color}">${k.label}</span>
+        <span class="leg-desc">· ${k.label==='INICIAL'?'Punto de entrada':k.label==='ACTIVO'?'Trabajo en progreso':k.label==='REVISIÓN'?'Requiere aprobación':k.label==='BLOQUEO'?'Impedimento externo':k.label==='TERMINAL'?'Estado final OK':'Estado final KO'}</span>
+      </div>`).join('');
+}
+
+/* ═══════════════ RENDER SVG ══════════════════════════════════ */
+function renderDiagram(wf){
+  const svg=document.getElementById('diagram');
+  svg.innerHTML='';
+
+  const nodeById={};
+  wf.nodes.forEach(n=>nodeById[n.id]=n);
+
+  const maxX=Math.max(...wf.nodes.map(n=>n.x));
+  const maxY=Math.max(...wf.nodes.map(n=>n.y));
+  const W=PAD_X*2+(maxX+1)*COL_W;
+  const H=PAD_Y*2+(maxY+1)*ROW_H;
+  svg.setAttribute('width',W);
+  svg.setAttribute('height',H);
+
+  /* DEFS: arrow markers */
+  const defs=s('defs',{});
+  const mkArrow=(id,color)=>{
+    const m=s('marker',{id,viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'6',markerHeight:'6',orient:'auto-start-reverse'});
+    m.appendChild(s('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:color}));
+    defs.appendChild(m);
+  };
+  const usedRoles=new Set(wf.edges.map(e=>e.role));
+  usedRoles.forEach(r=>mkArrow(`arrow-${r}`,ROLES_COLOR[r]||'#64748b'));
+  mkArrow('arrow-default','#64748b');
+  svg.appendChild(defs);
+
+  /* EDGES */
+  wf.edges.forEach((e,i)=>{
+    const ep=edgePath(e,i,nodeById);
+    const col=ROLES_COLOR[e.role]||'#64748b';
+    const isSel=selEdge===i;
+    const g=s('g',{'data-edge':i});
+    g.classList.add('edge-g');
+
+    /* hover area */
+    const hov=s('path',{d:ep.path,fill:'none',stroke:'transparent','stroke-width':'12'});
+    g.appendChild(hov);
+
+    /* visible edge */
+    const path=s('path',{
+      d:ep.path,fill:'none',stroke:col,
+      'stroke-width':isSel?2.5:1.2,
+      'stroke-opacity':isSel?1:0.55,
+      'marker-end':`url(#arrow-${e.role})`,
+    });
+    if(isSel) path.setAttribute('filter','url(#glow)');
+    g.appendChild(path);
+
+    /* label */
+    const lbl=s('text',{
+      x:ep.labelX,y:ep.labelY-6,
+      'text-anchor':'middle','font-size':'8',
+      'font-family':'inherit',fill:isSel?col:'#64748b',
+      'font-weight':isSel?'700':'400',
+    });
+    lbl.textContent=e.label;
+    g.appendChild(lbl);
+
+    svg.appendChild(g);
+  });
+
+  /* NODES */
+  wf.nodes.forEach(n=>{
+    const p=nodePos(n);
+    const k=STATE_KINDS[n.kind];
+    const g=s('g',{});
+    g.classList.add('node-g');
+
+    /* shadow */
+    g.appendChild(s('rect',{x:p.x+3,y:p.y+3,width:NODE_W,height:NODE_H,rx:'6',fill:k.color,opacity:'0.08'}));
+    /* main rect */
+    g.appendChild(s('rect',{x:p.x,y:p.y,width:NODE_W,height:NODE_H,rx:'6',fill:'#0c1629',stroke:k.color,'stroke-width':'1.5'}));
+    /* header bar */
+    g.appendChild(s('rect',{x:p.x,y:p.y,width:NODE_W,height:22,rx:'6',fill:k.color,'fill-opacity':'0.18'}));
+    g.appendChild(s('rect',{x:p.x,y:p.y+16,width:NODE_W,height:6,fill:k.color,'fill-opacity':'0.18'}));
+
+    /* kind label */
+    const klbl=s('text',{x:p.x+8,y:p.y+13,'font-size':'7','font-family':'inherit','letter-spacing':'2','font-weight':'700',fill:k.color});
+    klbl.textContent=`${k.symbol} ${k.label}`;
+    g.appendChild(klbl);
+
+    /* name */
+    const nm=s('text',{x:p.cx,y:p.y+37,'text-anchor':'middle','font-size':'11','font-family':'inherit','font-weight':'700',fill:'#f1f5f9'});
+    nm.textContent=n.name;
+    g.appendChild(nm);
+
+    /* desc */
+    const dc=s('text',{x:p.cx,y:p.y+53,'text-anchor':'middle','font-size':'9','font-family':'inherit',fill:'#64748b'});
+    dc.textContent=n.desc;
+    g.appendChild(dc);
+
+    svg.appendChild(g);
+  });
+}
+
+/* ═══════════════ RENDER EDGE DETAIL ═════════════════════════ */
+function renderEdgeDetail(wf,nodeById){
+  const det=document.getElementById('edgeDetail');
+  if(selEdge===null){ det.style.display='none'; return; }
+  const e=wf.edges[selEdge];
+  const color=ROLES_COLOR[e.role]||'#64748b';
+  const fromN=nodeById[e.from], toN=nodeById[e.to];
+  const fromK=STATE_KINDS[fromN.kind], toK=STATE_KINDS[toN.kind];
+  det.style.display='block';
+  det.style.background=`linear-gradient(135deg,${color}08,transparent)`;
+  det.style.borderColor=color+'40';
+  det.innerHTML=`
+    <div class="ed-header">
+      <div class="ed-from">
+        <span class="ed-state-kind" style="color:${fromK.color}">${fromK.symbol} ${fromK.label}</span>
+        <span class="ed-state-name">${fromN.name}</span>
+      </div>
+      <span class="ed-arrow" style="color:${color}">→</span>
+      <div class="ed-to">
+        <span class="ed-state-kind" style="color:${toK.color}">${toK.symbol} ${toK.label}</span>
+        <span class="ed-state-name">${toN.name}</span>
+      </div>
+    </div>
+    <div class="ed-body">
+      <div class="ed-field" style="border-color:${color}20">
+        <div class="ed-field-lbl">ACCIÓN</div>
+        <div class="ed-field-val">${e.label}</div>
+      </div>
+      <div class="ed-field" style="border-color:${color}20">
+        <div class="ed-field-lbl">GUARDA / PRECONDICIÓN</div>
+        <div class="ed-field-val italic">${e.guard}</div>
+      </div>
+    </div>`;
+}
+
+/* ═══════════════ RENDER TABLE ═══════════════════════════════ */
+function renderTable(wf,nodeById){
+  document.getElementById('trBody').innerHTML=wf.edges.map((e,i)=>{
+    const color=ROLES_COLOR[e.role]||'#64748b';
+    const isSel=selEdge===i;
+    const fromK=STATE_KINDS[nodeById[e.from].kind];
+    const toK=STATE_KINDS[nodeById[e.to].kind];
+    return `<tr data-edge="${i}" style="background:${isSel?color+'10':i%2===0?'rgba(255,255,255,.01)':'transparent'}">
+      <td style="color:#64748b">${String(i+1).padStart(2,'0')}</td>
+      <td><span style="color:${fromK.color}">${fromK.symbol}</span> ${nodeById[e.from].name}</td>
+      <td style="color:${color};text-align:center">→</td>
+      <td><span style="color:${toK.color}">${toK.symbol}</span> ${nodeById[e.to].name}</td>
+      <td style="color:#cbd5e1;font-weight:600">${e.label}</td>
+      <td><span class="role-chip" style="color:${color};background:${color}15;border-color:${color}40">${e.role}</span></td>
+      <td style="color:#94a3b8;font-style:italic">${e.guard}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ═══════════════ RENDER FOOTER ══════════════════════════════ */
+function renderFooter(wf){
+  const byKind={};
+  Object.keys(STATE_KINDS).forEach(k=>byKind[k]=0);
+  wf.nodes.forEach(n=>byKind[n.kind]++);
+  const statsHTML=Object.entries(byKind).filter(([,c])=>c>0)
+    .map(([k,c])=>`<span style="color:${STATE_KINDS[k].color}">${c} ${STATE_KINDS[k].label.toLowerCase()}</span>`).join('');
+  document.getElementById('footer').innerHTML=`
+    <div class="footer-lbl">◈ STATE MACHINE · FSM FORMAL</div>
+    <div class="footer-stats">${statsHTML}</div>`;
+}
+
+/* ═══════════════ FULL RENDER ═════════════════════════════════ */
+function render(){
+  const wf=WORKFLOWS.find(w=>w.id===selWf);
+  const nodeById={};
+  wf.nodes.forEach(n=>nodeById[n.id]=n);
+
+  renderSelector();
+  renderWfBar(wf,nodeById);
+  renderLegend();
+  renderDiagram(wf);
+  renderEdgeDetail(wf,nodeById);
+  renderTable(wf,nodeById);
+  renderFooter(wf);
+}
+
+/* ═══════════════ EVENTS ══════════════════════════════════════ */
+document.addEventListener('click',e=>{
+  const wfBtn=e.target.closest('[data-wf]');
+  if(wfBtn){ selWf=wfBtn.dataset.wf; selEdge=null; render(); return; }
+
+  const edgeG=e.target.closest('[data-edge]');
+  if(edgeG){
+    const i=parseInt(edgeG.dataset.edge);
+    selEdge=selEdge===i?null:i;
+    render(); return;
+  }
+});
+
+/* ═══════════════ INIT ════════════════════════════════════════ */
+render();
+</script>
+</body>
+</html>

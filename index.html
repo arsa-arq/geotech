@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeoTech PM | Portal de informacion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070d1a;
+    --panel: #0c1629;
+    --panel-light: #0f1e38;
+    --border: rgba(34,211,238,0.12);
+    --border-strong: rgba(34,211,238,0.28);
+    --cyan: #22d3ee;
+    --violet: #a78bfa;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --pink: #f472b6;
+    --blue: #60a5fa;
+    --text: #e2e8f0;
+    --text-strong: #f1f5f9;
+    --muted: #64748b;
+    --subtle: #334155;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: var(--bg);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(34,211,238,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 18% 8%, rgba(34,211,238,0.08), transparent 25%),
+      radial-gradient(circle at 86% 12%, rgba(167,139,250,0.07), transparent 28%),
+      linear-gradient(180deg, rgba(7,13,26,0), rgba(7,13,26,0.85) 80%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  button, input { font: inherit; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--subtle); border-radius: 3px; }
+
+  .portal {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(7,13,26,0.92);
+    backdrop-filter: blur(12px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 42px;
+    height: 42px;
+    border: 1.5px solid var(--cyan);
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    color: var(--cyan);
+    background: rgba(34,211,238,0.08);
+    box-shadow: 0 0 18px rgba(34,211,238,0.18);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    flex: 0 0 auto;
+  }
+
+  .header-title {
+    min-width: 0;
+  }
+
+  .header-title .eyebrow {
+    color: var(--cyan);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  .header-title h1 {
+    color: var(--text-strong);
+    font-size: clamp(20px, 2.5vw, 32px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-shadow: 0 0 24px rgba(34,211,238,0.22);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    flex: 0 0 auto;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  .top-menu {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    border-bottom: 1px solid var(--border);
+    background: var(--border);
+  }
+
+  .top-menu a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(12,22,41,0.94);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 0 12px;
+  }
+
+  .top-menu a:hover {
+    background: rgba(34,211,238,0.08);
+    color: var(--cyan);
+  }
+
+  .top-menu a.active-section {
+    background: rgba(34,211,238,0.12);
+    color: var(--cyan);
+    box-shadow: inset 0 -2px 0 var(--cyan);
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 25% 75%;
+    min-height: 0;
+  }
+
+  .tree-panel {
+    min-width: 240px;
+    border-right: 1px solid var(--border);
+    background: rgba(7,13,26,0.72);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .tree-head {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(12,22,41,0.78);
+  }
+
+  .tree-label {
+    color: var(--cyan);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .search {
+    position: relative;
+  }
+
+  .search input {
+    width: 100%;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: rgba(15,25,45,0.72);
+    color: var(--text);
+    padding: 0 12px 0 34px;
+    outline: none;
+    font-size: 10px;
+  }
+
+  .search input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(34,211,238,0.08);
+  }
+
+  .search svg {
+    position: absolute;
+    left: 11px;
+    top: 11px;
+    width: 16px;
+    height: 16px;
+    color: var(--cyan);
+  }
+
+  .tree {
+    overflow-y: auto;
+    padding: 12px;
+  }
+
+  .tree-group {
+    margin-bottom: 16px;
+  }
+
+  .tree-group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px 8px;
+    color: var(--violet);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .tree-group-title::before {
+    content: "▾";
+    color: var(--cyan);
+  }
+
+  .tree-item {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 9px;
+    align-items: start;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    text-align: left;
+    padding: 9px 8px;
+  }
+
+  .tree-item:hover,
+  .tree-item.active {
+    background: rgba(34,211,238,0.06);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .tree-item.active {
+    box-shadow: inset 2px 0 0 var(--cyan);
+  }
+
+  .file-code {
+    height: 24px;
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    background: rgba(34,211,238,0.12);
+    color: var(--cyan);
+    font-size: 9px;
+    font-weight: 800;
+  }
+
+  .tree-item[data-color="blue"] .file-code { color: var(--blue); background: rgba(96,165,250,0.12); }
+  .tree-item[data-color="green"] .file-code { color: var(--green); background: rgba(52,211,153,0.12); }
+  .tree-item[data-color="amber"] .file-code { color: var(--yellow); background: rgba(251,191,36,0.12); }
+  .tree-item[data-color="rose"] .file-code { color: var(--pink); background: rgba(244,114,182,0.12); }
+  .tree-item[data-color="violet"] .file-code { color: var(--violet); background: rgba(167,139,250,0.12); }
+
+  .file-title {
+    display: block;
+    color: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .file-meta {
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .viewer-panel {
+    min-width: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    background: rgba(12,22,41,0.4);
+    min-height: 0;
+  }
+
+  .viewer-head {
+    min-height: 64px;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(12,22,41,0.92);
+  }
+
+  .viewer-title {
+    min-width: 0;
+  }
+
+  .viewer-title b {
+    display: block;
+    color: var(--text-strong);
+    font-size: 15px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .viewer-title span {
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .viewer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+
+  .viewer-actions button,
+  .viewer-actions a {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: rgba(15,25,45,0.72);
+    color: var(--cyan);
+    cursor: pointer;
+  }
+
+  .viewer-actions button:hover,
+  .viewer-actions a:hover {
+    border-color: var(--cyan);
+    background: rgba(34,211,238,0.08);
+  }
+
+  .viewer-frame-wrap {
+    min-height: 0;
+    background: #040810;
+  }
+
+  iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 0;
+    background: white;
+    display: block;
+  }
+
+  .footer-info {
+    display: grid;
+    grid-template-columns: 25% 1fr 1fr 1fr;
+    gap: 1px;
+    border-top: 1px solid var(--border);
+    background: var(--border);
+  }
+
+  .info-block {
+    min-height: 72px;
+    padding: 14px 18px;
+    background: rgba(7,13,26,0.94);
+    scroll-margin-top: 120px;
+  }
+
+  .info-block strong {
+    display: block;
+    color: var(--cyan);
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .info-block span {
+    display: block;
+    color: var(--muted);
+    font-family: "Inter", sans-serif;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .empty {
+    display: none;
+    margin: 12px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 5px;
+    padding: 18px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .empty.visible { display: block; }
+
+  @media (max-width: 980px) {
+    .header {
+      align-items: flex-start;
+      display: grid;
+    }
+
+    .header-meta {
+      justify-content: flex-start;
+    }
+
+    .top-menu {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+
+    .tree-panel {
+      min-width: 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+      max-height: 42vh;
+    }
+
+    .viewer-panel {
+      min-height: 70vh;
+    }
+
+    .footer-info {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .header { padding: 16px; }
+    .header-title h1 { white-space: normal; }
+    .top-menu { grid-template-columns: 1fr; }
+    .viewer-head { align-items: flex-start; display: grid; }
+    .footer-info { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="portal">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark">GT</div>
+      <div class="header-title">
+        <div class="eyebrow">Exploracion geotecnica · gestion de proyectos</div>
+        <h1>Portal de informacion GeoTech PM</h1>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>Centro documental web</span>
+    </div>
+  </header>
+
+  <nav class="top-menu" aria-label="Menu superior">
+    <a class="active-section" href="#seccion-1">Seccion 1 · Proyecto actual</a>
+    <a href="#seccion-2">Seccion 2 · Siguiente nivel</a>
+    <a href="#seccion-3">Seccion 3 · Siguiente nivel</a>
+    <a href="#seccion-4">Seccion 4 · Siguiente nivel</a>
+  </nav>
+
+  <main class="workspace" id="seccion-1">
+    <aside class="tree-panel" aria-label="Arbol de archivos">
+      <div class="tree-head">
+        <div class="tree-label">Arbol de archivos</div>
+        <label class="search" aria-label="Buscar archivo">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m21 21-4.35-4.35M10.8 18.1a7.3 7.3 0 1 1 0-14.6 7.3 7.3 0 0 1 0 14.6Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Buscar archivo...">
+        </label>
+      </div>
+      <div class="tree" id="tree"></div>
+      <div class="empty" id="emptyState">No hay archivos que coincidan con la busqueda.</div>
+    </aside>
+
+    <section class="viewer-panel" aria-label="Visualizador de contenido">
+      <div class="viewer-head">
+        <div class="viewer-title">
+          <b id="viewerTitle">Mission Control</b>
+          <span id="viewerPath">geotech-pm.html</span>
+        </div>
+        <div class="viewer-actions">
+          <button id="refreshButton" title="Recargar contenido" aria-label="Recargar contenido">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <a id="openLink" href="geotech-pm.html" title="Abrir archivo" aria-label="Abrir archivo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="viewer-frame-wrap">
+        <iframe id="viewerFrame" src="geotech-pm.html" title="Contenido del archivo seleccionado"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-info" aria-label="Informacion complementaria">
+    <div class="info-block">
+      <strong>Seccion 1 · Proyecto actual</strong>
+      <span>Contiene toda la informacion disponible hoy: 11 archivos HTML vinculados desde la carpeta web.</span>
+    </div>
+    <div class="info-block" id="seccion-2">
+      <strong>Seccion 2 · Disponible</strong>
+      <span>Reservada para el siguiente nivel del desarrollo.</span>
+    </div>
+    <div class="info-block" id="seccion-3">
+      <strong>Seccion 3 · Disponible</strong>
+      <span>Reservada para el siguiente nivel del desarrollo.</span>
+    </div>
+    <div class="info-block" id="seccion-4">
+      <strong>Seccion 4 · Disponible</strong>
+      <span>Reservada para el siguiente nivel del desarrollo.</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+const documents = [
+  {
+    group: "Principal",
+    id: "mission",
+    file: "geotech-pm.html",
+    code: "MC",
+    color: "teal",
+    type: "Tablero",
+    title: "Mission Control",
+    keywords: ["dashboard", "gestion", "control", "principal"]
+  },
+  {
+    group: "Modelo de gestion",
+    id: "fases",
+    file: "01_pmi-hybrid-9phases.html",
+    code: "01",
+    color: "blue",
+    type: "Metodologia",
+    title: "Ciclo de vida hibrido",
+    keywords: ["PMI", "fases", "stage gates"]
+  },
+  {
+    group: "Modelo de gestion",
+    id: "artefactos",
+    file: "02_artifacts-metrics-spec.html",
+    code: "02",
+    color: "green",
+    type: "Biblioteca",
+    title: "Artefactos y metricas",
+    keywords: ["metricas", "entregables", "calidad"]
+  },
+  {
+    group: "Modelo de gestion",
+    id: "dependencias",
+    file: "03_dependency-map.html",
+    code: "03",
+    color: "amber",
+    type: "Flujo",
+    title: "Mapa de dependencias",
+    keywords: ["flujo", "dependencias", "trazabilidad"]
+  },
+  {
+    group: "Modelo tecnico",
+    id: "datos",
+    file: "04_er-model.html",
+    code: "04",
+    color: "violet",
+    type: "Datos",
+    title: "Modelo ER",
+    keywords: ["datos", "entidades", "relaciones"]
+  },
+  {
+    group: "Modelo tecnico",
+    id: "raci",
+    file: "05_raci-matrix.html",
+    code: "05",
+    color: "rose",
+    type: "Gobierno",
+    title: "Matriz RACI",
+    keywords: ["RACI", "roles", "responsabilidades"]
+  },
+  {
+    group: "Modelo tecnico",
+    id: "modulos",
+    file: "06_module-architecture.html",
+    code: "06",
+    color: "teal",
+    type: "Arquitectura",
+    title: "Arquitectura de modulos",
+    keywords: ["modulos", "pantallas", "endpoints"]
+  },
+  {
+    group: "Operaciones",
+    id: "estados",
+    file: "07_state-machines.html",
+    code: "07",
+    color: "blue",
+    type: "Workflow",
+    title: "Maquinas de estado",
+    keywords: ["workflow", "estados", "transiciones"]
+  },
+  {
+    group: "Operaciones",
+    id: "notificaciones",
+    file: "08_notifications-map.html",
+    code: "08",
+    color: "amber",
+    type: "Eventos",
+    title: "Mapa de notificaciones",
+    keywords: ["eventos", "alertas", "notificaciones"]
+  },
+  {
+    group: "Producto",
+    id: "diseno",
+    file: "09_design-system-v3.html",
+    code: "09",
+    color: "violet",
+    type: "UI",
+    title: "Sistema de diseno",
+    keywords: ["UI", "tokens", "componentes"]
+  },
+  {
+    group: "Producto",
+    id: "mockups",
+    file: "10_mockups.html",
+    code: "10",
+    color: "green",
+    type: "Producto",
+    title: "Mockups de alta fidelidad",
+    keywords: ["mockups", "pantallas", "producto"]
+  }
+];
+
+const tree = document.getElementById("tree");
+const searchInput = document.getElementById("searchInput");
+const viewerFrame = document.getElementById("viewerFrame");
+const viewerTitle = document.getElementById("viewerTitle");
+const viewerPath = document.getElementById("viewerPath");
+const openLink = document.getElementById("openLink");
+const refreshButton = document.getElementById("refreshButton");
+const emptyState = document.getElementById("emptyState");
+
+let currentId = "mission";
+
+function matchesQuery(item, query) {
+  const text = [item.group, item.title, item.type, item.code, item.file, ...item.keywords].join(" ").toLowerCase();
+  return text.includes(query.trim().toLowerCase());
+}
+
+function groupDocuments(items) {
+  return items.reduce((groups, item) => {
+    groups[item.group] = groups[item.group] || [];
+    groups[item.group].push(item);
+    return groups;
+  }, {});
+}
+
+function selectDocument(id) {
+  const item = documents.find(doc => doc.id === id) || documents[0];
+  currentId = item.id;
+  viewerFrame.src = item.file;
+  viewerTitle.textContent = item.title;
+  viewerPath.textContent = item.file;
+  openLink.href = item.file;
+
+  document.querySelectorAll("[data-doc-id]").forEach(element => {
+    element.classList.toggle("active", element.dataset.docId === item.id);
+  });
+}
+
+function render(items) {
+  const grouped = groupDocuments(items);
+  tree.innerHTML = Object.entries(grouped).map(([group, docs]) => `
+    <div class="tree-group">
+      <div class="tree-group-title">${group}</div>
+      ${docs.map(item => `
+        <button class="tree-item" type="button" data-doc-id="${item.id}" data-color="${item.color}">
+          <span class="file-code">${item.code}</span>
+          <span>
+            <span class="file-title">${item.title}</span>
+            <span class="file-meta">${item.type}</span>
+          </span>
+        </button>
+      `).join("")}
+    </div>
+  `).join("");
+
+  emptyState.classList.toggle("visible", items.length === 0);
+
+  document.querySelectorAll("[data-doc-id]").forEach(element => {
+    element.addEventListener("click", () => selectDocument(element.dataset.docId));
+  });
+
+  if (items.length && !items.some(item => item.id === currentId)) {
+    selectDocument(items[0].id);
+  } else if (items.length) {
+    selectDocument(currentId);
+  }
+}
+
+searchInput.addEventListener("input", event => {
+  render(documents.filter(item => matchesQuery(item, event.target.value)));
+});
+
+refreshButton.addEventListener("click", () => {
+  viewerFrame.src = viewerFrame.src;
+});
+
+render(documents);
+</script>
+</body>
+</html>

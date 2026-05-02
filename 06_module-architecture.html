@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquitectura de Módulos — Geotech PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #070d1a;
+    min-height: 100vh;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    color: #e2e8f0;
+    padding: 24px 20px 56px;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(34,211,238,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .root { position: relative; z-index: 1; max-width: 1500px; margin: 0 auto; }
+
+  /* HEADER */
+  .hd-top  { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .hd-eye  { color: #22d3ee; font-size: 10px; letter-spacing: 4px; }
+  .hd-line { flex: 1; height: 1px; background: linear-gradient(90deg,rgba(34,211,238,.4),transparent); }
+  .hd-ver  { color: #475569; font-size: 10px; letter-spacing: 2px; }
+  h1       { font-size: 22px; font-weight: 700; color: #f1f5f9; letter-spacing: -.5px; }
+  .hd-desc { color: #94a3b8; font-size: 12px; line-height: 1.6; margin-top: 8px; max-width: 1000px; }
+
+  /* STATS BAR */
+  .stats-bar { display: grid; grid-template-columns: repeat(7,1fr) 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .stat-chip {
+    padding: 10px 12px; border-radius: 5px; cursor: pointer;
+    border: 1px solid; border-left: 3px solid; transition: all .2s;
+  }
+  .stat-chip:hover { filter: brightness(1.1); }
+  .stat-chip .sc-lbl { font-size: 8px; letter-spacing: 2px; font-weight: 700; margin-bottom: 2px; }
+  .stat-chip .sc-val { font-size: 18px; font-weight: 700; color: #f1f5f9; }
+  .stat-chip .sc-sub { color: #64748b; font-size: 9px; margin-top: 1px; }
+
+  /* CONTROLS */
+  .controls {
+    display: flex; gap: 8px; margin-bottom: 14px;
+    padding: 10px 14px;
+    background: rgba(15,25,45,.5);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 6px;
+    align-items: center; flex-wrap: wrap;
+  }
+  .ctrl-sep { color: #64748b; font-size: 9px; letter-spacing: 2px; }
+  .ctrl-div { width: 1px; height: 20px; background: rgba(255,255,255,.1); margin: 0 4px; }
+  .view-btn {
+    flex: 1; padding: 9px 14px; border-radius: 5px; cursor: pointer;
+    font-family: inherit; font-size: 10px; letter-spacing: 2px; font-weight: 700;
+    background: rgba(15,25,45,.5); border: 1px solid rgba(255,255,255,.08); color: #94a3b8;
+    transition: all .15s; text-align: center;
+  }
+
+  /* MODULE MAP GRID */
+  .map-grid { margin-bottom: 14px; }
+  .cat-block { margin-bottom: 18px; }
+  .cat-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .cat-line { flex: 1; height: 1px; }
+  .cat-label { font-size: 9px; letter-spacing: 3px; font-weight: 700; }
+  .cat-count { font-size: 9px; color: #475569; }
+
+  .modules-row { display: grid; gap: 8px; }
+
+  .module-card {
+    padding: 12px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid; border-left: 3px solid; transition: all .2s;
+    position: relative; overflow: hidden;
+  }
+  .module-card:hover { filter: brightness(1.08); }
+  .mc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .mc-icon { font-size: 13px; flex-shrink: 0; }
+  .mc-name { font-size: 11px; font-weight: 600; color: #f1f5f9; flex: 1; }
+  .mc-route { color: #475569; font-size: 9px; font-family: inherit; }
+  .mc-desc { color: #64748b; font-size: 10px; line-height: 1.4; margin-bottom: 8px; }
+  .mc-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+  .mc-pill  { font-size: 8px; padding: 1px 6px; border-radius: 2px; border: 1px solid; color: #94a3b8; }
+
+  /* DETAIL VIEW */
+  .detail-header {
+    display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px;
+    padding: 14px 18px; border-radius: 6px; border: 1px solid; border-left: 3px solid;
+  }
+  .dh-icon-box {
+    width: 48px; height: 48px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; border: 1px solid;
+  }
+  .dh-meta { flex: 1; }
+  .dh-cat  { font-size: 9px; letter-spacing: 3px; font-weight: 700; margin-bottom: 3px; }
+  .dh-name { color: #f1f5f9; font-size: 18px; font-weight: 700; letter-spacing: -.3px; }
+  .dh-desc { color: #94a3b8; font-size: 11.5px; line-height: 1.5; margin-top: 6px; }
+  .dh-route { font-size: 10px; font-family: inherit; margin-top: 4px; }
+  .dh-stats { display: flex; gap: 16px; flex-shrink: 0; }
+  .dh-stat  { text-align: center; }
+  .dh-stat .sv { font-size: 20px; font-weight: 700; }
+  .dh-stat .sl { color: #64748b; font-size: 8px; letter-spacing: 2px; }
+
+  .detail-body { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+
+  .det-panel {
+    background: rgba(15,25,45,.6);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 6px; padding: 14px 16px;
+  }
+  .det-panel-lbl { font-size: 9px; letter-spacing: 3px; font-weight: 700; margin-bottom: 10px; }
+
+  /* Screens list */
+  .screen-item {
+    padding: 7px 10px; border-radius: 4px; margin-bottom: 5px;
+    background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.05);
+  }
+  .screen-name { color: #e2e8f0; font-size: 10.5px; font-weight: 600; margin-bottom: 2px; }
+  .screen-path { font-size: 9px; color: #475569; font-family: inherit; margin-bottom: 2px; }
+  .screen-desc { color: #64748b; font-size: 9.5px; }
+
+  /* Entities */
+  .ent-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ent-tag  {
+    padding: 4px 8px; border-radius: 3px;
+    background: rgba(167,139,250,.08);
+    border: 1px solid rgba(167,139,250,.25);
+    color: #cbd5e1; font-size: 10.5px;
+  }
+
+  /* Roles */
+  .roles-section { margin-bottom: 10px; }
+  .roles-lbl { color: #64748b; font-size: 9px; letter-spacing: 1px; margin-bottom: 5px; }
+  .role-tags { display: flex; flex-wrap: wrap; gap: 3px; }
+  .role-tag  {
+    padding: 2px 7px; border-radius: 2px; font-size: 9px; font-weight: 700;
+    border: 1px solid;
+  }
+  .role-tag.write { }
+
+  /* APIs */
+  .api-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 6px; }
+  .api-item {
+    padding: 7px 10px; border-radius: 3px;
+    background: rgba(52,211,153,.04);
+    border: 1px solid rgba(52,211,153,.2);
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .api-method {
+    color: #34d399; font-size: 9px; font-weight: 700; letter-spacing: 1px;
+    background: rgba(52,211,153,.15);
+    padding: 2px 6px; border-radius: 2px;
+    min-width: 62px; text-align: center; flex-shrink: 0;
+  }
+  .api-path { color: #cbd5e1; font-size: 10.5px; font-family: inherit; }
+  .api-desc { color: #64748b; font-size: 9.5px; margin-top: 1px; }
+
+  /* SITEMAP VIEW */
+  .sitemap-wrap {
+    padding: 14px 18px;
+    background: rgba(15,25,45,.6);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 6px;
+    font-size: 11px; line-height: 1.8;
+    margin-bottom: 16px;
+  }
+  .sitemap-cat-title { font-size: 10px; letter-spacing: 2px; font-weight: 700; padding-left: 4px; margin-bottom: 4px; }
+  .sitemap-mod      { padding-left: 18px; margin-bottom: 6px; }
+  .sitemap-mod-line { color: #cbd5e1; font-size: 11px; margin-bottom: 1px; }
+  .sitemap-screen   { padding-left: 26px; color: #64748b; font-size: 10px; font-family: inherit; }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 16px; padding: 10px 14px;
+    background: rgba(15,25,45,.4);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 5px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-lbl   { color: #64748b; font-size: 10px; letter-spacing: 2px; }
+  .footer-stats { display: flex; gap: 18px; font-size: 10px; }
+</style>
+</head>
+<body>
+<div class="root">
+
+  <!-- HEADER -->
+  <div style="margin-bottom:18px">
+    <div class="hd-top">
+      <span class="hd-eye">◈ ARQUITECTURA DE MÓDULOS · APP SPEC</span>
+      <div class="hd-line"></div>
+      <span class="hd-ver">MODULES v1.0</span>
+    </div>
+    <h1 id="mainTitle">Aplicación — módulos · pantallas · endpoints</h1>
+    <p class="hd-desc">
+      Especificación funcional completa de los 22 módulos de la aplicación. Cada módulo define sus pantallas,
+      entidades de datos, roles con acceso y endpoints REST, sirviendo como contrato de implementación entre
+      diseño, frontend y backend.
+    </p>
+  </div>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar" id="statsBar"></div>
+
+  <!-- VIEW CONTROLS -->
+  <div class="controls" id="controls">
+    <span class="ctrl-sep">VISTA</span>
+    <button class="view-btn" data-view="map">MAPA DE MÓDULOS</button>
+    <button class="view-btn" data-view="detail">DETALLE</button>
+    <button class="view-btn" data-view="sitemap">SITEMAP</button>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content"></div>
+
+  <!-- FOOTER -->
+  <div class="footer" id="footer"></div>
+</div>
+
+<script>
+/* ═══════════════ DATA ═══════════════════════════════════════ */
+const CATEGORIES = {
+  portfolio:  { color:"#22d3ee", label:"PORTAFOLIO",    desc:"Vista ejecutiva multi-proyecto" },
+  project:    { color:"#fbbf24", label:"PROYECTO",       desc:"Gestión end-to-end del proyecto" },
+  operation:  { color:"#34d399", label:"OPERACIÓN",      desc:"Ejecución de campo y laboratorio" },
+  technical:  { color:"#a78bfa", label:"TÉCNICO",        desc:"Análisis e interpretación" },
+  commercial: { color:"#f472b6", label:"COMERCIAL",      desc:"Oferta, facturación y cliente" },
+  governance: { color:"#60a5fa", label:"GOBERNANZA",     desc:"PMO, calidad y conocimiento" },
+  admin:      { color:"#94a3b8", label:"ADMINISTRACIÓN", desc:"Configuración del sistema" },
+};
+
+const ROLES = {
+  SPONSOR:     { name:"Patrocinador",      color:"#a78bfa" },
+  PMO:         { name:"PMO",               color:"#a78bfa" },
+  GP:          { name:"Gerente Proyecto",  color:"#22d3ee" },
+  "DIR-TEC":   { name:"Director Técnico",  color:"#22d3ee" },
+  COML:        { name:"Gerente Comercial", color:"#22d3ee" },
+  "LID-CAMPO": { name:"Líder Campo",       color:"#fbbf24" },
+  "LID-LAB":   { name:"Líder Laboratorio", color:"#fbbf24" },
+  ANALISTA:    { name:"Analista",          color:"#fbbf24" },
+  HSE:         { name:"HSE",              color:"#fbbf24" },
+  QC:          { name:"QC/QA",            color:"#fbbf24" },
+  FIN:         { name:"Financiero",        color:"#34d399" },
+  CLIENTE:     { name:"Cliente",           color:"#34d399" },
+};
+
+const MODULES = [
+  // PORTAFOLIO
+  { id:"portfolio-home", category:"portfolio", name:"Home del Portafolio", icon:"◈", route:"/portfolio",
+    description:"Dashboard ejecutivo multi-proyecto con KPIs globales, filtros por línea de negocio y tarjetas de proyectos",
+    screens:[
+      {name:"Dashboard global",path:"/portfolio",desc:"KPIs agregados, CPI/SPI promedio, salud de portafolio"},
+      {name:"Vista por línea de negocio",path:"/portfolio/line/[code]",desc:"Filtro Taladros/Geofísica/Insitu/Laboratorio"},
+      {name:"Mapa geográfico",path:"/portfolio/map",desc:"Proyectos georreferenciados"},
+    ],
+    entities:["project","business_line","metric_value"],
+    primaryRoles:["SPONSOR","PMO","GP","COML"], writeRoles:[],
+    apis:[
+      {method:"GET",path:"/api/portfolio/kpis",desc:"KPIs agregados del portafolio"},
+      {method:"GET",path:"/api/portfolio/projects",desc:"Lista con filtros"},
+      {method:"GET",path:"/api/portfolio/by-line/[code]",desc:"Agregados por línea"},
+    ]},
+  { id:"portfolio-analytics", category:"portfolio", name:"Analítica Ejecutiva", icon:"◉", route:"/portfolio/analytics",
+    description:"Tendencias históricas, comparativas entre líneas, análisis de rentabilidad y proyecciones",
+    screens:[
+      {name:"Tendencias de desempeño",path:"/portfolio/analytics/trends",desc:"SPI/CPI históricos multi-proyecto"},
+      {name:"Rentabilidad por línea",path:"/portfolio/analytics/profitability",desc:"Márgenes comparados"},
+      {name:"Salud del portafolio",path:"/portfolio/analytics/health",desc:"Semáforo global de riesgos"},
+    ],
+    entities:["project","metric_value","risk","invoice"],
+    primaryRoles:["SPONSOR","PMO","COML","FIN"], writeRoles:[],
+    apis:[
+      {method:"GET",path:"/api/analytics/trends",desc:"Series temporales"},
+      {method:"GET",path:"/api/analytics/profitability",desc:"Márgenes agregados"},
+    ]},
+
+  // PROYECTO
+  { id:"project-dashboard", category:"project", name:"Dashboard del Proyecto", icon:"◆", route:"/projects/[id]",
+    description:"Vista de control único del proyecto con fase actual, KPIs, alertas y accesos rápidos a los módulos operativos",
+    screens:[
+      {name:"Vista 360°",path:"/projects/[id]",desc:"Estado, fase, KPIs, alertas activas"},
+      {name:"Línea de tiempo",path:"/projects/[id]/timeline",desc:"Gantt de las 9 fases con hitos"},
+      {name:"Dominios PMBOK",path:"/projects/[id]/domains",desc:"Estado de los 8 dominios"},
+    ],
+    entities:["project","phase","metric_value","risk"],
+    primaryRoles:["GP","DIR-TEC","SPONSOR","PMO"], writeRoles:["GP"],
+    apis:[
+      {method:"GET",path:"/api/projects/[id]",desc:"Detalle del proyecto"},
+      {method:"GET",path:"/api/projects/[id]/kpis",desc:"KPIs vigentes"},
+      {method:"PATCH",path:"/api/projects/[id]/phase",desc:"Transición de fase (gate)"},
+    ]},
+  { id:"project-planning", category:"project", name:"Planificación", icon:"◇", route:"/projects/[id]/planning",
+    description:"Gestión de EDT/WBS, cronograma con red PDM, presupuesto (BAC) y curva S. Núcleo de la fase F3",
+    screens:[
+      {name:"EDT/WBS jerárquico",path:"/projects/[id]/planning/wbs",desc:"Árbol de paquetes de trabajo"},
+      {name:"Cronograma",path:"/projects/[id]/planning/schedule",desc:"Gantt + red PDM + ruta crítica"},
+      {name:"Presupuesto",path:"/projects/[id]/planning/cost",desc:"BAC, contingencia, curva S"},
+      {name:"Baselines",path:"/projects/[id]/planning/baselines",desc:"Versionado de líneas base"},
+    ],
+    entities:["wbs_node","schedule_activity","activity_dependency","cost_package"],
+    primaryRoles:["GP","DIR-TEC","FIN"], writeRoles:["GP","DIR-TEC"],
+    apis:[
+      {method:"GET/POST",path:"/api/projects/[id]/wbs",desc:"CRUD de nodos WBS"},
+      {method:"GET/POST",path:"/api/projects/[id]/schedule",desc:"Actividades y dependencias"},
+      {method:"GET/POST",path:"/api/projects/[id]/cost",desc:"Paquetes de costo"},
+      {method:"POST",path:"/api/projects/[id]/baseline/freeze",desc:"Congelar baseline"},
+    ]},
+  { id:"project-evm", category:"project", name:"EVM · Control de Valor Ganado", icon:"◎", route:"/projects/[id]/evm",
+    description:"Dashboard EVM con PV/EV/AC, índices CPI/SPI/TCPI, EAC y curva S actualizada semanalmente",
+    screens:[
+      {name:"Tablero EVM",path:"/projects/[id]/evm",desc:"Indicadores centrados en 1.0 + S-curve"},
+      {name:"Desviaciones",path:"/projects/[id]/evm/variance",desc:"VC, VP, VAC detallados"},
+      {name:"Proyecciones",path:"/projects/[id]/evm/forecast",desc:"EAC, ETC, TCPI"},
+    ],
+    entities:["cost_package","schedule_activity","metric_value"],
+    primaryRoles:["GP","FIN","SPONSOR","PMO"], writeRoles:["FIN"],
+    apis:[
+      {method:"GET",path:"/api/projects/[id]/evm/current",desc:"Snapshot actual"},
+      {method:"GET",path:"/api/projects/[id]/evm/history",desc:"Serie temporal"},
+      {method:"POST",path:"/api/projects/[id]/evm/compute",desc:"Recálculo semanal"},
+    ]},
+  { id:"project-risks", category:"project", name:"Riesgos", icon:"⚠", route:"/projects/[id]/risks",
+    description:"Matriz P×I, registro de riesgos con estrategia de respuesta, triggers y materialización",
+    screens:[
+      {name:"Matriz P×I",path:"/projects/[id]/risks",desc:"Heatmap 5×5 interactivo"},
+      {name:"Registro completo",path:"/projects/[id]/risks/register",desc:"Lista con filtros y búsqueda"},
+      {name:"Plan de respuesta",path:"/projects/[id]/risks/response",desc:"Acciones por riesgo"},
+    ],
+    entities:["risk"],
+    primaryRoles:["GP","DIR-TEC","HSE","PMO"], writeRoles:["GP","HSE","DIR-TEC"],
+    apis:[
+      {method:"GET/POST",path:"/api/projects/[id]/risks",desc:"CRUD de riesgos"},
+      {method:"POST",path:"/api/risks/[id]/materialize",desc:"Marcar como materializado"},
+    ]},
+  { id:"project-stakeholders", category:"project", name:"Interesados", icon:"◐", route:"/projects/[id]/stakeholders",
+    description:"Registro de interesados con matriz poder-interés, plan de engagement y comunicaciones",
+    screens:[
+      {name:"Matriz poder-interés",path:"/projects/[id]/stakeholders",desc:"Cuadrante 5x5"},
+      {name:"Registro",path:"/projects/[id]/stakeholders/register",desc:"Lista editable"},
+      {name:"Plan de comunicaciones",path:"/projects/[id]/stakeholders/comm-plan",desc:"Matriz de mensajes"},
+    ],
+    entities:["stakeholder","artifact_instance"],
+    primaryRoles:["GP","COML"], writeRoles:["GP","COML"],
+    apis:[{method:"GET/POST",path:"/api/projects/[id]/stakeholders",desc:"CRUD"}]},
+
+  // OPERACIÓN
+  { id:"field-ops", category:"operation", name:"Operación de Campo", icon:"◉", route:"/projects/[id]/field",
+    description:"Gestión de sondeos, ensayos in situ, partes diarios y cadena de custodia. Fase F4",
+    screens:[
+      {name:"Kanban de sondeos",path:"/projects/[id]/field/kanban",desc:"Pendiente → Perforando → Ensayando → Validado"},
+      {name:"Mapa de sondeos",path:"/projects/[id]/field/map",desc:"Georreferenciación y estado"},
+      {name:"Bitácora de sondeo",path:"/projects/[id]/field/borehole/[code]",desc:"Detalle con estratos y ensayos"},
+      {name:"Ensayos SPT / CPTu",path:"/projects/[id]/field/tests",desc:"Captura estandarizada"},
+      {name:"Parte diario",path:"/projects/[id]/field/daily",desc:"Formulario móvil"},
+      {name:"Cadena de custodia",path:"/projects/[id]/field/custody",desc:"Trazabilidad de muestras"},
+    ],
+    entities:["borehole","borehole_layer","insitu_test","sample","custody_event","kanban_card"],
+    primaryRoles:["LID-CAMPO","GP","DIR-TEC","HSE","QC"], writeRoles:["LID-CAMPO"],
+    apis:[
+      {method:"GET/POST",path:"/api/projects/[id]/boreholes",desc:"CRUD sondeos"},
+      {method:"POST",path:"/api/boreholes/[id]/layers",desc:"Estratos"},
+      {method:"POST",path:"/api/boreholes/[id]/tests",desc:"Ensayos in situ"},
+      {method:"POST",path:"/api/boreholes/[id]/samples",desc:"Muestras"},
+      {method:"POST",path:"/api/samples/[id]/custody",desc:"Evento de custodia"},
+      {method:"POST",path:"/api/projects/[id]/daily-report",desc:"Parte diario"},
+    ]},
+  { id:"hse-ops", category:"operation", name:"HSE · Seguridad y Salud", icon:"⊕", route:"/projects/[id]/hse",
+    description:"Registros HSE, near-miss, incidentes, indicadores TRIR/LTIFR y permisos de trabajo",
+    screens:[
+      {name:"Dashboard HSE",path:"/projects/[id]/hse",desc:"TRIR, LTIFR, días sin incidentes"},
+      {name:"Reporte de evento",path:"/projects/[id]/hse/report",desc:"Near-miss / incidente"},
+      {name:"Inspecciones",path:"/projects/[id]/hse/inspections",desc:"Checklist de campo"},
+      {name:"Charlas pre-operacionales",path:"/projects/[id]/hse/talks",desc:"Registro diario"},
+    ],
+    entities:["hse_event","artifact_instance"],
+    primaryRoles:["HSE","LID-CAMPO","GP","SPONSOR"], writeRoles:["HSE","LID-CAMPO"],
+    apis:[
+      {method:"GET/POST",path:"/api/projects/[id]/hse/events",desc:"CRUD eventos HSE"},
+      {method:"GET",path:"/api/projects/[id]/hse/indicators",desc:"TRIR, LTIFR"},
+    ]},
+  { id:"lab-ops", category:"operation", name:"Laboratorio", icon:"⬢", route:"/projects/[id]/lab",
+    description:"Gestión de plan de ensayos, Kanban de muestras, reportes de ensayo y QC de laboratorio. Fase F5",
+    screens:[
+      {name:"Plan de ensayos",path:"/projects/[id]/lab/plan",desc:"Matriz por unidad geotécnica"},
+      {name:"Kanban de muestras",path:"/projects/[id]/lab/kanban",desc:"Recibida → Ensayo → QC → Liberada"},
+      {name:"Reporte de ensayo",path:"/projects/[id]/lab/test/[id]",desc:"Detalle con resultados"},
+      {name:"QC y calibración",path:"/projects/[id]/lab/qc",desc:"Registros de calidad"},
+      {name:"Base de parámetros",path:"/projects/[id]/lab/parameters",desc:"Consolidado por unidad"},
+    ],
+    entities:["sample","lab_test","equipment","geological_unit","design_parameter"],
+    primaryRoles:["LID-LAB","DIR-TEC","QC"], writeRoles:["LID-LAB","QC"],
+    apis:[
+      {method:"GET/POST",path:"/api/projects/[id]/lab/tests",desc:"CRUD ensayos"},
+      {method:"PATCH",path:"/api/lab-tests/[id]/qc",desc:"Aprobación QC"},
+      {method:"GET",path:"/api/projects/[id]/parameters",desc:"BD parámetros"},
+    ]},
+  { id:"equipment", category:"operation", name:"Equipos y Calibración", icon:"◫", route:"/equipment",
+    description:"Inventario de equipos de campo y laboratorio con estado operativo y calibración vigente",
+    screens:[
+      {name:"Inventario",path:"/equipment",desc:"Lista con estado y ubicación"},
+      {name:"Calibración",path:"/equipment/calibration",desc:"Calendario y certificados"},
+      {name:"Mantenimiento",path:"/equipment/maintenance",desc:"Historial y programación"},
+    ],
+    entities:["equipment"],
+    primaryRoles:["LID-LAB","LID-CAMPO","QC","PMO"], writeRoles:["LID-LAB","LID-CAMPO"],
+    apis:[
+      {method:"GET/POST",path:"/api/equipment",desc:"CRUD equipos"},
+      {method:"PATCH",path:"/api/equipment/[id]/calibration",desc:"Registrar calibración"},
+    ]},
+
+  // TÉCNICO
+  { id:"analysis", category:"technical", name:"Análisis e Interpretación", icon:"≋", route:"/projects/[id]/analysis",
+    description:"Backlog de hipótesis, perfiles estratigráficos, modelo geotécnico versionado y parámetros de diseño. Fase F6 adaptativa",
+    screens:[
+      {name:"Backlog de hipótesis",path:"/projects/[id]/analysis/backlog",desc:"Sprint planning de incertidumbres"},
+      {name:"Perfiles estratigráficos",path:"/projects/[id]/analysis/profiles",desc:"Correlación de sondeos"},
+      {name:"Modelo geotécnico",path:"/projects/[id]/analysis/model",desc:"3D/2D versionado"},
+      {name:"Parámetros de diseño",path:"/projects/[id]/analysis/parameters",desc:"Tabla validada"},
+      {name:"Memorias de cálculo",path:"/projects/[id]/analysis/memos",desc:"Capacidad, asentamientos, estabilidad"},
+      {name:"Bitácora de revisión",path:"/projects/[id]/analysis/review",desc:"QC técnico"},
+    ],
+    entities:["hypothesis","geo_model","design_parameter","geological_unit","artifact_instance"],
+    primaryRoles:["DIR-TEC","ANALISTA","QC"], writeRoles:["DIR-TEC","ANALISTA"],
+    apis:[
+      {method:"GET/POST",path:"/api/projects/[id]/hypotheses",desc:"Backlog"},
+      {method:"GET/POST",path:"/api/projects/[id]/geo-model",desc:"Versiones del modelo"},
+      {method:"POST",path:"/api/geo-model/[id]/version",desc:"Nueva versión"},
+      {method:"POST",path:"/api/geo-model/[id]/approve",desc:"Firma DIR-TEC"},
+    ]},
+  { id:"sprints", category:"technical", name:"Sprints Ágiles", icon:"⟳", route:"/projects/[id]/sprints",
+    description:"Gestión de sprints para fases híbridas y adaptativas (F4, F6, F7, F9) con ceremonias y velocity",
+    screens:[
+      {name:"Sprint actual",path:"/projects/[id]/sprints/current",desc:"Vista del sprint vigente"},
+      {name:"Historial",path:"/projects/[id]/sprints",desc:"Sprints pasados con velocity"},
+      {name:"Retrospectivas",path:"/projects/[id]/sprints/retros",desc:"Start/Stop/Continue"},
+    ],
+    entities:["sprint","hypothesis","kanban_card"],
+    primaryRoles:["GP","DIR-TEC","ANALISTA","LID-CAMPO"], writeRoles:["GP","DIR-TEC"],
+    apis:[
+      {method:"GET/POST",path:"/api/projects/[id]/sprints",desc:"CRUD sprints"},
+      {method:"POST",path:"/api/sprints/[id]/close",desc:"Cerrar sprint"},
+    ]},
+
+  // COMERCIAL
+  { id:"offers", category:"commercial", name:"Ofertas", icon:"◊", route:"/offers",
+    description:"Gestión del ciclo de oferta: análisis RFP, propuesta técnica/económica, matriz de cumplimiento y Go/No-Go. Fase F1",
+    screens:[
+      {name:"Pipeline de ofertas",path:"/offers",desc:"Ofertas activas con días a deadline"},
+      {name:"Detalle de oferta",path:"/offers/[id]",desc:"Workspace completo"},
+      {name:"Matriz de cumplimiento",path:"/offers/[id]/compliance",desc:"Requisito × respuesta"},
+      {name:"Modelo económico",path:"/offers/[id]/cost-model",desc:"APU y márgenes"},
+      {name:"Go/No-Go",path:"/offers/[id]/gonogo",desc:"Decisión ejecutiva"},
+    ],
+    entities:["artifact_instance","risk"],
+    primaryRoles:["COML","GP","DIR-TEC","SPONSOR","FIN"], writeRoles:["COML","DIR-TEC","FIN"],
+    apis:[
+      {method:"GET/POST",path:"/api/offers",desc:"CRUD ofertas"},
+      {method:"POST",path:"/api/offers/[id]/gonogo",desc:"Decisión"},
+      {method:"POST",path:"/api/offers/[id]/award",desc:"Adjudicación → crea proyecto"},
+    ]},
+  { id:"billing", category:"commercial", name:"Facturación", icon:"◈", route:"/projects/[id]/billing",
+    description:"Plan de facturación, actas de avance, facturas y seguimiento de cobro. Fase F8",
+    screens:[
+      {name:"Plan de facturación",path:"/projects/[id]/billing/plan",desc:"Hitos contractuales"},
+      {name:"Actas de avance",path:"/projects/[id]/billing/progress",desc:"Actas firmadas"},
+      {name:"Facturas",path:"/projects/[id]/billing/invoices",desc:"Emisión y seguimiento"},
+      {name:"Flujo de caja",path:"/projects/[id]/billing/cashflow",desc:"Proyectado vs real"},
+    ],
+    entities:["billing_milestone","progress_record","invoice"],
+    primaryRoles:["FIN","GP","COML","SPONSOR"], writeRoles:["FIN","GP"],
+    apis:[
+      {method:"GET/POST",path:"/api/projects/[id]/billing/milestones",desc:"Hitos"},
+      {method:"POST",path:"/api/projects/[id]/billing/progress",desc:"Acta de avance"},
+      {method:"POST",path:"/api/projects/[id]/billing/invoices",desc:"Emitir factura"},
+      {method:"PATCH",path:"/api/invoices/[id]/status",desc:"Cambiar estado"},
+    ]},
+  { id:"client-portal", category:"commercial", name:"Portal del Cliente", icon:"◐", route:"/client",
+    description:"Acceso controlado del cliente a entregables, comentarios y firma de actas",
+    screens:[
+      {name:"Mis proyectos",path:"/client",desc:"Vista del cliente"},
+      {name:"Entregables",path:"/client/deliverables",desc:"Descarga y comentarios"},
+      {name:"Firma de actas",path:"/client/approvals",desc:"Actas pendientes"},
+    ],
+    entities:["deliverable","deliverable_comment","progress_record"],
+    primaryRoles:["CLIENTE"], writeRoles:["CLIENTE"],
+    apis:[
+      {method:"GET",path:"/api/client/projects",desc:"Proyectos del cliente"},
+      {method:"POST",path:"/api/client/deliverables/[id]/comment",desc:"Comentarios"},
+      {method:"POST",path:"/api/client/approvals/[id]/sign",desc:"Firma digital"},
+    ]},
+
+  // GOBERNANZA
+  { id:"deliverables", category:"governance", name:"Entregables", icon:"◇", route:"/projects/[id]/deliverables",
+    description:"Gestión de entregables contractuales con versionado, ciclos QC/QA y comentarios del cliente. Fase F7",
+    screens:[
+      {name:"Kanban de secciones",path:"/projects/[id]/deliverables/kanban",desc:"Borrador → QC → Cliente → Aprobado"},
+      {name:"Informe final",path:"/projects/[id]/deliverables/report",desc:"Edición colaborativa"},
+      {name:"Planos",path:"/projects/[id]/deliverables/drawings",desc:"Paquete CAD/GIS"},
+      {name:"Comentarios cliente",path:"/projects/[id]/deliverables/comments",desc:"Ciclo de revisión"},
+      {name:"Versiones",path:"/projects/[id]/deliverables/versions",desc:"Historial v0.1 → vFinal"},
+    ],
+    entities:["deliverable","deliverable_comment","artifact_version"],
+    primaryRoles:["DIR-TEC","ANALISTA","QC","GP"], writeRoles:["DIR-TEC","ANALISTA","QC"],
+    apis:[
+      {method:"GET/POST",path:"/api/projects/[id]/deliverables",desc:"CRUD"},
+      {method:"POST",path:"/api/deliverables/[id]/version",desc:"Nueva versión"},
+      {method:"POST",path:"/api/deliverables/[id]/submit-client",desc:"Enviar a cliente"},
+      {method:"POST",path:"/api/deliverables/[id]/approve",desc:"Aprobación final"},
+    ]},
+  { id:"quality", category:"governance", name:"Calidad QC/QA", icon:"✓", route:"/projects/[id]/quality",
+    description:"Plan de calidad, puntos de inspección, bitácora de revisión técnica y métricas de rework",
+    screens:[
+      {name:"Plan de calidad",path:"/projects/[id]/quality/plan",desc:"Estándares y criterios"},
+      {name:"Inspecciones",path:"/projects/[id]/quality/inspections",desc:"Puntos de control"},
+      {name:"Bitácora de revisión",path:"/projects/[id]/quality/review-log",desc:"Observaciones por artefacto"},
+      {name:"Métricas QC",path:"/projects/[id]/quality/metrics",desc:"Rework, aprobación 1ra vez"},
+    ],
+    entities:["artifact_instance","metric_value"],
+    primaryRoles:["QC","DIR-TEC","PMO"], writeRoles:["QC","DIR-TEC"],
+    apis:[{method:"GET/POST",path:"/api/projects/[id]/quality/reviews",desc:"CRUD revisiones"}]},
+  { id:"closing", category:"governance", name:"Cierre y Lecciones", icon:"◈", route:"/projects/[id]/closing",
+    description:"Acta de cierre, informe de desempeño final, retrospectiva y registro de lecciones aprendidas. Fase F9",
+    screens:[
+      {name:"Checklist de cierre",path:"/projects/[id]/closing/checklist",desc:"Tareas de cierre"},
+      {name:"Acta de cierre",path:"/projects/[id]/closing/act",desc:"Documento formal"},
+      {name:"Informe desempeño",path:"/projects/[id]/closing/performance",desc:"SPI/CPI/CSAT finales"},
+      {name:"Retrospectiva",path:"/projects/[id]/closing/retro",desc:"Start/Stop/Continue"},
+      {name:"Lecciones aprendidas",path:"/projects/[id]/closing/lessons",desc:"Repositorio estructurado"},
+      {name:"Encuesta CSAT",path:"/projects/[id]/closing/csat",desc:"Voz del cliente"},
+    ],
+    entities:["lesson_learned","artifact_instance","metric_value"],
+    primaryRoles:["GP","PMO","SPONSOR","COML"], writeRoles:["GP","PMO"],
+    apis:[
+      {method:"POST",path:"/api/projects/[id]/closing/act",desc:"Emitir acta"},
+      {method:"GET/POST",path:"/api/projects/[id]/lessons",desc:"Lecciones"},
+      {method:"POST",path:"/api/projects/[id]/close",desc:"Cierre formal"},
+    ]},
+  { id:"knowledge-base", category:"governance", name:"Base de Conocimiento", icon:"◉", route:"/knowledge",
+    description:"Repositorio global de lecciones aprendidas, buenas prácticas y plantillas aplicables al portafolio",
+    screens:[
+      {name:"Buscador de lecciones",path:"/knowledge",desc:"Full-text por categoría y línea"},
+      {name:"Buenas prácticas",path:"/knowledge/best-practices",desc:"Por disciplina"},
+      {name:"Plantillas",path:"/knowledge/templates",desc:"Plantillas reutilizables"},
+    ],
+    entities:["lesson_learned","artifact_type"],
+    primaryRoles:["PMO","DIR-TEC","GP"], writeRoles:["PMO"],
+    apis:[
+      {method:"GET",path:"/api/knowledge/search",desc:"Búsqueda full-text"},
+      {method:"GET",path:"/api/knowledge/lessons",desc:"Lista paginada"},
+    ]},
+
+  // ADMINISTRACIÓN
+  { id:"admin-users", category:"admin", name:"Usuarios y Roles", icon:"◊", route:"/admin/users",
+    description:"Gestión de usuarios, asignación de roles, permisos RACI y relación con organizaciones",
+    screens:[
+      {name:"Usuarios",path:"/admin/users",desc:"Lista y CRUD"},
+      {name:"Roles y permisos",path:"/admin/roles",desc:"Configuración RACI"},
+      {name:"Organizaciones",path:"/admin/organizations",desc:"Clientes y contratistas"},
+    ],
+    entities:["user","organization"],
+    primaryRoles:["PMO","SPONSOR"], writeRoles:["PMO"],
+    apis:[
+      {method:"GET/POST",path:"/api/admin/users",desc:"CRUD usuarios"},
+      {method:"GET/POST",path:"/api/admin/organizations",desc:"CRUD orgs"},
+    ]},
+  { id:"admin-config", category:"admin", name:"Configuración del Sistema", icon:"⚙", route:"/admin/config",
+    description:"Catálogos maestros: líneas de negocio, tipos de artefacto, definiciones de métricas",
+    screens:[
+      {name:"Líneas de negocio",path:"/admin/config/business-lines",desc:"Taladros, Geofísica, Insitu, Lab"},
+      {name:"Catálogo de artefactos",path:"/admin/config/artifact-types",desc:"53 tipos + schemas"},
+      {name:"Catálogo de métricas",path:"/admin/config/metrics",desc:"55 métricas + fórmulas"},
+      {name:"Plantillas de fase",path:"/admin/config/phase-templates",desc:"Por línea de negocio"},
+    ],
+    entities:["business_line","artifact_type","metric_definition"],
+    primaryRoles:["PMO"], writeRoles:["PMO"],
+    apis:[
+      {method:"GET/POST",path:"/api/admin/business-lines",desc:"CRUD líneas"},
+      {method:"GET/POST",path:"/api/admin/artifact-types",desc:"CRUD tipos"},
+      {method:"GET/POST",path:"/api/admin/metrics",desc:"CRUD definiciones"},
+    ]},
+  { id:"admin-audit", category:"admin", name:"Auditoría", icon:"◎", route:"/admin/audit",
+    description:"Bitácora inmutable de eventos del sistema con búsqueda y exportación forense",
+    screens:[
+      {name:"Event log",path:"/admin/audit",desc:"Stream de eventos con filtros"},
+      {name:"Por entidad",path:"/admin/audit/entity/[type]/[id]",desc:"Historia de una entidad"},
+      {name:"Por usuario",path:"/admin/audit/user/[id]",desc:"Actividad de un usuario"},
+    ],
+    entities:["audit_event"],
+    primaryRoles:["PMO","SPONSOR"], writeRoles:[],
+    apis:[
+      {method:"GET",path:"/api/admin/audit",desc:"Búsqueda con filtros"},
+      {method:"GET",path:"/api/admin/audit/export",desc:"Exportación CSV"},
+    ]},
+];
+
+/* ═══════════════ STATS ══════════════════════════════════════ */
+const byCategory={};
+Object.keys(CATEGORIES).forEach(c=>byCategory[c]=0);
+MODULES.forEach(m=>byCategory[m.category]++);
+const totalScreens = MODULES.reduce((a,m)=>a+m.screens.length,0);
+const totalApis    = MODULES.reduce((a,m)=>a+m.apis.length,0);
+
+/* ═══════════════ STATE ══════════════════════════════════════ */
+let selectedCategory = "all";
+let selectedModule   = "project-dashboard";
+let view             = "map";
+
+/* ═══════════════ RENDER STATS BAR ══════════════════════════ */
+function renderStatsBar(){
+  document.getElementById('statsBar').innerHTML =
+    Object.entries(CATEGORIES).map(([key,c])=>`
+      <div class="stat-chip" data-cat="${key}"
+        style="background:${selectedCategory===key?c.color+'15':'rgba(15,25,45,.6)'};
+               border-color:${selectedCategory===key?c.color:c.color+'25'};
+               border-left-color:${c.color}">
+        <div class="sc-lbl" style="color:${c.color}">${c.label}</div>
+        <div class="sc-val">${byCategory[key]}</div>
+        <div class="sc-sub">módulos</div>
+      </div>`).join('')+`
+    <div class="stat-chip" style="border-color:rgba(167,139,250,.25);border-left-color:#a78bfa;cursor:default;background:rgba(15,25,45,.6)">
+      <div class="sc-lbl" style="color:#a78bfa">PANTALLAS</div>
+      <div class="sc-val">${totalScreens}</div>
+      <div class="sc-sub">rutas</div>
+    </div>
+    <div class="stat-chip" style="border-color:rgba(52,211,153,.25);border-left-color:#34d399;cursor:default;background:rgba(15,25,45,.6)">
+      <div class="sc-lbl" style="color:#34d399">ENDPOINTS</div>
+      <div class="sc-val">${totalApis}</div>
+      <div class="sc-sub">APIs REST</div>
+    </div>`;
+}
+
+/* ═══════════════ RENDER CONTROLS ════════════════════════════ */
+function renderControls(){
+  const mod = MODULES.find(m=>m.id===selectedModule);
+  const c   = CATEGORIES[mod.category];
+  ['map','detail','sitemap'].forEach(v=>{
+    const btn=document.querySelector(`[data-view="${v}"]`);
+    if(btn){
+      btn.style.background=view===v?`${c.color}15`:'rgba(15,25,45,.5)';
+      btn.style.borderColor=view===v?c.color:'rgba(255,255,255,.08)';
+      btn.style.color=view===v?c.color:'#94a3b8';
+    }
+  });
+}
+
+/* ═══════════════ RENDER MAP ═════════════════════════════════ */
+function renderMap(){
+  const vis = selectedCategory==='all' ? MODULES : MODULES.filter(m=>m.category===selectedCategory);
+  const groups = {};
+  vis.forEach(m=>{
+    if(!groups[m.category]) groups[m.category]=[];
+    groups[m.category].push(m);
+  });
+
+  // dynamic columns based on count
+  const colCount = c=>c<=2?2:c<=4?3:c<=6?4:4;
+
+  return `<div class="map-grid">${Object.entries(groups).map(([catKey,mods])=>{
+    const c=CATEGORIES[catKey];
+    return `<div class="cat-block">
+      <div class="cat-header">
+        <span class="cat-label" style="color:${c.color}">◇ ${c.label}</span>
+        <div class="cat-line" style="background:linear-gradient(90deg,${c.color}40,transparent)"></div>
+        <span class="cat-count">${mods.length} módulos</span>
+      </div>
+      <div class="modules-row" style="grid-template-columns:repeat(${colCount(mods.length)},1fr)">
+        ${mods.map(m=>{
+          const isSel=selectedModule===m.id;
+          return `<div class="module-card" data-mod="${m.id}"
+            style="background:${isSel?c.color+'18':'rgba(15,25,45,.5)'};
+                   border-color:${isSel?c.color:c.color+'30'};
+                   border-left-color:${c.color};
+                   box-shadow:${isSel?`0 0 18px ${c.color}20`:'none'}">
+            <div class="mc-head">
+              <span class="mc-icon" style="color:${c.color}">${m.icon}</span>
+              <span class="mc-name">${m.name}</span>
+            </div>
+            <div class="mc-route" style="color:${c.color}90">${m.route}</div>
+            <div class="mc-desc">${m.description}</div>
+            <div class="mc-pills">
+              <span class="mc-pill" style="border-color:rgba(255,255,255,.08)">${m.screens.length} screens</span>
+              <span class="mc-pill" style="border-color:rgba(52,211,153,.2);color:#34d399">${m.apis.length} APIs</span>
+              <span class="mc-pill" style="border-color:rgba(167,139,250,.2);color:#a78bfa">${m.entities.length} entidades</span>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* ═══════════════ RENDER DETAIL ══════════════════════════════ */
+function renderDetail(){
+  const m = MODULES.find(x=>x.id===selectedModule);
+  const c = CATEGORIES[m.category];
+
+  const screensHTML=m.screens.map(s=>`
+    <div class="screen-item">
+      <div class="screen-name">${s.name}</div>
+      <div class="screen-path" style="color:${c.color}80">${s.path}</div>
+      <div class="screen-desc">${s.desc}</div>
+    </div>`).join('');
+
+  const entHTML=`<div class="ent-tags">${m.entities.map(e=>`<div class="ent-tag">${e}</div>`).join('')}</div>`;
+
+  const readRolesHTML=m.primaryRoles.map(r=>`<span class="role-tag" style="color:${ROLES[r]?.color||'#94a3b8'};background:${(ROLES[r]?.color||'#94a3b8')}15;border-color:${(ROLES[r]?.color||'#94a3b8')}45">${r}</span>`).join('');
+  const writeRolesHTML=m.writeRoles.length===0?'':`<div class="roles-section">
+    <div class="roles-lbl">ESCRITURA</div>
+    <div class="role-tags">${m.writeRoles.map(r=>`<span class="role-tag write" style="color:${ROLES[r]?.color||'#94a3b8'};background:${(ROLES[r]?.color||'#94a3b8')}25;border-color:${ROLES[r]?.color||'#94a3b8'}">✎ ${r}</span>`).join('')}</div>
+  </div>`;
+
+  const apisHTML=m.apis.map(a=>`
+    <div class="api-item">
+      <span class="api-method">${a.method}</span>
+      <div>
+        <div class="api-path">${a.path}</div>
+        <div class="api-desc">${a.desc}</div>
+      </div>
+    </div>`).join('');
+
+  return `
+    <div class="detail-header"
+      style="background:linear-gradient(135deg,${c.color}08,transparent);border-color:${c.color}30;border-left-color:${c.color}">
+      <div class="dh-icon-box" style="background:${c.color}15;border-color:${c.color}50;color:${c.color}">
+        ${m.icon}
+      </div>
+      <div class="dh-meta">
+        <div class="dh-cat" style="color:${c.color}">${c.label} · ${m.id}</div>
+        <div class="dh-name">${m.name}</div>
+        <div class="dh-route" style="color:${c.color}80">${m.route}</div>
+        <div class="dh-desc">${m.description}</div>
+      </div>
+      <div class="dh-stats">
+        <div class="dh-stat"><div class="sv" style="color:${c.color}">${m.screens.length}</div><div class="sl">SCREENS</div></div>
+        <div class="dh-stat"><div class="sv" style="color:#34d399">${m.apis.length}</div><div class="sl">APIs</div></div>
+        <div class="dh-stat"><div class="sv" style="color:#a78bfa">${m.entities.length}</div><div class="sl">ENTIDADES</div></div>
+      </div>
+    </div>
+
+    <div class="detail-body">
+      <div>
+        <div class="det-panel" style="margin-bottom:12px">
+          <div class="det-panel-lbl" style="color:#22d3ee">◇ PANTALLAS (${m.screens.length})</div>
+          ${screensHTML}
+        </div>
+        <div class="det-panel">
+          <div class="det-panel-lbl" style="color:#a78bfa">◈ ENTIDADES DE DATOS</div>
+          ${entHTML}
+        </div>
+      </div>
+      <div>
+        <div class="det-panel">
+          <div class="det-panel-lbl" style="color:#fbbf24">◉ ROLES CON ACCESO</div>
+          <div class="roles-section">
+            <div class="roles-lbl">LECTURA</div>
+            <div class="role-tags">${readRolesHTML}</div>
+          </div>
+          ${writeRolesHTML}
+        </div>
+      </div>
+    </div>
+
+    <div class="det-panel">
+      <div class="det-panel-lbl" style="color:#34d399">◎ ENDPOINTS REST (${m.apis.length})</div>
+      <div class="api-grid">${apisHTML}</div>
+    </div>`;
+}
+
+/* ═══════════════ RENDER SITEMAP ═════════════════════════════ */
+function renderSitemap(){
+  const content=Object.entries(CATEGORIES).map(([catKey,c])=>{
+    const mods=MODULES.filter(m=>m.category===catKey);
+    const modsHTML=mods.map(m=>{
+      const screensHTML=m.screens.map((s,i)=>`
+        <div class="sitemap-screen">
+          <span style="color:${c.color}80">│ ${i===m.screens.length-1?'└─':'├─'}</span> ${s.path}
+          <span style="color:#475569;margin-left:8px">— ${s.desc}</span>
+        </div>`).join('');
+      return `<div class="sitemap-mod">
+        <div class="sitemap-mod-line">
+          <span style="color:${c.color}">├─</span>
+          <span style="color:${c.color};margin:0 4px">${m.icon}</span>
+          <strong>${m.name}</strong>
+          <span style="color:#64748b;font-size:10px;margin-left:8px;font-family:inherit">${m.route}</span>
+        </div>
+        ${screensHTML}
+      </div>`;
+    }).join('');
+    return `<div style="margin-bottom:14px">
+      <div class="sitemap-cat-title" style="color:${c.color}">┌── ${c.label}</div>
+      ${modsHTML}
+    </div>`;
+  }).join('');
+
+  return `<div class="sitemap-wrap">
+    <div style="color:#22d3ee;font-size:10px;letter-spacing:3px;margin-bottom:12px;font-weight:700">◈ SITEMAP COMPLETO · NEXT.JS APP ROUTER</div>
+    ${content}
+  </div>`;
+}
+
+/* ═══════════════ RENDER FOOTER ══════════════════════════════ */
+function renderFooter(){
+  document.getElementById('footer').innerHTML=`
+    <div class="footer-lbl">◈ NEXT.JS APP ROUTER · 7 CATEGORÍAS</div>
+    <div class="footer-stats">
+      <span style="color:#22d3ee">${MODULES.length} módulos</span>
+      <span style="color:#64748b">·</span>
+      <span style="color:#a78bfa">${totalScreens} pantallas</span>
+      <span style="color:#64748b">·</span>
+      <span style="color:#34d399">${totalApis} endpoints</span>
+    </div>`;
+}
+
+/* ═══════════════ FULL RENDER ═════════════════════════════════ */
+function render(){
+  document.getElementById('mainTitle').textContent=
+    `Aplicación — ${MODULES.length} módulos · ${totalScreens} pantallas · ${totalApis} endpoints`;
+  renderStatsBar();
+  renderControls();
+  renderFooter();
+
+  const content=document.getElementById('content');
+  if(view==='map')         content.innerHTML=renderMap();
+  else if(view==='detail') content.innerHTML=renderDetail();
+  else                     content.innerHTML=renderSitemap();
+}
+
+/* ═══════════════ EVENTS ══════════════════════════════════════ */
+document.addEventListener('click',e=>{
+  const catChip=e.target.closest('[data-cat]');
+  if(catChip){
+    const k=catChip.dataset.cat;
+    selectedCategory=selectedCategory===k?'all':k;
+    render(); return;
+  }
+  const viewBtn=e.target.closest('[data-view]');
+  if(viewBtn){ view=viewBtn.dataset.view; render(); return; }
+
+  const modCard=e.target.closest('[data-mod]');
+  if(modCard){ selectedModule=modCard.dataset.mod; if(view==='map') view='detail'; render(); return; }
+});
+
+/* ═══════════════ INIT ════════════════════════════════════════ */
+render();
+</script>
+</body>
+</html>

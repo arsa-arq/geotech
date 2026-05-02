@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exploración Geotécnica — Ciclo de Vida Híbrido (9 Fases)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #070d1a;
+    min-height: 100vh;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    color: #e2e8f0;
+    padding: 28px 24px;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(34,211,238,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .root { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+
+  /* ── HEADER ── */
+  .header { margin-bottom: 28px; }
+  .header-top {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 8px;
+  }
+  .header-eyebrow { color: #22d3ee; font-size: 10px; letter-spacing: 4px; }
+  .header-line { flex: 1; height: 1px; background: linear-gradient(90deg,rgba(34,211,238,0.4),transparent); }
+  .header-version { color: #475569; font-size: 10px; letter-spacing: 2px; }
+  .header h1 { font-size: 24px; font-weight: 700; color: #f1f5f9; letter-spacing: -0.5px; }
+  .header p { color: #94a3b8; font-size: 12.5px; line-height: 1.6; margin-top: 10px; max-width: 860px; }
+  .header p .c-cyan { color: #22d3ee; }
+  .header p em { color: #a78bfa; font-style: italic; }
+
+  /* ── LEGEND ── */
+  .legend { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 24px; }
+  .legend-card {
+    padding: 12px 14px;
+    background: rgba(15,25,45,0.6);
+    border-radius: 6px;
+    border-left: 3px solid;
+  }
+  .legend-card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .legend-symbol { font-size: 14px; }
+  .legend-label { font-size: 10px; letter-spacing: 3px; font-weight: 700; }
+  .legend-desc { color: #94a3b8; font-size: 11px; line-height: 1.4; }
+
+  /* ── TIMELINE ── */
+  .timeline {
+    background: rgba(15,25,45,0.5);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 20px 20px 18px;
+    margin-bottom: 22px;
+  }
+  .timeline-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+  }
+  .timeline-header span:first-child { color: #64748b; font-size: 10px; letter-spacing: 3px; }
+  .timeline-header span:last-child  { color: #334155; font-size: 10px; }
+
+  /* Gate diamonds */
+  .gates-row { position: relative; height: 16px; margin-bottom: 2px; display: flex; width: 100%; }
+  .gate-slot { position: relative; }
+  .gate-diamond { position: absolute; right: -4px; top: 0; font-size: 9px; }
+
+  /* Phase bars */
+  .phases-bar { display: flex; width: 100%; height: 60px; gap: 2px; }
+  .phase-bar {
+    border-radius: 4px; cursor: pointer; position: relative;
+    transition: all 0.2s; overflow: hidden;
+    border: 1px solid;
+  }
+  .phase-bar:hover { filter: brightness(1.15); }
+  .sprints-row {
+    position: absolute; bottom: 5px; left: 4px; right: 4px;
+    display: flex; gap: 2px; height: 4px; align-items: center;
+  }
+  .sprint-tick { flex: 1; border-radius: 1px; opacity: 0.55; }
+  .phase-bar-inner { padding: 7px 8px; }
+  .phase-bar-tag { font-size: 9px; letter-spacing: 1.5px; font-weight: 700; }
+  .phase-bar-name {
+    font-size: 10.5px; font-weight: 600; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Duration row */
+  .duration-row { display: flex; width: 100%; margin-top: 6px; }
+  .duration-cell { color: #475569; font-size: 9px; text-align: center; letter-spacing: 0.5px; }
+
+  /* ── DETAIL PANEL ── */
+  .detail {
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    border: 1px solid;
+  }
+  .detail-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+  .detail-icon {
+    width: 54px; height: 54px; border-radius: 8px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    flex-shrink: 0; border: 1px solid;
+  }
+  .detail-icon-sym { font-size: 18px; }
+  .detail-icon-num { font-size: 9px; font-weight: 700; letter-spacing: 1px; margin-top: 2px; }
+  .detail-meta { flex: 1; }
+  .detail-meta-top { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap; }
+  .detail-approach-label { font-size: 10px; letter-spacing: 3px; font-weight: 700; }
+  .detail-sep { height: 1px; width: 30px; }
+  .detail-weeks { color: #64748b; font-size: 10px; letter-spacing: 2px; }
+  .detail-h2 { font-size: 18px; font-weight: 700; color: #f1f5f9; letter-spacing: -0.3px; }
+  .detail-rationale { color: #94a3b8; font-size: 12px; line-height: 1.6; margin-top: 8px; }
+  .detail-rationale-label { font-size: 10px; letter-spacing: 2px; }
+
+  /* Columns */
+  .cols { display: grid; gap: 14px; }
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .cols-1 { grid-template-columns: 1fr; }
+
+  .col-pred {
+    padding: 16px 18px;
+    background: rgba(34,211,238,0.04);
+    border: 1px solid rgba(34,211,238,0.2);
+    border-radius: 8px;
+  }
+  .col-agile {
+    padding: 16px 18px;
+    border-radius: 8px;
+    border: 1px solid;
+  }
+  .col-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .col-header-sym { font-size: 12px; }
+  .col-header-label { font-size: 10px; letter-spacing: 3px; font-weight: 700; }
+
+  /* SubSection */
+  .subsection { margin-bottom: 12px; }
+  .subsection-label { color: #64748b; font-size: 9px; letter-spacing: 2px; margin-bottom: 6px; }
+  .subsection-content { display: flex; flex-direction: column; gap: 4px; }
+
+  /* ListItem */
+  .list-item { display: flex; gap: 8px; align-items: flex-start; }
+  .list-item-arrow { font-size: 9px; margin-top: 3px; flex-shrink: 0; }
+  .list-item-text { color: #cbd5e1; font-size: 11.5px; line-height: 1.5; }
+
+  /* Artifact tags */
+  .tags-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag-chip {
+    font-size: 10px; padding: 2px 8px; border-radius: 3px; border: 1px solid; letter-spacing: 0.5px;
+  }
+
+  /* Stage gate */
+  .gate-box {
+    margin-top: 12px; padding: 10px 12px;
+    background: rgba(34,211,238,0.08);
+    border-left: 2px solid #22d3ee;
+    border-radius: 3px;
+  }
+  .gate-label { color: #22d3ee; font-size: 9px; letter-spacing: 2px; margin-bottom: 3px; }
+  .gate-text  { color: #e2e8f0; font-size: 11px; line-height: 1.4; }
+
+  /* Cadence */
+  .cadence { color: #cbd5e1; font-size: 11.5px; line-height: 1.5; font-style: italic; }
+
+  /* ── DOMAINS ── */
+  .domains-panel {
+    background: rgba(15,25,45,0.5);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .domains-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .domains-header-icon { color: #a78bfa; font-size: 11px; }
+  .domains-header-label { color: #a78bfa; font-size: 10px; letter-spacing: 3px; font-weight: 700; }
+  .domains-header-line { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(167,139,250,0.3), transparent); }
+  .domains-count { color: #64748b; font-size: 10px; }
+  .domains-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+  .domain-chip {
+    padding: 10px 12px; border-radius: 5px; border: 1px solid; transition: all 0.3s;
+  }
+  .domain-chip-code { font-size: 9px; letter-spacing: 2px; font-weight: 700; margin-bottom: 2px; }
+  .domain-chip-name { font-size: 11px; }
+
+  /* ── SUMMARY MATRIX ── */
+  .matrix-panel {
+    background: rgba(15,25,45,0.3);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .matrix-label { color: #64748b; font-size: 9px; letter-spacing: 3px; margin-bottom: 10px; }
+  .matrix-grid { display: grid; grid-template-columns: repeat(9,1fr); gap: 4px; }
+  .matrix-cell {
+    padding: 8px 4px; text-align: center; cursor: pointer;
+    border-radius: 4px; transition: all 0.2s; border: 1px solid transparent;
+  }
+  .matrix-cell:hover { filter: brightness(1.2); }
+  .matrix-cell-sym { font-size: 11px; margin-bottom: 2px; }
+  .matrix-cell-num { color: #cbd5e1; font-size: 9px; font-weight: 700; }
+  .matrix-cell-tag { font-size: 8px; letter-spacing: 1px; margin-top: 1px; }
+
+  /* ── FOOTER ── */
+  .footer {
+    display: flex; justify-content: space-between;
+    color: #334155; font-size: 10px; letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+<div class="root">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <span class="header-eyebrow">◈ BASADO EN METODOLOGÍA · PMI / PMBOK 8</span>
+      <div class="header-line"></div>
+      <span class="header-version">v2.0 · Geotech</span>
+    </div>
+    <h1>Proyecto de Exploración Geotécnica — Ciclo de Vida Híbrido (9 Fases)</h1>
+    <p>
+      Ciclo de vida completo desde la <span class="c-cyan">oferta técnico-económica</span> hasta las
+      <span class="c-cyan">lecciones aprendidas</span>. Marco contractual predictivo con células
+      ágiles en fases de alta incertidumbre técnica. Cada fase declara su enfoque de desarrollo conforme al dominio
+      <em>"Enfoque de Desarrollo y Ciclo de Vida"</em> de PMBOK 8.
+    </p>
+  </div>
+
+  <!-- APPROACH LEGEND -->
+  <div class="legend" id="legend"></div>
+
+  <!-- TIMELINE -->
+  <div class="timeline">
+    <div class="timeline-header">
+      <span>LÍNEA DE VIDA DEL PROYECTO · 9 FASES</span>
+      <span>◆ = Stage Gate</span>
+    </div>
+    <div class="gates-row" id="gates"></div>
+    <div class="phases-bar" id="phasesBar"></div>
+    <div class="duration-row" id="durationRow"></div>
+  </div>
+
+  <!-- DETAIL -->
+  <div class="detail" id="detail"></div>
+
+  <!-- DOMAINS -->
+  <div class="domains-panel" id="domainsPanel"></div>
+
+  <!-- MATRIX -->
+  <div class="matrix-panel">
+    <div class="matrix-label">MATRIZ DE ENFOQUE POR FASE · VISTA GLOBAL</div>
+    <div class="matrix-grid" id="matrixGrid"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span>◈ PMBOK 8 · PMI · Hybrid Life Cycle</span>
+    <span>9 fases · 3 enfoques · 8 dominios</span>
+  </div>
+
+</div>
+
+<script>
+const APPROACHES = {
+  predictive: { color:"#22d3ee", label:"PREDICTIVO", tag:"PRED", symbol:"◆",
+    description:"Plan-driven · Línea base fija · Gestión por hitos" },
+  hybrid:     { color:"#fbbf24", label:"HÍBRIDO",    tag:"HYB",  symbol:"◈",
+    description:"Marco predictivo con ejecución ágil · Rolling-wave" },
+  adaptive:   { color:"#34d399", label:"ADAPTATIVO", tag:"AGL",  symbol:"≋",
+    description:"Iterativo · Backlog priorizado · Refinamiento continuo" },
+};
+
+const DOMAINS = [
+  { code:"STK",  name:"Interesados" },
+  { code:"TEAM", name:"Equipo" },
+  { code:"LC",   name:"Enfoque y Ciclo" },
+  { code:"PLAN", name:"Planificación" },
+  { code:"WORK", name:"Trabajo" },
+  { code:"DELIV",name:"Entrega" },
+  { code:"MEAS", name:"Medición" },
+  { code:"UNC",  name:"Incertidumbre" },
+];
+
+const phases = [
+  { id:"offer", num:"F1", name:"Oferta Técnico-Económica", approach:"hybrid", weeks:"2–4 sem", width:8,
+    rationale:"Deadline del RFP es fijo, pero la construcción de la oferta exige ciclos cortos de convergencia entre técnica, comercial, legal y riesgos hasta afinar la propuesta final.",
+    predictive:{ anchors:["Fecha límite de entrega (contractual)","Requerimientos del RFP / TdR","Matriz de cumplimiento (compliance matrix)","Estructura obligatoria de la propuesta","Go/No-Go gate previo a la entrega"],
+      artifacts:["Propuesta Técnica","Propuesta Económica","Compliance Matrix","Carta de Presentación"],
+      gate:"Oferta entregada en tiempo y forma al cliente" },
+    agile:{ cadence:"Sprints de 2–3 días con review cruzada técnica / comercial",
+      ceremonies:["Daily del equipo de oferta (15 min)","Review técnica por disciplina","Review comercial y de márgenes","Go/No-Go gate antes de entrega"],
+      artifacts:["Kanban de secciones de la oferta","Backlog de preguntas al cliente (Q&A)","Tablero de riesgos comerciales y técnicos","Versionado de precios (v1 → v_final)"],
+      metrics:["% cumplimiento vs RFP","Margen objetivo vs actual","Días a deadline"] },
+    domains:["STK","TEAM","LC","PLAN","UNC","MEAS"] },
+
+  { id:"init", num:"F2", name:"Iniciación", approach:"predictive", weeks:"1 sem", width:4,
+    rationale:"Formalización post-adjudicación: traspaso del equipo de oferta al equipo de ejecución, firma de contrato y apertura del proyecto. Secuencia lineal sin iteración.",
+    predictive:{ anchors:["Transferencia de oferta → ejecución","Acta de constitución (Project Charter)","Registro de interesados actualizado","Contrato firmado y anexos","Apertura del proyecto en ERP","Identificación preliminar de riesgos ejecutivos"],
+      artifacts:["Project Charter","Stakeholder Register","Contrato & Anexos","Código de proyecto"],
+      gate:"Kick-off interno y externo aprobados" },
+    agile:null, domains:["STK","TEAM","LC","UNC"] },
+
+  { id:"plan", num:"F3", name:"Planificación de Trabajos", approach:"predictive", weeks:"2–3 sem", width:8,
+    rationale:"Base contractual rígida: EDT, cronograma, presupuesto, plan HSE y de calidad deben sellarse antes de movilizar. Constituye el Stage Gate 1 hacia ejecución.",
+    predictive:{ anchors:["EDT/WBS hasta nivel de paquete de trabajo","Cronograma maestro (schedule baseline)","Presupuesto detallado (BAC) con contingencia","Plan HSE y permisos ambientales","Matriz de riesgos P×I y plan de respuesta","Plan de gestión de interesados y comunicaciones","Plan de calidad QC/QA","Plan de adquisiciones (equipos, subcontratos)"],
+      artifacts:["WBS","Schedule Baseline","Cost Baseline","Risk Register","HSE Plan","Quality Plan","Procurement Plan"],
+      gate:"Stage Gate 1 — Triple restricción aprobada" },
+    agile:null, domains:["PLAN","UNC","STK","TEAM","LC"] },
+
+  { id:"field", num:"F4", name:"Ejecución de Campo", approach:"hybrid", weeks:"8–16 sem", width:26, sprints:12,
+    rationale:"Contrato exige baseline fija (EVM, hitos), pero los hallazgos del subsuelo son inciertos → ejecución ágil permite reasignar sondeos, profundidades y ensayos según descubrimientos reales.",
+    predictive:{ anchors:["Cronograma de sondeos (línea base bloqueada)","Baseline de costos vigilada con EVM","Hitos de avance 30 % / 60 % / 90 %","Cumplimiento HSE y permisos"],
+      artifacts:["Informe de avance semanal","Curva S","EVM dashboard"],
+      gate:"Cobertura de exploración validada técnicamente" },
+    agile:{ cadence:"Sprints semanales de producción de campo",
+      ceremonies:["Daily stand-up HSE (15 min)","Sprint planning semanal por cuadrilla","Sprint review técnica al cierre de semana","Retrospectiva quincenal"],
+      artifacts:["Kanban de sondeos (Pendiente → Perforando → Ensayando → Validado)","Backlog priorizado por criticidad geotécnica","Rolling-wave plan (refinamiento ante hallazgos)"],
+      metrics:["Velocity por cuadrilla","SPI / CPI semanal","HSE KPIs","Tasa de reproceso"] },
+    domains:["DELIV","WORK","MEAS","UNC","TEAM"] },
+
+  { id:"lab", num:"F5", name:"Ejecución de Laboratorios", approach:"hybrid", weeks:"4–8 sem", width:15, sprints:8,
+    rationale:"Lead times fijos por normativa ASTM/ISO definen la baseline, pero el flujo de muestras es asíncrono y obliga a gestión tipo Kanban con WIP limits en vez de sprints.",
+    predictive:{ anchors:["Plan de ensayos por unidad geotécnica","Cronograma con lead times por técnica","Protocolos ASTM / ISO / INV vigentes"],
+      artifacts:["Plan de ensayos","Cadena de custodia de muestras"],
+      gate:"Resultados validados y firmados por laboratorio" },
+    agile:{ cadence:"Flujo continuo tipo Kanban (sin sprints fijos)",
+      ceremonies:["Check-in diario de laboratorio (10 min)","Review semanal de QC"],
+      artifacts:["Kanban de muestras (Recibida → En ensayo → QC → Liberada)","WIP limits por tipo de ensayo"],
+      metrics:["Throughput de muestras/semana","Tiempo de ciclo","Tasa de re-ensayo"] },
+    domains:["DELIV","MEAS","WORK","TEAM"] },
+
+  { id:"anal", num:"F6", name:"Análisis e Interpretación", approach:"adaptive", weeks:"3–6 sem", width:13, sprints:4,
+    rationale:"Fase cognitiva de alta incertidumbre: el modelo geotécnico se construye por hipótesis sucesivas que se validan o descartan. El refinamiento iterativo es el único enfoque viable.",
+    predictive:{ anchors:["Deadline contractual del entregable","Definition of Done del modelo geotécnico"],
+      artifacts:["Criterios de aceptación del modelo"],
+      gate:"Modelo v1.0 validado por revisor técnico senior" },
+    agile:{ cadence:"Sprints de modelado de 1–2 semanas",
+      ceremonies:["Sprint planning por hipótesis técnica","Daily técnica (15 min)","Sprint review con stakeholders técnicos","Retrospectiva al cierre de cada sprint"],
+      artifacts:["Backlog de incertidumbres técnicas priorizado","Modelo geotécnico versionado (v0.1 → v1.0)","Tablero de hipótesis (validadas / descartadas / pendientes)"],
+      metrics:["Incertidumbres cerradas/sprint","Iteraciones del modelo","Cobertura de hipótesis"] },
+    domains:["UNC","TEAM","WORK","MEAS"] },
+
+  { id:"deliv", num:"F7", name:"Generación de Entregables", approach:"hybrid", weeks:"2–4 sem", width:11, sprints:4,
+    rationale:"La estructura del informe y el flujo QC/QA son predictivos (índice, normativa, formato contractual), pero la redacción y los ciclos de comentarios internos y del cliente son iterativos.",
+    predictive:{ anchors:["Estructura y formato del informe (según contrato)","Listado completo de entregables documentales y planos","Normativa aplicable (NSR-10, ASTM, ISO, INVIAS)","Flujo QC/QA documentado","Hitos de entrega parciales y final"],
+      artifacts:["Informe geotécnico","Planos","Memorias de cálculo","Anexos","Presentación ejecutiva"],
+      gate:"Entregables formalmente aceptados por el cliente" },
+    agile:{ cadence:"Sprints de redacción semanales con revisión cruzada",
+      ceremonies:["Stand-up diario del equipo de redacción","Peer review técnica por sección","Review QC/QA del líder","Review con cliente al cierre de sprint"],
+      artifacts:["Kanban de secciones (Borrador → Revisado → QC → Aprobado)","Backlog de comentarios del cliente","Versionado del informe (v0.1 → v1.0 → vFinal)"],
+      metrics:["Secciones completadas/sprint","Ciclo comentario-resolución","Tasa de rework"] },
+    domains:["DELIV","STK","TEAM","MEAS"] },
+
+  { id:"bill", num:"F8", name:"Facturación", approach:"predictive", weeks:"Transversal", width:9,
+    rationale:"Proceso administrativo-contable reglado por hitos contractuales, retenciones y requisitos fiscales. Flujo transaccional sin incertidumbre técnica ni necesidad de iteración.",
+    predictive:{ anchors:["Hitos de facturación definidos en el contrato","Actas de avance / actas parciales firmadas","Retenciones y amortización de anticipos","Requisitos fiscales y tributarios","Factura final con paz y salvo"],
+      artifacts:["Actas parciales","Facturas","Soportes HSE/calidad","Certificación de cumplimiento","Paz y salvo"],
+      gate:"Factura final cobrada y retenciones liberadas" },
+    agile:null, domains:["STK","DELIV","MEAS"] },
+
+  { id:"close", num:"F9", name:"Cierre y Lecciones Aprendidas", approach:"hybrid", weeks:"1–2 sem", width:6, sprints:2,
+    rationale:"Cierre administrativo lineal (acta, archivo, liberación contractual) combinado con retrospectiva ágil que alimenta el repositorio de conocimiento del portafolio.",
+    predictive:{ anchors:["Acta de cierre contractual firmada","Liberación de reservas y garantías","Archivo del proyecto y documentación","Cierre de órdenes de compra y subcontratos","Evaluación final de desempeño vs baseline"],
+      artifacts:["Acta de cierre","Informe de desempeño final","Dossier del proyecto"],
+      gate:"Cierre formal y proyecto archivado" },
+    agile:{ cadence:"Retrospectiva estructurada del proyecto completo",
+      ceremonies:["Retrospectiva de cierre (Start / Stop / Continue)","Entrevistas con stakeholders clave","Sesión de lecciones aprendidas con el equipo","Socialización al portafolio"],
+      artifacts:["Repositorio de lecciones aprendidas versionado","Registro de buenas prácticas por disciplina","Recomendaciones para futuros proyectos","Actualización de plantillas y procedimientos"],
+      metrics:["CSAT / NPS del cliente","Desviación final SPI / CPI","N.º lecciones capturadas"] },
+    domains:["DELIV","STK","TEAM","MEAS"] },
+];
+
+let selected = "field";
+
+function hex2(c){ return c.length===7 ? c : c; }
+function c(color, alpha){ return color + Math.round(alpha*255).toString(16).padStart(2,'0'); }
+
+/* ── HELPERS ─────────────────────────────────────────────── */
+function listItem(color, text){
+  return `<div class="list-item">
+    <span class="list-item-arrow" style="color:${color}">▸</span>
+    <span class="list-item-text">${text}</span>
+  </div>`;
+}
+
+function subSection(label, inner){
+  return `<div class="subsection">
+    <div class="subsection-label">${label}</div>
+    <div class="subsection-content">${inner}</div>
+  </div>`;
+}
+
+function tagChip(color, text){
+  return `<span class="tag-chip" style="color:${color};background:${color}14;border-color:${color}40">${text}</span>`;
+}
+
+/* ── RENDER LEGEND ─────────────────────────────────────────── */
+function renderLegend(){
+  document.getElementById('legend').innerHTML = Object.entries(APPROACHES).map(([,a])=>`
+    <div class="legend-card" style="border-color:${a.color}30;border-left-color:${a.color}">
+      <div class="legend-card-top">
+        <span class="legend-symbol" style="color:${a.color}">${a.symbol}</span>
+        <span class="legend-label" style="color:${a.color}">${a.label}</span>
+      </div>
+      <div class="legend-desc">${a.description}</div>
+    </div>`).join('');
+}
+
+/* ── RENDER TIMELINE ────────────────────────────────────────── */
+function renderTimeline(){
+  const gates = document.getElementById('gates');
+  const bar   = document.getElementById('phasesBar');
+  const dur   = document.getElementById('durationRow');
+
+  gates.innerHTML = phases.map(p=>`
+    <div class="gate-slot" style="width:${p.width}%">
+      <div class="gate-diamond" style="color:${APPROACHES[p.approach].color}">◆</div>
+    </div>`).join('');
+
+  bar.innerHTML = phases.map(p=>{
+    const a = APPROACHES[p.approach];
+    const isSel = p.id === selected;
+    const sprints = p.sprints ? Array.from({length:p.sprints}).map(()=>
+      `<div class="sprint-tick" style="background:${a.color};height:${p.approach==='adaptive'?4:2}px"></div>`).join('') : '';
+    return `<div class="phase-bar" data-id="${p.id}"
+      style="width:${p.width}%;
+             background:linear-gradient(180deg,${a.color}${isSel?'28':'14'},${a.color}${isSel?'08':'04'});
+             border-color:${isSel?a.color:a.color+'30'};
+             box-shadow:${isSel?`0 0 18px ${a.color}30`:'none'}">
+      ${sprints?`<div class="sprints-row">${sprints}</div>`:''}
+      <div class="phase-bar-inner">
+        <div class="phase-bar-tag" style="color:${a.color}">${p.num}·${a.tag}</div>
+        <div class="phase-bar-name" style="color:${isSel?'#f1f5f9':'#cbd5e1'}">${p.name}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  dur.innerHTML = phases.map(p=>
+    `<div class="duration-cell" style="width:${p.width}%">${p.weeks}</div>`).join('');
+}
+
+/* ── RENDER DETAIL ──────────────────────────────────────────── */
+function renderDetail(){
+  const phase = phases.find(p=>p.id===selected);
+  const a = APPROACHES[phase.approach];
+  const el = document.getElementById('detail');
+
+  el.style.background = `linear-gradient(135deg, rgba(15,25,45,0.9), rgba(13,31,45,0.6))`;
+  el.style.borderColor = a.color + '30';
+  el.style.boxShadow  = `0 0 32px ${a.color}10, inset 0 0 60px rgba(0,0,0,0.2)`;
+
+  // Predictive column
+  const predCol = `
+    <div class="col-pred">
+      <div class="col-header">
+        <span class="col-header-sym" style="color:#22d3ee">◆</span>
+        <span class="col-header-label" style="color:#22d3ee">CAPA PREDICTIVA</span>
+      </div>
+      ${subSection('ANCLAS', phase.predictive.anchors.map(a=>listItem('#22d3ee',a)).join(''))}
+      ${subSection('ARTEFACTOS',`<div class="tags-wrap">${phase.predictive.artifacts.map(a=>tagChip('#22d3ee',a)).join('')}</div>`)}
+      <div class="gate-box">
+        <div class="gate-label">▸ STAGE GATE / CRITERIO DE SALIDA</div>
+        <div class="gate-text">${phase.predictive.gate}</div>
+      </div>
+    </div>`;
+
+  // Agile column
+  let agileCol = '';
+  if(phase.agile){
+    agileCol = `
+      <div class="col-agile" style="background:${a.color}08;border-color:${a.color}30">
+        <div class="col-header">
+          <span class="col-header-sym" style="color:${a.color}">≋</span>
+          <span class="col-header-label" style="color:${a.color}">CAPA ÁGIL</span>
+        </div>
+        ${subSection('CADENCIA',`<div class="cadence">${phase.agile.cadence}</div>`)}
+        ${subSection('CEREMONIAS', phase.agile.ceremonies.map(c=>listItem(a.color,c)).join(''))}
+        ${subSection('ARTEFACTOS ÁGILES', phase.agile.artifacts.map(c=>listItem(a.color,c)).join(''))}
+        ${subSection('MÉTRICAS',`<div class="tags-wrap">${phase.agile.metrics.map(m=>tagChip(a.color,m)).join('')}</div>`)}
+      </div>`;
+  }
+
+  el.innerHTML = `
+    <div class="detail-head">
+      <div class="detail-icon" style="background:${a.color}12;border-color:${a.color}50">
+        <span class="detail-icon-sym" style="color:${a.color}">${a.symbol}</span>
+        <span class="detail-icon-num" style="color:${a.color}">${phase.num}</span>
+      </div>
+      <div class="detail-meta">
+        <div class="detail-meta-top">
+          <span class="detail-approach-label" style="color:${a.color}">${a.label}</span>
+          <div class="detail-sep" style="background:${a.color}40"></div>
+          <span class="detail-weeks">${phase.weeks.toUpperCase()}</span>
+        </div>
+        <h2 class="detail-h2">${phase.name}</h2>
+        <p class="detail-rationale">
+          <span class="detail-rationale-label" style="color:${a.color}">▸ RACIONAL &nbsp;</span>${phase.rationale}
+        </p>
+      </div>
+    </div>
+    <div class="cols ${phase.agile?'cols-2':'cols-1'}">
+      ${predCol}${agileCol}
+    </div>`;
+}
+
+/* ── RENDER DOMAINS ─────────────────────────────────────────── */
+function renderDomains(){
+  const phase = phases.find(p=>p.id===selected);
+  const el = document.getElementById('domainsPanel');
+  const chips = DOMAINS.map(d=>{
+    const active = phase.domains.includes(d.code);
+    return `<div class="domain-chip" style="
+      background:${active?'rgba(167,139,250,0.1)':'rgba(255,255,255,0.02)'};
+      border-color:${active?'rgba(167,139,250,0.5)':'rgba(255,255,255,0.05)'};
+      opacity:${active?1:0.4}">
+      <div class="domain-chip-code" style="color:${active?'#a78bfa':'#475569'}">${active?'● ':'○ '}${d.code}</div>
+      <div class="domain-chip-name" style="color:${active?'#e2e8f0':'#475569'}">${d.name}</div>
+    </div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="domains-header">
+      <span class="domains-header-icon">◉</span>
+      <span class="domains-header-label">DOMINIOS PMBOK 8 ACTIVOS EN ${phase.num}</span>
+      <div class="domains-header-line"></div>
+      <span class="domains-count">${phase.domains.length} / ${DOMAINS.length}</span>
+    </div>
+    <div class="domains-grid">${chips}</div>`;
+}
+
+/* ── RENDER MATRIX ──────────────────────────────────────────── */
+function renderMatrix(){
+  document.getElementById('matrixGrid').innerHTML = phases.map(p=>{
+    const a = APPROACHES[p.approach];
+    const isSel = p.id === selected;
+    return `<div class="matrix-cell" data-id="${p.id}"
+      style="background:${isSel?a.color+'15':'transparent'};
+             border-color:${isSel?a.color+'60':'transparent'}">
+      <div class="matrix-cell-sym" style="color:${a.color}">${a.symbol}</div>
+      <div class="matrix-cell-num">${p.num}</div>
+      <div class="matrix-cell-tag" style="color:${a.color}">${a.tag}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ── FULL RENDER ────────────────────────────────────────────── */
+function render(){
+  renderTimeline();
+  renderDetail();
+  renderDomains();
+  renderMatrix();
+}
+
+/* ── EVENT DELEGATION ───────────────────────────────────────── */
+document.addEventListener('click', e=>{
+  const bar = e.target.closest('[data-id]');
+  if(bar){ selected = bar.dataset.id; render(); }
+});
+
+/* ── INIT ───────────────────────────────────────────────────── */
+renderLegend();
+render();
+</script>
+</body>
+</html>

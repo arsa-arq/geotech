@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteca de Artefactos y Métricas — Geotech PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: #070d1a;
+    min-height: 100vh;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    color: #e2e8f0;
+    padding: 28px 24px 48px;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(34,211,238,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .root { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; }
+
+  /* ── HEADER ── */
+  .hd-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .hd-eye  { color: #22d3ee; font-size: 10px; letter-spacing: 4px; }
+  .hd-line { flex: 1; height: 1px; background: linear-gradient(90deg,rgba(34,211,238,.4),transparent); }
+  .hd-ver  { color: #475569; font-size: 10px; letter-spacing: 2px; }
+  h1 { font-size: 24px; font-weight: 700; color: #f1f5f9; letter-spacing: -.5px; }
+  .hd-desc { color: #94a3b8; font-size: 12.5px; line-height: 1.6; margin-top: 10px; max-width: 900px; }
+
+  /* ── PHASE SELECTOR ── */
+  .phase-sel {
+    background: rgba(15,25,45,.5);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 8px;
+    padding: 12px;
+    margin: 24px 0 20px;
+  }
+  .phase-sel-lbl { color: #64748b; font-size: 9px; letter-spacing: 3px; margin-bottom: 10px; padding-left: 4px; }
+  .phase-grid { display: grid; grid-template-columns: repeat(9,1fr); gap: 4px; }
+  .phase-btn {
+    padding: 10px 6px; text-align: center; cursor: pointer;
+    border-radius: 5px; border: 1px solid rgba(255,255,255,.06);
+    background: rgba(255,255,255,.02);
+    transition: all .2s;
+  }
+  .phase-btn:hover { filter: brightness(1.15); }
+  .phase-btn.active { box-shadow: 0 0 14px rgba(0,0,0,.3); }
+  .phase-btn .sym  { font-size: 12px; margin-bottom: 3px; }
+  .phase-btn .num  { font-size: 10px; font-weight: 700; }
+  .phase-btn .cnt  { font-size: 8px; margin-top: 2px; letter-spacing: .5px; color: #64748b; }
+
+  /* ── PHASE HEADER BAR ── */
+  .phase-bar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px; margin-bottom: 16px;
+    border-radius: 6px; border: 1px solid; border-left: 3px solid;
+  }
+  .phase-bar .sym   { font-size: 22px; }
+  .phase-bar .meta  { flex: 1; }
+  .phase-bar .tag   { font-size: 10px; letter-spacing: 3px; font-weight: 700; margin-bottom: 2px; }
+  .phase-bar .name  { font-size: 17px; font-weight: 700; color: #f1f5f9; letter-spacing: -.3px; }
+  .phase-bar .stats { display: flex; gap: 20px; align-items: center; }
+  .phase-bar .stat  { text-align: center; }
+  .phase-bar .stat-val { font-size: 20px; font-weight: 700; }
+  .phase-bar .stat-lbl { color: #64748b; font-size: 9px; letter-spacing: 2px; }
+  .phase-bar .divider  { width: 1px; height: 30px; background: rgba(255,255,255,.1); }
+
+  /* ── VIEW TOGGLE ── */
+  .view-toggle { display: flex; gap: 8px; margin-bottom: 20px; }
+  .view-btn {
+    flex: 1; padding: 12px 18px;
+    border-radius: 6px; cursor: pointer; border: 1px solid rgba(255,255,255,.08);
+    background: rgba(15,25,45,.5);
+    font-family: inherit; font-size: 11px; letter-spacing: 3px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: all .2s; color: #94a3b8;
+  }
+  .view-btn .vicon { font-size: 14px; }
+  .view-btn .vcnt  { font-size: 10px; opacity: .7; }
+
+  /* ── ARTIFACT CARDS ── */
+  .art-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .art-card {
+    border-radius: 7px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.08);
+    background: rgba(15,25,45,.5);
+    transition: all .2s;
+    overflow: hidden;
+  }
+  .art-card.open { background: rgba(15,25,45,.9); }
+
+  .art-card-head {
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 14px;
+  }
+
+  .art-icon {
+    width: 38px; height: 38px; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 14px;
+  }
+
+  .art-info { flex: 1; }
+  .art-id-row { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; }
+  .art-id  { font-size: 9px; letter-spacing: 2px; font-weight: 700; padding: 1px 6px; border-radius: 2px; }
+  .art-type { color: #64748b; font-size: 10px; }
+  .art-name { color: #f1f5f9; font-size: 13.5px; font-weight: 600; }
+
+  .art-owner { color: #64748b; font-size: 10px; text-align: right; max-width: 180px; }
+  .art-owner .lbl  { letter-spacing: 1.5px; margin-bottom: 2px; }
+  .art-owner .val  { color: #cbd5e1; font-size: 11px; }
+
+  .art-chevron { font-size: 14px; transition: transform .2s; flex-shrink: 0; color: #334155; }
+  .art-card.open .art-chevron { transform: rotate(180deg); }
+
+  /* artifact expanded body */
+  .art-body {
+    display: none;
+    padding: 0 18px 18px;
+    border-top: 1px solid rgba(34,211,238,.1);
+    margin-top: 2px;
+  }
+  .art-card.open .art-body { display: block; }
+
+  .art-body-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+
+  .art-mini-panel {
+    padding: 12px 14px; border-radius: 5px; border: 1px solid;
+  }
+  .art-mini-lbl  { font-size: 9px; letter-spacing: 2px; margin-bottom: 8px; }
+  .art-mini-text { color: #cbd5e1; font-size: 11px; line-height: 1.5; }
+
+  .fields-wrap { margin-top: 14px; }
+  .fields-lbl  { color: #a78bfa; font-size: 9px; letter-spacing: 2px; margin-bottom: 8px; }
+  .fields-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .field-tag {
+    font-size: 10.5px; color: #cbd5e1;
+    background: rgba(167,139,250,.08);
+    border: 1px solid rgba(167,139,250,.25);
+    padding: 3px 9px; border-radius: 3px;
+  }
+
+  /* ── METRIC CARDS ── */
+  .metric-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+
+  .metric-card {
+    background: rgba(15,25,45,.6);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 6px;
+    padding: 14px 16px;
+    border-left: 3px solid;
+  }
+  .metric-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .metric-id  { font-size: 9px; letter-spacing: 2px; font-weight: 700; padding: 2px 7px; border-radius: 2px; }
+  .metric-type { font-size: 9px; letter-spacing: 1.5px; margin-left: auto; }
+  .metric-name { color: #f1f5f9; font-size: 13px; font-weight: 600; margin-bottom: 10px; line-height: 1.3; }
+
+  .formula-box {
+    background: rgba(0,0,0,.25);
+    border: 1px solid rgba(255,255,255,.04);
+    border-radius: 4px; padding: 8px 10px; margin-bottom: 10px;
+  }
+  .formula-lbl  { color: #64748b; font-size: 8px; letter-spacing: 2px; margin-bottom: 3px; }
+  .formula-text { color: #cbd5e1; font-size: 11px; }
+
+  .metric-footer { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+  .mf-item .mf-lbl { color: #64748b; font-size: 8px; letter-spacing: 2px; margin-bottom: 2px; }
+  .mf-item .mf-val { color: #cbd5e1; font-size: 10.5px; }
+  .mf-item .mf-val.target { font-weight: 600; }
+
+  /* ── TOTALS FOOTER ── */
+  .totals {
+    margin-top: 24px; padding: 14px 18px;
+    background: rgba(15,25,45,.4);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 6px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .totals-lbl { color: #64748b; font-size: 10px; letter-spacing: 2px; }
+  .totals-stats { display: flex; gap: 24px; }
+  .t-stat span:first-child { font-size: 16px; font-weight: 700; }
+  .t-stat span:last-child  { color: #64748b; font-size: 10px; letter-spacing: 2px; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="root">
+
+  <!-- HEADER -->
+  <div style="margin-bottom:24px">
+    <div class="hd-top">
+      <span class="hd-eye">◈ ARTEFACTOS &amp; MÉTRICAS · PMBOK 8</span>
+      <div class="hd-line"></div>
+      <span class="hd-ver">v2.0 · Geotech</span>
+    </div>
+    <h1>Biblioteca de Artefactos y Métricas por Fase</h1>
+    <p class="hd-desc">
+      Especificación funcional base para la aplicación de gestión integral. Cada artefacto define su estructura
+      de datos, responsables y ciclo de vida; cada métrica define su fórmula, umbrales y frecuencia. Este catálogo
+      alimenta el modelo de datos, los formularios, los tableros y las alertas del sistema.
+    </p>
+  </div>
+
+  <!-- PHASE SELECTOR -->
+  <div class="phase-sel">
+    <div class="phase-sel-lbl">SELECCIONA UNA FASE</div>
+    <div class="phase-grid" id="phaseGrid"></div>
+  </div>
+
+  <!-- PHASE HEADER BAR -->
+  <div class="phase-bar" id="phaseBar"></div>
+
+  <!-- VIEW TOGGLE -->
+  <div class="view-toggle" id="viewToggle"></div>
+
+  <!-- CONTENT AREA -->
+  <div id="contentArea"></div>
+
+  <!-- TOTALS -->
+  <div class="totals" id="totals"></div>
+
+</div>
+
+<script>
+const APPROACHES = {
+  predictive: { color:"#22d3ee", label:"PREDICTIVO", symbol:"◆" },
+  hybrid:     { color:"#fbbf24", label:"HÍBRIDO",    symbol:"◈" },
+  adaptive:   { color:"#34d399", label:"ADAPTATIVO", symbol:"≋" },
+};
+
+const METRIC_TYPES = {
+  "Calidad":"#a78bfa","Cronograma":"#22d3ee","Costo":"#fbbf24",
+  "Económica":"#fbbf24","Financiera":"#fbbf24","HSE":"#ef4444",
+  "Productividad":"#34d399","Riesgo":"#f472b6","Satisfacción":"#60a5fa",
+  "Avance":"#34d399","Gestión":"#94a3b8","Planificación":"#22d3ee",
+  "Eficiencia":"#34d399","Estratégica":"#a78bfa","Conocimiento":"#60a5fa",
+  "Operativa":"#94a3b8","Proceso":"#94a3b8",
+};
+
+const phases = [
+  { id:"offer", num:"F1", name:"Oferta Técnico-Económica", approach:"hybrid",
+    artifacts:[
+      { id:"RFP-ANALYSIS", name:"Análisis de RFP / TdR", type:"Documento analítico", owner:"Líder de Oferta",
+        lifecycle:"Creación → Revisión → Baseline congelado",
+        fields:["Requerimientos obligatorios","Requerimientos opcionales","Criterios de evaluación","Exclusiones","Riesgos contractuales detectados"],
+        output:"Compliance Matrix" },
+      { id:"COMPLIANCE-MTX", name:"Matriz de Cumplimiento", type:"Matriz (RFP × Respuesta)", owner:"Líder de Oferta",
+        lifecycle:"Draft → Review cruzada → Final",
+        fields:["ID requisito","Descripción RFP","Sección respuesta","Evidencia","% cumplimiento","Brechas"],
+        output:"Go/No-Go Gate" },
+      { id:"TECH-PROPOSAL", name:"Propuesta Técnica", type:"Documento estructurado", owner:"Director Técnico",
+        lifecycle:"Secciones Kanban → Integración → Revisión final",
+        fields:["Metodología","Plan de trabajo","Equipos y personal","Cronograma preliminar","Experiencia","Plan HSE preliminar"],
+        output:"Entregable contractual" },
+      { id:"COST-MODEL", name:"Modelo Económico", type:"Hoja de cálculo estructurada", owner:"Gerente Comercial",
+        lifecycle:"v1 → v_n → vFinal (versionado)",
+        fields:["APUs por actividad","Costos directos","Costos indirectos","AIU","Contingencia","Margen objetivo","Flujo de caja proyectado"],
+        output:"Propuesta Económica" },
+      { id:"RISK-REG-BID", name:"Registro de Riesgos de Oferta", type:"Registro vivo", owner:"Líder de Oferta",
+        lifecycle:"Identificación continua hasta cierre",
+        fields:["ID","Descripción","Categoría","P×I","Estrategia","Responsable","Reserva asociada"],
+        output:"Input a Go/No-Go" },
+      { id:"GONOGO", name:"Acta Go/No-Go", type:"Decisión formal", owner:"Gerencia",
+        lifecycle:"Ceremonia única previa a entrega",
+        fields:["Score técnico","Score comercial","Probabilidad de éxito","Decisión","Firmantes"],
+        output:"Autorización de entrega" },
+    ],
+    metrics:[
+      { id:"COMPL-PCT",  name:"% Cumplimiento RFP", formula:"(Req. cumplidos / Req. totales) × 100", unit:"%", target:"≥ 95%", freq:"Por sprint", type:"Calidad" },
+      { id:"MARGIN-GAP", name:"Brecha de Margen", formula:"Margen objetivo − Margen actual", unit:"%", target:"≤ 2%", freq:"Por sprint", type:"Económica" },
+      { id:"DAYS-TO-DL", name:"Días a Deadline", formula:"Fecha entrega − Hoy", unit:"días", target:"> 0", freq:"Diaria", type:"Cronograma" },
+      { id:"WIN-PROB",   name:"Probabilidad de Adjudicación", formula:"Score técnico × Score precio × Factor relación", unit:"%", target:"≥ 60%", freq:"Previa a Go/No-Go", type:"Estratégica" },
+      { id:"BID-COST",   name:"Costo de Preparación de Oferta", formula:"Σ horas × tarifa + gastos directos", unit:"USD", target:"≤ 1.5% del valor ofertado", freq:"Al cierre", type:"Económica" },
+      { id:"QA-CYCLES",  name:"Ciclos de Revisión", formula:"N.º de iteraciones hasta aprobación", unit:"ciclos", target:"≤ 3", freq:"Acumulada", type:"Calidad" },
+    ]},
+
+  { id:"init", num:"F2", name:"Iniciación", approach:"predictive",
+    artifacts:[
+      { id:"CHARTER", name:"Project Charter", type:"Documento formal", owner:"Gerente de Proyecto",
+        lifecycle:"Redacción → Firma patrocinador → Baseline",
+        fields:["Justificación","Objetivos SMART","Alcance alto nivel","Entregables mayores","Supuestos","Restricciones","Hitos","Presupuesto autorizado","Patrocinador"],
+        output:"Autorización formal" },
+      { id:"STK-REG", name:"Registro de Interesados", type:"Registro estructurado", owner:"Gerente de Proyecto",
+        lifecycle:"Creación inicial, mantenido durante todo el ciclo",
+        fields:["Nombre","Rol","Organización","Poder (1-5)","Interés (1-5)","Expectativas","Estrategia de engagement","Canal preferido"],
+        output:"Matriz Poder-Interés" },
+      { id:"CONTRACT", name:"Contrato Firmado y Anexos", type:"Instrumento legal", owner:"Jurídico + Gerente",
+        lifecycle:"Negociación → Firma → Archivo controlado",
+        fields:["Objeto","Alcance contractual","Plazo","Valor","Formas de pago","Garantías","Penalidades","Anexos técnicos"],
+        output:"Obligaciones legales" },
+      { id:"PROJ-CODE", name:"Apertura en ERP / Código de Proyecto", type:"Registro sistema", owner:"Financiero",
+        lifecycle:"Creación única",
+        fields:["Código WBS contable","Centros de costo","Presupuesto cargado","Hitos de facturación","Responsables"],
+        output:"Trazabilidad financiera habilitada" },
+      { id:"KICKOFF", name:"Acta de Kick-off", type:"Registro de reunión", owner:"Gerente de Proyecto",
+        lifecycle:"Ceremonia única (interna y con cliente)",
+        fields:["Asistentes","Agenda","Acuerdos","Compromisos","Próximos pasos","Firmas"],
+        output:"Inicio formal del proyecto" },
+    ],
+    metrics:[
+      { id:"INIT-LT",      name:"Lead Time de Iniciación", formula:"Fecha firma contrato − Fecha adjudicación", unit:"días", target:"≤ 10", freq:"Al cierre", type:"Cronograma" },
+      { id:"STK-COVERAGE", name:"Cobertura de Stakeholders", formula:"(Stakeholders identificados / Esperados) × 100", unit:"%", target:"≥ 90%", freq:"Al cierre", type:"Gestión" },
+      { id:"CHARTER-QA",   name:"Completitud del Charter", formula:"(Campos completados / Campos requeridos) × 100", unit:"%", target:"100%", freq:"Al cierre", type:"Calidad" },
+      { id:"INIT-GAPS",    name:"Brechas Contrato vs Oferta", formula:"N.º de discrepancias identificadas", unit:"discrepancias", target:"0", freq:"Al cierre", type:"Riesgo" },
+    ]},
+
+  { id:"plan", num:"F3", name:"Planificación de Trabajos", approach:"predictive",
+    artifacts:[
+      { id:"WBS", name:"EDT / WBS", type:"Estructura jerárquica", owner:"Gerente de Proyecto",
+        lifecycle:"Descomposición → Validación → Baseline",
+        fields:["Nivel","Código","Nombre paquete","Entregable","Responsable","Esfuerzo","Predecesor","WBS Dictionary"],
+        output:"Base de cronograma y costos" },
+      { id:"SCHED-BL", name:"Cronograma Maestro (Schedule Baseline)", type:"Red de actividades (Gantt / PDM)", owner:"Planificador",
+        lifecycle:"Draft → Nivelación → Baseline congelada",
+        fields:["ID actividad","Duración","Holgura","Ruta crítica","Recursos","Hitos","Dependencias"],
+        output:"Línea base de tiempo" },
+      { id:"COST-BL", name:"Presupuesto (Cost Baseline / BAC)", type:"Curva S + detalle", owner:"Control de Proyecto",
+        lifecycle:"BAC definido → Congelado → Medido con EVM",
+        fields:["BAC total","Distribución temporal","Reserva contingencia","Reserva gestión","Paquetes de control"],
+        output:"PV / Planned Value" },
+      { id:"RISK-REG", name:"Matriz de Riesgos P×I", type:"Registro cuantitativo", owner:"Oficial de Riesgos",
+        lifecycle:"Identificación → Evaluación → Plan de respuesta",
+        fields:["ID","Descripción","Categoría","Probabilidad","Impacto","Severidad","Estrategia","Plan de contingencia","Owner","Trigger"],
+        output:"Plan de respuesta activo" },
+      { id:"HSE-PLAN", name:"Plan HSE", type:"Documento de gestión", owner:"Coordinador HSE",
+        lifecycle:"Redacción → Aprobación → Implementación",
+        fields:["Matriz IPER","Procedimientos críticos","Equipos de protección","Plan de emergencias","Capacitaciones","KPIs HSE"],
+        output:"Autorización de movilización" },
+      { id:"QUAL-PLAN", name:"Plan de Calidad QC/QA", type:"Documento de gestión", owner:"Director Técnico",
+        lifecycle:"Redacción → Aprobación",
+        fields:["Estándares aplicables","Puntos de inspección","Criterios de aceptación","Procedimientos","Registros de calidad"],
+        output:"Marco de control de calidad" },
+      { id:"PROC-PLAN", name:"Plan de Adquisiciones", type:"Documento de gestión", owner:"Compras",
+        lifecycle:"Identificación → Selección → Contratación",
+        fields:["Ítems","Modalidad","Proveedores","Lead times","Términos","Responsable"],
+        output:"Contratos y órdenes de compra" },
+      { id:"COMM-PLAN", name:"Plan de Comunicaciones", type:"Matriz", owner:"Gerente de Proyecto",
+        lifecycle:"Definición → Ejecución continua",
+        fields:["Audiencia","Mensaje","Canal","Frecuencia","Responsable","Formato"],
+        output:"Gobernanza de comunicaciones" },
+    ],
+    metrics:[
+      { id:"WBS-COMPL",  name:"Completitud EDT", formula:"(Paquetes con dictionary / Total) × 100", unit:"%", target:"100%", freq:"Al cierre", type:"Calidad" },
+      { id:"SCHED-DENS", name:"Densidad del Cronograma", formula:"Actividades / Duración total (semanas)", unit:"act/sem", target:"3-8", freq:"Al cierre", type:"Planificación" },
+      { id:"CRIT-PATH",  name:"Longitud Ruta Crítica", formula:"Σ duración actividades críticas", unit:"días", target:"≤ 85% del plazo", freq:"Al cierre", type:"Riesgo" },
+      { id:"RISK-SEV",   name:"Severidad Agregada de Riesgos", formula:"Σ (P × I) de riesgos activos", unit:"pts", target:"Por umbral organizacional", freq:"Semanal", type:"Riesgo" },
+      { id:"CONT-RES",   name:"Reserva de Contingencia", formula:"(Reserva / BAC) × 100", unit:"%", target:"5-15%", freq:"Al cierre", type:"Económica" },
+      { id:"PLAN-LT",    name:"Lead Time de Planificación", formula:"Fecha baseline aprobado − Fecha kick-off", unit:"días", target:"≤ 21", freq:"Al cierre", type:"Cronograma" },
+    ]},
+
+  { id:"field", num:"F4", name:"Ejecución de Campo", approach:"hybrid",
+    artifacts:[
+      { id:"SOND-LOG", name:"Bitácora de Sondeo", type:"Registro de campo por sondeo", owner:"Supervisor de Campo",
+        lifecycle:"Creación por sondeo → QC → Digitalización",
+        fields:["ID sondeo","Coordenadas","Cota","Profundidad","Estratigrafía","Niveles freáticos","Muestras","Observaciones","Fotografías"],
+        output:"Input a perfiles estratigráficos" },
+      { id:"SPT-REG", name:"Registro de SPT", type:"Registro de ensayo estandarizado", owner:"Operador",
+        lifecycle:"Creación por ensayo → Validación",
+        fields:["Profundidad","N1","N2","N3","N (SPT)","Tipo de suelo","Recuperación","ASTM D1586"],
+        output:"Parámetros de resistencia preliminares" },
+      { id:"CPT-REG", name:"Registro de CPTu", type:"Registro continuo digital", owner:"Operador",
+        lifecycle:"Adquisición continua → Procesamiento",
+        fields:["qc","fs","u2","Rf","Ic","Perfil estratigráfico","ASTM D5778"],
+        output:"Clasificación SBT y parámetros" },
+      { id:"KANBAN-SOND", name:"Kanban de Sondeos", type:"Tablero visual", owner:"Coordinador de Campo",
+        lifecycle:"Continuo durante ejecución",
+        fields:["Estados: Pendiente → Perforando → Ensayando → Validado → Cerrado","WIP limits por cuadrilla"],
+        output:"Visibilidad diaria de avance" },
+      { id:"DAILY-REP", name:"Parte Diario de Campo", type:"Reporte operativo diario", owner:"Supervisor",
+        lifecycle:"Diario durante ejecución",
+        fields:["Actividades ejecutadas","Metros perforados","Muestras tomadas","Incidentes HSE","Clima","Personal","Equipos"],
+        output:"Insumo a EVM semanal" },
+      { id:"HSE-LOG", name:"Registros HSE de Campo", type:"Registro compuesto", owner:"Coordinador HSE",
+        lifecycle:"Continuo",
+        fields:["Charlas pre-operacionales","Inspecciones","Near-miss","Incidentes","LTI","Permisos de trabajo"],
+        output:"KPIs HSE" },
+      { id:"EVM-WK", name:"Dashboard EVM Semanal", type:"Tablero de control", owner:"Control de Proyecto",
+        lifecycle:"Actualización semanal",
+        fields:["PV","EV","AC","CPI","SPI","EAC","ETC","VAC","TCPI","Curva S"],
+        output:"Decisiones de gestión" },
+      { id:"CHAIN-CUSTODY", name:"Cadena de Custodia de Muestras", type:"Registro trazable", owner:"Supervisor",
+        lifecycle:"Desde toma hasta entrega a laboratorio",
+        fields:["ID muestra","Sondeo","Profundidad","Tipo","Fecha toma","Custodios","Condiciones","Entrega a laboratorio"],
+        output:"Trazabilidad para F5" },
+    ],
+    metrics:[
+      { id:"SPI",      name:"Schedule Performance Index", formula:"EV / PV", unit:"ratio", target:"≥ 0.95", freq:"Semanal", type:"Cronograma" },
+      { id:"CPI",      name:"Cost Performance Index", formula:"EV / AC", unit:"ratio", target:"≥ 0.95", freq:"Semanal", type:"Costo" },
+      { id:"EAC",      name:"Estimate at Completion", formula:"BAC / CPI", unit:"USD", target:"≤ BAC + contingencia", freq:"Semanal", type:"Costo" },
+      { id:"TCPI",     name:"To-Complete Performance Index", formula:"(BAC − EV) / (BAC − AC)", unit:"ratio", target:"≤ 1.1", freq:"Semanal", type:"Costo" },
+      { id:"VEL-CUAD", name:"Velocity por Cuadrilla", formula:"Metros perforados / Semana", unit:"m/sem", target:"Según plan", freq:"Semanal", type:"Productividad" },
+      { id:"TRIR",     name:"TRIR (Total Recordable Incident Rate)", formula:"(N.º incidentes × 200.000) / Horas-hombre", unit:"índice", target:"0", freq:"Mensual", type:"HSE" },
+      { id:"LTIFR",    name:"LTIFR (Lost Time Injury Frequency Rate)", formula:"(LTI × 1.000.000) / Horas-hombre", unit:"índice", target:"0", freq:"Mensual", type:"HSE" },
+      { id:"REWORK",   name:"Tasa de Reproceso", formula:"(Sondeos rehechos / Total) × 100", unit:"%", target:"≤ 3%", freq:"Semanal", type:"Calidad" },
+      { id:"UTIL-EQ",  name:"Utilización de Equipos", formula:"(Horas operativas / Horas disponibles) × 100", unit:"%", target:"≥ 70%", freq:"Semanal", type:"Productividad" },
+    ]},
+
+  { id:"lab", num:"F5", name:"Ejecución de Laboratorios", approach:"hybrid",
+    artifacts:[
+      { id:"LAB-PLAN", name:"Plan de Ensayos por Unidad Geotécnica", type:"Matriz de planificación", owner:"Director de Laboratorio",
+        lifecycle:"Definición → Ejecución",
+        fields:["Unidad geotécnica","Ensayos requeridos","N.º muestras","Norma","Prioridad","Deadline"],
+        output:"Backlog priorizado de ensayos" },
+      { id:"LAB-KANBAN", name:"Kanban de Muestras", type:"Tablero operativo", owner:"Director de Laboratorio",
+        lifecycle:"Flujo continuo con WIP limits",
+        fields:["Estados: Recibida → En preparación → En ensayo → QC → Liberada","WIP limits por ensayo"],
+        output:"Throughput visible" },
+      { id:"TEST-REP", name:"Reporte de Ensayo Individual", type:"Reporte técnico estandarizado", owner:"Técnico + Director",
+        lifecycle:"Ejecución → QC → Firma → Liberación",
+        fields:["ID muestra","Norma","Equipos usados y calibración","Procedimiento","Resultados","Gráficas","Firma técnica"],
+        output:"Dato geotécnico validado" },
+      { id:"LAB-QC", name:"Registros de Calibración y QC", type:"Registro de control", owner:"Director de Laboratorio",
+        lifecycle:"Continuo",
+        fields:["Equipo","Fecha calibración","Resultado","Certificado","Próxima calibración","Muestras control"],
+        output:"Trazabilidad metrológica" },
+      { id:"PARAM-DB", name:"Base de Datos de Parámetros", type:"Base de datos estructurada", owner:"Director Técnico",
+        lifecycle:"Consolidación progresiva",
+        fields:["Unidad geotécnica","Parámetro","Valor medio","Desviación","Rango","N.º datos","Origen"],
+        output:"Input a F6 Análisis" },
+    ],
+    metrics:[
+      { id:"THROUGHPUT", name:"Throughput de Muestras", formula:"Muestras liberadas / Semana", unit:"m/sem", target:"Según plan", freq:"Semanal", type:"Productividad" },
+      { id:"CYCLE-TIME", name:"Tiempo de Ciclo por Ensayo", formula:"Fecha liberación − Fecha recepción", unit:"días", target:"≤ Norma ASTM", freq:"Por muestra", type:"Cronograma" },
+      { id:"RE-TEST",    name:"Tasa de Re-ensayo", formula:"(Ensayos repetidos / Total) × 100", unit:"%", target:"≤ 5%", freq:"Semanal", type:"Calidad" },
+      { id:"WIP",        name:"WIP en Laboratorio", formula:"Muestras en proceso simultáneo", unit:"muestras", target:"≤ Límite por ensayo", freq:"Diaria", type:"Operativa" },
+      { id:"QC-PASS",    name:"Tasa de Aprobación QC", formula:"(Ensayos aprobados 1ra vez / Total) × 100", unit:"%", target:"≥ 95%", freq:"Semanal", type:"Calidad" },
+      { id:"CAL-COMPL",  name:"Cumplimiento de Calibración", formula:"(Equipos con calibración vigente / Total) × 100", unit:"%", target:"100%", freq:"Mensual", type:"Calidad" },
+    ]},
+
+  { id:"anal", num:"F6", name:"Análisis e Interpretación", approach:"adaptive",
+    artifacts:[
+      { id:"HYP-BACKLOG", name:"Backlog de Incertidumbres Técnicas", type:"Lista priorizada viva", owner:"Líder Geotécnico",
+        lifecycle:"Refinamiento continuo por sprint",
+        fields:["ID hipótesis","Descripción","Impacto en diseño","Esfuerzo","Estado (abierta/validada/descartada)","Sprint asignado"],
+        output:"Guía iterativa del modelo" },
+      { id:"STRAT-PROF", name:"Perfiles Estratigráficos", type:"Representación gráfica + dato", owner:"Geólogo",
+        lifecycle:"v0.1 → v_n → vFinal",
+        fields:["Sondeos referenciados","Unidades geotécnicas","Correlaciones","Niveles freáticos","Discontinuidades"],
+        output:"Base del modelo 3D" },
+      { id:"GEO-MODEL", name:"Modelo Geológico-Geotécnico", type:"Modelo 3D / 2D integrado", owner:"Líder Geotécnico",
+        lifecycle:"Sprints de modelado iterativos",
+        fields:["Unidades","Geometría 3D","Parámetros por unidad","Condiciones hidrogeológicas","Zonificación de peligros"],
+        output:"Activo central del proyecto" },
+      { id:"DESIGN-PARAM", name:"Tabla de Parámetros de Diseño", type:"Tabla técnica validada", owner:"Líder Geotécnico",
+        lifecycle:"Definición → Validación senior → Firmada",
+        fields:["Unidad","γ","c', φ'","cu","E","ν","k","OCR","Justificación","Conservadurismo"],
+        output:"Input para ingeniería de diseño" },
+      { id:"ANAL-MEMOS", name:"Memorias de Análisis", type:"Documento técnico", owner:"Analista",
+        lifecycle:"Por tipo de análisis",
+        fields:["Capacidad portante","Asentamientos","Estabilidad de taludes","Licuefacción","Empujes","Hipótesis","Resultados","Conclusiones"],
+        output:"Respaldo técnico del informe" },
+      { id:"REV-LOG", name:"Bitácora de Revisión Técnica", type:"Registro iterativo", owner:"Revisor Senior",
+        lifecycle:"Por iteración del modelo",
+        fields:["Versión revisada","Observaciones","Acciones requeridas","Fecha cierre","Revisor"],
+        output:"Trazabilidad QC" },
+    ],
+    metrics:[
+      { id:"HYP-CLOSED", name:"Hipótesis Cerradas por Sprint", formula:"Hipótesis validadas + descartadas por sprint", unit:"hip/sprint", target:"≥ 60% del backlog activo", freq:"Por sprint", type:"Avance" },
+      { id:"MODEL-VER",  name:"Iteraciones del Modelo", formula:"Versiones emitidas hasta validación", unit:"versiones", target:"≤ 5", freq:"Acumulada", type:"Proceso" },
+      { id:"HYP-COV",   name:"Cobertura de Hipótesis", formula:"(Hipótesis cerradas / Total identificadas) × 100", unit:"%", target:"≥ 90%", freq:"Por sprint", type:"Calidad" },
+      { id:"PARAM-VAR", name:"Variabilidad de Parámetros", formula:"σ / μ por parámetro clave", unit:"CV", target:"≤ Rango normativo", freq:"Al cierre", type:"Calidad" },
+      { id:"REV-CYCLES",name:"Ciclos de Revisión Senior", formula:"N.º rondas hasta firma", unit:"rondas", target:"≤ 3", freq:"Acumulada", type:"Calidad" },
+      { id:"UNCERT-RED", name:"Reducción de Incertidumbre", formula:"(Riesgos técnicos iniciales − Residuales) / Iniciales × 100", unit:"%", target:"≥ 70%", freq:"Al cierre", type:"Riesgo" },
+    ]},
+
+  { id:"deliv", num:"F7", name:"Generación de Entregables", approach:"hybrid",
+    artifacts:[
+      { id:"REP-INDEX", name:"Estructura del Informe", type:"Índice maestro", owner:"Líder de Entregables",
+        lifecycle:"Definición → Congelado",
+        fields:["Capítulos obligatorios según contrato","Secciones","Responsables","Anexos requeridos"],
+        output:"Baseline del informe" },
+      { id:"DELIV-KANBAN", name:"Kanban de Secciones", type:"Tablero operativo", owner:"Líder de Entregables",
+        lifecycle:"Flujo por sprint",
+        fields:["Estados: Borrador → Revisión técnica → QC/QA → Aprobado"],
+        output:"Visibilidad de progreso" },
+      { id:"FINAL-REP", name:"Informe Geotécnico Final", type:"Documento compuesto", owner:"Director Técnico",
+        lifecycle:"v0.1 → vRevisión cliente → vFinal firmada",
+        fields:["Portada y firmas","Resumen ejecutivo","Metodología","Resultados","Análisis","Recomendaciones","Anexos"],
+        output:"Entregable contractual principal" },
+      { id:"DRAWINGS", name:"Planos y Perfiles", type:"Paquete CAD/GIS", owner:"Dibujante técnico",
+        lifecycle:"Elaboración → Revisión → Firmado",
+        fields:["Localización","Perforaciones en planta","Perfiles estratigráficos","Zonificación","Rótulos normalizados"],
+        output:"Anexo gráfico del informe" },
+      { id:"CALC-MEM", name:"Memorias de Cálculo", type:"Conjunto estructurado", owner:"Analista",
+        lifecycle:"Integración desde F6",
+        fields:["Hipótesis","Ecuaciones","Parámetros","Resultados","Software y versión","Firma"],
+        output:"Anexo técnico" },
+      { id:"CLIENT-COMM", name:"Backlog de Comentarios del Cliente", type:"Registro de iteración", owner:"Líder de Entregables",
+        lifecycle:"Por ciclo de revisión",
+        fields:["ID comentario","Sección","Tipo","Respuesta","Estado","Fecha cierre"],
+        output:"Trazabilidad de revisiones" },
+      { id:"EXEC-PRES", name:"Presentación Ejecutiva", type:"Presentación de cierre técnico", owner:"Gerente de Proyecto",
+        lifecycle:"Elaboración → Entrega al cliente",
+        fields:["Contexto","Hallazgos clave","Recomendaciones","Riesgos","Siguientes pasos"],
+        output:"Comunicación a decisores" },
+    ],
+    metrics:[
+      { id:"SEC-COMPL",  name:"Secciones Completadas", formula:"(Secciones aprobadas / Total) × 100", unit:"%", target:"100% al deadline", freq:"Diaria", type:"Avance" },
+      { id:"COMM-CYCLE", name:"Ciclo Comentario-Resolución", formula:"Promedio días desde comentario a cierre", unit:"días", target:"≤ 3", freq:"Por ciclo", type:"Eficiencia" },
+      { id:"REWORK-REP", name:"Tasa de Rework en Informe", formula:"(Secciones con 2+ revisiones / Total) × 100", unit:"%", target:"≤ 20%", freq:"Por ciclo", type:"Calidad" },
+      { id:"QA-DEF",     name:"Defectos QC/QA por Capítulo", formula:"Observaciones / Capítulo", unit:"obs/cap", target:"≤ 5", freq:"Por ciclo", type:"Calidad" },
+      { id:"DELIV-SPI",  name:"SPI de Entregables", formula:"EV entregables / PV entregables", unit:"ratio", target:"≥ 0.95", freq:"Semanal", type:"Cronograma" },
+      { id:"CSAT-PREL",  name:"Aceptación Preliminar del Cliente", formula:"(Secciones aceptadas 1ra vez / Total) × 100", unit:"%", target:"≥ 80%", freq:"Por ciclo", type:"Satisfacción" },
+    ]},
+
+  { id:"bill", num:"F8", name:"Facturación", approach:"predictive",
+    artifacts:[
+      { id:"BILL-PLAN", name:"Plan de Facturación", type:"Cronograma financiero", owner:"Financiero",
+        lifecycle:"Definido en F3, ejecutado en F8",
+        fields:["Hito contractual","% facturable","Valor","Fecha objetivo","Soportes requeridos"],
+        output:"Flujo de caja esperado" },
+      { id:"PROG-ACT", name:"Acta de Avance", type:"Documento formal", owner:"Gerente de Proyecto",
+        lifecycle:"Por hito",
+        fields:["Período","Actividades ejecutadas","% avance","Soportes HSE y QC","Firmas","Aprobación cliente"],
+        output:"Habilitante de factura" },
+      { id:"INVOICE", name:"Factura", type:"Documento fiscal", owner:"Financiero",
+        lifecycle:"Emisión → Radicación → Cobro",
+        fields:["N.º factura","Hito","Valor","Impuestos","Retenciones","Amortización de anticipo","Fecha vencimiento"],
+        output:"Ingreso facturable" },
+      { id:"COMPL-CERT", name:"Certificación de Cumplimiento", type:"Paquete de soportes", owner:"HSE + QC",
+        lifecycle:"Por hito",
+        fields:["Pago parafiscales","Cumplimiento HSE","Cumplimiento QC","Soportes tributarios"],
+        output:"Anexo obligatorio de factura" },
+      { id:"PAZ-SALVO", name:"Paz y Salvo Final", type:"Documento legal", owner:"Financiero + Jurídico",
+        lifecycle:"Emisión única al cierre económico",
+        fields:["Obligaciones saldadas","Liberación de retenciones","Firmas"],
+        output:"Cierre financiero" },
+    ],
+    metrics:[
+      { id:"DSO",        name:"Days Sales Outstanding", formula:"(Cuentas por cobrar / Ingresos) × Días", unit:"días", target:"≤ 45", freq:"Mensual", type:"Financiera" },
+      { id:"BILL-ADH",   name:"Adherencia al Plan de Facturación", formula:"(Facturado / Planeado acumulado) × 100", unit:"%", target:"≥ 95%", freq:"Mensual", type:"Financiera" },
+      { id:"RETURN-INV", name:"Tasa de Devolución de Facturas", formula:"(Facturas devueltas / Emitidas) × 100", unit:"%", target:"≤ 5%", freq:"Mensual", type:"Calidad" },
+      { id:"CF-GAP",     name:"Brecha de Flujo de Caja", formula:"Ingresos proyectados − Reales acumulados", unit:"USD", target:"≤ 10% del plan", freq:"Mensual", type:"Financiera" },
+      { id:"MARGIN-ACT", name:"Margen Real vs Objetivo", formula:"Margen real − Margen objetivo", unit:"%", target:"≥ 0", freq:"Al cierre económico", type:"Económica" },
+    ]},
+
+  { id:"close", num:"F9", name:"Cierre y Lecciones Aprendidas", approach:"hybrid",
+    artifacts:[
+      { id:"CLOSE-ACT", name:"Acta de Cierre", type:"Documento formal", owner:"Gerente de Proyecto",
+        lifecycle:"Única",
+        fields:["Cumplimiento de alcance","Desempeño final","Aceptación del cliente","Pendientes","Firmas"],
+        output:"Cierre contractual" },
+      { id:"PERF-REP", name:"Informe de Desempeño Final", type:"Reporte ejecutivo", owner:"Control de Proyecto",
+        lifecycle:"Única",
+        fields:["SPI / CPI finales","Desviación alcance","Desviación costo","Desviación plazo","Riesgos materializados","Satisfacción cliente"],
+        output:"Referencia para portafolio" },
+      { id:"LL-REG", name:"Registro de Lecciones Aprendidas", type:"Repositorio estructurado", owner:"Gerente de Proyecto",
+        lifecycle:"Retrospectiva → Socialización → Archivado",
+        fields:["ID","Categoría (técnica / gestión / HSE / comercial)","Descripción","Causa raíz","Recomendación","Aplicabilidad","Evidencia"],
+        output:"Activo de conocimiento organizacional" },
+      { id:"RETRO", name:"Acta de Retrospectiva", type:"Registro de ceremonia", owner:"Gerente de Proyecto",
+        lifecycle:"Única al cierre",
+        fields:["Start / Stop / Continue","Participantes","Acuerdos","Responsables de seguimiento"],
+        output:"Input al registro de lecciones" },
+      { id:"DOSSIER", name:"Dossier del Proyecto", type:"Archivo consolidado", owner:"Administrador documental",
+        lifecycle:"Consolidación → Archivo controlado",
+        fields:["Documentos contractuales","Informes","Planos","Registros HSE","Base de datos","Lecciones"],
+        output:"Archivo permanente" },
+      { id:"CSAT-SURV", name:"Encuesta de Satisfacción del Cliente", type:"Instrumento de medición", owner:"Comercial",
+        lifecycle:"Única post-entrega",
+        fields:["Calidad técnica","Cumplimiento","Comunicación","Valor percibido","NPS"],
+        output:"Insumo estratégico" },
+    ],
+    metrics:[
+      { id:"CSAT",       name:"Customer Satisfaction Score", formula:"Promedio ponderado de encuesta", unit:"pts (1-5)", target:"≥ 4.2", freq:"Única", type:"Satisfacción" },
+      { id:"NPS",        name:"Net Promoter Score", formula:"% Promotores − % Detractores", unit:"pts (-100 a 100)", target:"≥ 50", freq:"Única", type:"Satisfacción" },
+      { id:"FINAL-SPI",  name:"SPI Final", formula:"EV final / PV final", unit:"ratio", target:"≥ 0.95", freq:"Única", type:"Cronograma" },
+      { id:"FINAL-CPI",  name:"CPI Final", formula:"EV final / AC final", unit:"ratio", target:"≥ 0.95", freq:"Única", type:"Costo" },
+      { id:"LL-CAPT",    name:"Lecciones Capturadas", formula:"N.º lecciones documentadas", unit:"lecciones", target:"≥ 10", freq:"Única", type:"Conocimiento" },
+      { id:"LL-APPL",    name:"Aplicabilidad de Lecciones", formula:"(Lecciones aplicables al portafolio / Total) × 100", unit:"%", target:"≥ 70%", freq:"Única", type:"Conocimiento" },
+      { id:"CLOSE-LT",   name:"Lead Time de Cierre", formula:"Fecha archivo − Fecha entrega final", unit:"días", target:"≤ 30", freq:"Única", type:"Cronograma" },
+      { id:"CONTRIB-MGN",name:"Margen de Contribución Final", formula:"(Ingresos − Costos) / Ingresos × 100", unit:"%", target:"≥ Margen objetivo", freq:"Única", type:"Económica" },
+    ]},
+];
+
+/* ─── STATE ──────────────────────────────────────────────────── */
+let selectedPhase = "field";
+let view          = "artifacts";
+let expanded      = null;
+
+/* ─── TOTALS ─────────────────────────────────────────────────── */
+const totalArt = phases.reduce((a,p)=>a+p.artifacts.length,0);
+const totalMet = phases.reduce((a,p)=>a+p.metrics.length,0);
+
+/* ─── RENDER PHASE GRID ──────────────────────────────────────── */
+function renderPhaseGrid(){
+  document.getElementById('phaseGrid').innerHTML = phases.map(p=>{
+    const a = APPROACHES[p.approach];
+    const sel = p.id===selectedPhase;
+    return `<div class="phase-btn${sel?' active':''}" data-phase="${p.id}"
+      style="background:${sel?`linear-gradient(180deg,${a.color}25,${a.color}08)`:'rgba(255,255,255,.02)'};
+             border-color:${sel?a.color:'rgba(255,255,255,.06)'};
+             box-shadow:${sel?`0 0 14px ${a.color}30`:'none'}">
+      <div class="sym" style="color:${a.color}">${a.symbol}</div>
+      <div class="num" style="color:${sel?'#f1f5f9':'#cbd5e1'}">${p.num}</div>
+      <div class="cnt">${p.artifacts.length}◇ · ${p.metrics.length}◎</div>
+    </div>`;
+  }).join('');
+}
+
+/* ─── RENDER PHASE HEADER ────────────────────────────────────── */
+function renderPhaseBar(){
+  const p = phases.find(x=>x.id===selectedPhase);
+  const a = APPROACHES[p.approach];
+  document.getElementById('phaseBar').style.cssText=
+    `background:linear-gradient(90deg,${a.color}10,transparent);
+     border-color:${a.color}30;border-left-color:${a.color}`;
+  document.getElementById('phaseBar').innerHTML=`
+    <div class="sym" style="color:${a.color}">${a.symbol}</div>
+    <div class="meta">
+      <div class="tag" style="color:${a.color}">${p.num} · ${a.label}</div>
+      <div class="name">${p.name}</div>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-val" style="color:${a.color}">${p.artifacts.length}</div>
+        <div class="stat-lbl">ARTEFACTOS</div>
+      </div>
+      <div class="divider"></div>
+      <div class="stat">
+        <div class="stat-val" style="color:${a.color}">${p.metrics.length}</div>
+        <div class="stat-lbl">MÉTRICAS</div>
+      </div>
+    </div>`;
+}
+
+/* ─── RENDER VIEW TOGGLE ─────────────────────────────────────── */
+function renderViewToggle(){
+  const p = phases.find(x=>x.id===selectedPhase);
+  const a = APPROACHES[p.approach];
+  const btns = [
+    { id:"artifacts", label:"ARTEFACTOS", icon:"◇", count:p.artifacts.length },
+    { id:"metrics",   label:"MÉTRICAS",   icon:"◎", count:p.metrics.length },
+  ];
+  document.getElementById('viewToggle').innerHTML = btns.map(b=>`
+    <button class="view-btn" data-view="${b.id}"
+      style="background:${view===b.id?`${a.color}15`:'rgba(15,25,45,.5)'};
+             border-color:${view===b.id?a.color:'rgba(255,255,255,.08)'};
+             color:${view===b.id?a.color:'#94a3b8'}">
+      <span class="vicon">${b.icon}</span>${b.label}
+      <span class="vcnt">(${b.count})</span>
+    </button>`).join('');
+}
+
+/* ─── RENDER ARTIFACTS ───────────────────────────────────────── */
+function renderArtifacts(){
+  const p = phases.find(x=>x.id===selectedPhase);
+  const a = APPROACHES[p.approach];
+  return `<div class="art-list">${p.artifacts.map(art=>{
+    const open = expanded===art.id;
+    return `<div class="art-card${open?' open':''}" data-art="${art.id}"
+      style="border-color:${open?a.color:'rgba(255,255,255,.08)'};
+             box-shadow:${open?`0 0 20px ${a.color}20`:'none'}">
+      <div class="art-card-head">
+        <div class="art-icon" style="background:${a.color}15;border:1px solid ${a.color}40;color:${a.color}">◇</div>
+        <div class="art-info">
+          <div class="art-id-row">
+            <span class="art-id" style="color:${a.color};background:${a.color}10">${art.id}</span>
+            <span class="art-type">${art.type}</span>
+          </div>
+          <div class="art-name">${art.name}</div>
+        </div>
+        <div class="art-owner">
+          <div class="lbl">OWNER</div>
+          <div class="val">${art.owner}</div>
+        </div>
+        <div class="art-chevron" style="color:${open?a.color:'#334155'}">▼</div>
+      </div>
+      <div class="art-body">
+        <div class="art-body-grid">
+          <div class="art-mini-panel" style="background:rgba(34,211,238,.04);border-color:rgba(34,211,238,.2)">
+            <div class="art-mini-lbl" style="color:#22d3ee">CICLO DE VIDA</div>
+            <div class="art-mini-text">${art.lifecycle}</div>
+          </div>
+          <div class="art-mini-panel" style="background:${a.color}08;border-color:${a.color}30">
+            <div class="art-mini-lbl" style="color:${a.color}">OUTPUT / USO</div>
+            <div class="art-mini-text">${art.output}</div>
+          </div>
+        </div>
+        <div class="fields-wrap">
+          <div class="fields-lbl">ESTRUCTURA DE DATOS / CAMPOS</div>
+          <div class="fields-tags">${art.fields.map(f=>`<span class="field-tag">${f}</span>`).join('')}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* ─── RENDER METRICS ─────────────────────────────────────────── */
+function renderMetrics(){
+  const p = phases.find(x=>x.id===selectedPhase);
+  return `<div class="metric-grid">${p.metrics.map(m=>{
+    const tc = METRIC_TYPES[m.type]||'#94a3b8';
+    return `<div class="metric-card" style="border-left-color:${tc}">
+      <div class="metric-head">
+        <span class="metric-id" style="color:${tc};background:${tc}15">${m.id}</span>
+        <span class="metric-type" style="color:${tc}">◎ ${m.type.toUpperCase()}</span>
+      </div>
+      <div class="metric-name">${m.name}</div>
+      <div class="formula-box">
+        <div class="formula-lbl">FÓRMULA</div>
+        <div class="formula-text">${m.formula}</div>
+      </div>
+      <div class="metric-footer">
+        <div class="mf-item"><div class="mf-lbl">UNIDAD</div><div class="mf-val">${m.unit}</div></div>
+        <div class="mf-item"><div class="mf-lbl">META</div><div class="mf-val target" style="color:${tc}">${m.target}</div></div>
+        <div class="mf-item"><div class="mf-lbl">FRECUENCIA</div><div class="mf-val">${m.freq}</div></div>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* ─── RENDER TOTALS ──────────────────────────────────────────── */
+function renderTotals(){
+  document.getElementById('totals').innerHTML=`
+    <div class="totals-lbl">TOTAL PROYECTO</div>
+    <div class="totals-stats">
+      <div class="t-stat"><span style="color:#22d3ee">${totalArt}</span><span>ARTEFACTOS</span></div>
+      <div class="t-stat"><span style="color:#fbbf24">${totalMet}</span><span>MÉTRICAS</span></div>
+      <div class="t-stat"><span style="color:#a78bfa">9</span><span>FASES</span></div>
+    </div>`;
+}
+
+/* ─── FULL RENDER ────────────────────────────────────────────── */
+function render(){
+  renderPhaseGrid();
+  renderPhaseBar();
+  renderViewToggle();
+  document.getElementById('contentArea').innerHTML =
+    view==='artifacts' ? renderArtifacts() : renderMetrics();
+  renderTotals();
+}
+
+/* ─── EVENTS ─────────────────────────────────────────────────── */
+document.addEventListener('click', e=>{
+  const phaseBtn = e.target.closest('[data-phase]');
+  if(phaseBtn){ selectedPhase=phaseBtn.dataset.phase; expanded=null; render(); return; }
+
+  const viewBtn  = e.target.closest('[data-view]');
+  if(viewBtn){ view=viewBtn.dataset.view; render(); return; }
+
+  const artCard  = e.target.closest('[data-art]');
+  if(artCard){ expanded = expanded===artCard.dataset.art ? null : artCard.dataset.art; render(); return; }
+});
+
+/* ─── INIT ───────────────────────────────────────────────────── */
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Design System · Mission Control · Tokens v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface-bg:       #070d1a;
+    --surface-panel:    #0c1629;
+    --surface-elevated: #0f1929;
+    --surface-overlay:  rgba(15,25,45,0.6);
+    --border-subtle:    rgba(255,255,255,0.06);
+    --border-base:      rgba(255,255,255,0.1);
+    --border-accent:    rgba(34,211,238,0.4);
+    --text-primary:     #f1f5f9;
+    --text-secondary:   #cbd5e1;
+    --text-tertiary:    #94a3b8;
+    --text-muted:       #64748b;
+    --text-disabled:    #475569;
+    --color-primary:    #22d3ee;
+    --color-secondary:  #a78bfa;
+    --color-success:    #34d399;
+    --color-warning:    #fbbf24;
+    --color-danger:     #f472b6;
+    --color-critical:   #ef4444;
+    --color-info:       #60a5fa;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+    --font-sans: Inter, system-ui, -apple-system, sans-serif;
+    --glow-subtle: 0 0 12px rgba(34,211,238,0.2);
+    --glow-focus:  0 0 18px rgba(34,211,238,0.3);
+    --glow-strong: 0 0 32px rgba(34,211,238,0.4);
+  }
+
+  html { background: var(--surface-bg); }
+
+  body {
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    background: var(--surface-bg);
+    min-height: 100vh;
+    padding: 24px 20px;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      linear-gradient(rgba(34,211,238,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* ── HEADER ── */
+  .header { margin-bottom: 18px; }
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .header-tag {
+    color: var(--color-primary);
+    font-size: 10px;
+    letter-spacing: 4px;
+  }
+  .header-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(34,211,238,0.4), transparent);
+  }
+  .header-version {
+    color: var(--text-disabled);
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    color: var(--text-tertiary);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 8px;
+    max-width: 1050px;
+  }
+
+  /* ── NAV TABS ── */
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .nav-tab {
+    flex: 1;
+    padding: 10px 14px;
+    background: rgba(15,25,45,0.5);
+    border: 1px solid var(--border-subtle);
+    border-radius: 5px;
+    cursor: pointer;
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .nav-tab:hover {
+    background: rgba(34,211,238,0.07);
+    border-color: rgba(34,211,238,0.3);
+    color: var(--color-primary);
+  }
+  .nav-tab.active {
+    background: rgba(34,211,238,0.15);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 14px; }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    color: var(--color-primary);
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 700;
+  }
+  .section-subtitle {
+    color: var(--text-muted);
+    font-size: 10px;
+  }
+  .section-rule {
+    flex: 1;
+    height: 1px;
+    background: rgba(34,211,238,0.15);
+  }
+
+  /* ── PANELS ── */
+  .panel {
+    background: rgba(15,25,45,0.6);
+    border: 1px solid var(--border-subtle);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  /* ── GRID HELPERS ── */
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-2-sm { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+  .grid-4-sm { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+  .grid-2-lay { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; }
+  .grid-comp { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; }
+  .flex-col { display: flex; flex-direction: column; gap: 14px; }
+
+  /* ── COLOR SWATCH ── */
+  .color-swatch {
+    background: rgba(15,25,45,0.6);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .color-swatch-bar { height: 60px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .color-swatch-body { padding: 10px 12px; }
+  .token-label {
+    color: var(--color-primary);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+  }
+  .swatch-desc { color: var(--text-secondary); font-size: 10px; margin-top: 2px; }
+  .swatch-hex { color: var(--text-disabled); font-size: 9px; margin-top: 4px; }
+  .swatch-role {
+    color: var(--text-tertiary);
+    font-size: 8px;
+    margin-top: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  /* ── BORDER SWATCH ── */
+  .border-swatch {
+    padding: 10px 12px;
+    background: rgba(15,25,45,0.5);
+    border-radius: 4px;
+  }
+
+  /* ── TEXT SWATCH ── */
+  .text-swatch {
+    padding: 8px 12px;
+    background: rgba(15,25,45,0.5);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    display: grid;
+    grid-template-columns: 120px 1fr 80px;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* ── SEMANTIC SWATCH ── */
+  .semantic-swatch {
+    background: rgba(15,25,45,0.6);
+    border-radius: 5px;
+    padding: 12px 14px;
+  }
+  .semantic-swatch-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .semantic-dot { width: 14px; height: 14px; border-radius: 2px; }
+  .semantic-desc {
+    color: var(--text-secondary);
+    font-size: 10.5px;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+  .semantic-usage {
+    color: var(--text-muted);
+    font-size: 9.5px;
+    line-height: 1.4;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  /* ── TABLE ROWS ── */
+  .table-row {
+    display: grid;
+    grid-template-columns: 120px 60px 1fr 200px;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 18px;
+  }
+  .table-row + .table-row { border-top: 1px solid rgba(255,255,255,0.04); }
+  .table-row-sm {
+    display: grid;
+    grid-template-columns: 120px 60px 1fr 200px;
+    gap: 16px;
+    align-items: center;
+    padding: 10px 18px;
+  }
+  .table-row-sm + .table-row-sm { border-top: 1px solid rgba(255,255,255,0.04); }
+
+  /* ── EFFECT CARDS ── */
+  .effect-card {
+    padding: 16px 14px;
+    background: #0c1629;
+    border: 1px solid rgba(34,211,238,0.4);
+    border-radius: 5px;
+    text-align: center;
+  }
+
+  /* ── ICON ROW ── */
+  .icon-row {
+    padding: 10px 12px;
+    background: rgba(15,25,45,0.6);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .icon-box {
+    width: 36px; height: 36px;
+    border-radius: 4px;
+    background: rgba(34,211,238,0.08);
+    border: 1px solid rgba(34,211,238,0.3);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--color-primary);
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  /* ── WEIGHT ROW ── */
+  .weight-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    background: rgba(15,25,45,0.5);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+  }
+
+  /* ── RADIUS CARD ── */
+  .radius-card {
+    padding: 16px 14px;
+    background: rgba(15,25,45,0.6);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 5px;
+    text-align: center;
+  }
+  .radius-demo {
+    width: 50px; height: 50px;
+    margin: 0 auto 10px;
+    background: linear-gradient(135deg, #22d3ee, rgba(34,211,238,0.2));
+  }
+
+  /* ── LAYOUT CARD ── */
+  .layout-card {
+    padding: 12px 14px;
+    background: rgba(15,25,45,0.6);
+    border: 1px solid rgba(167,139,250,0.25);
+    border-left: 3px solid #a78bfa;
+    border-radius: 4px;
+  }
+  .layout-struct {
+    color: #a78bfa;
+    font-size: 10px;
+    background: rgba(167,139,250,0.08);
+    padding: 3px 8px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-top: 4px;
+  }
+
+  /* ── COMPONENT LIST ── */
+  .comp-list {
+    background: rgba(15,25,45,0.4);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 6px;
+    max-height: 75vh;
+    overflow: auto;
+  }
+  .comp-list::-webkit-scrollbar { width: 4px; }
+  .comp-list::-webkit-scrollbar-track { background: transparent; }
+  .comp-list::-webkit-scrollbar-thumb { background: rgba(34,211,238,0.2); border-radius: 2px; }
+  .comp-list-header {
+    color: var(--color-primary);
+    font-size: 9px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    padding: 8px 10px;
+  }
+  .comp-item {
+    padding: 10px 12px;
+    margin-bottom: 4px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .comp-item:hover { background: rgba(34,211,238,0.06); }
+  .comp-item.active {
+    background: rgba(34,211,238,0.1);
+    border-color: var(--color-primary);
+  }
+  .comp-item-name {
+    color: var(--text-primary);
+    font-size: 11.5px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .comp-item-desc {
+    color: var(--text-tertiary);
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  /* ── COMP DETAIL ── */
+  .comp-detail {
+    background: rgba(15,25,45,0.6);
+    border: 1px solid rgba(34,211,238,0.3);
+    border-left: 3px solid var(--color-primary);
+    border-radius: 6px;
+    padding: 18px;
+  }
+  .comp-detail-tag {
+    color: var(--color-primary);
+    font-size: 9px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .comp-detail-name {
+    color: var(--text-primary);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .comp-detail-desc {
+    color: var(--text-tertiary);
+    font-size: 11px;
+    margin-top: 6px;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .comp-detail-subtitle {
+    font-size: 9px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .comp-usage { color: var(--text-secondary); font-size: 11px; line-height: 1.5; }
+  .token-chip {
+    padding: 2px 8px;
+    background: rgba(167,139,250,0.1);
+    border: 1px solid rgba(167,139,250,0.3);
+    color: #a78bfa;
+    font-size: 10px;
+    border-radius: 2px;
+    display: inline-block;
+    margin: 2px;
+  }
+
+  /* ── PREVIEW WRAPPER ── */
+  .preview-wrapper {
+    padding: 20px;
+    background: rgba(7,13,26,0.5);
+    border: 1px dashed rgba(34,211,238,0.2);
+    border-radius: 5px;
+    margin-bottom: 14px;
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #040810;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.02);
+  }
+  .code-lang {
+    color: var(--color-primary);
+    font-size: 9px;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+  .code-lines-count { color: var(--text-disabled); font-size: 9px; }
+  .code-body {
+    padding: 14px 16px;
+    color: var(--text-secondary);
+    font-size: 10.5px;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .code-line { display: flex; gap: 14px; }
+  .code-num {
+    color: #334155;
+    user-select: none;
+    min-width: 24px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .code-content { white-space: pre; }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: rgba(15,25,45,0.4);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-brand { color: var(--text-muted); font-size: 10px; letter-spacing: 2px; }
+  .footer-stats { display: flex; gap: 14px; font-size: 10px; }
+
+  /* ── SECTIONS VISIBILITY ── */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── SPACE BAR ── */
+  .space-bar {
+    height: 18px;
+    background: linear-gradient(90deg, #22d3ee, rgba(34,211,238,0.5));
+    border-radius: 2px;
+  }
+
+  /* ── SVG NODE ── */
+  svg text { font-family: var(--font-mono); }
+
+  /* ── SCROLLBAR GLOBAL ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(34,211,238,0.2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ══ HEADER ══ -->
+  <div class="header">
+    <div class="header-meta">
+      <span class="header-tag">◈ DESIGN SYSTEM · MISSION CONTROL</span>
+      <div class="header-line"></div>
+      <span class="header-version">TOKENS v1.0</span>
+    </div>
+    <h1>Sistema de Diseño — Tokens, Componentes y Especificaciones</h1>
+    <p>Lenguaje visual formal del proyecto. Cada token mapea a un archivo de tokens en el proyecto Next.js
+       y se configura en Tailwind. Los componentes son la biblioteca base de la UI consumida tanto por la
+       documentación como por la aplicación.</p>
+  </div>
+
+  <!-- ══ NAV TABS ══ -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="foundations"><span>◈</span> FUNDAMENTOS</button>
+    <button class="nav-tab" data-tab="typography"><span>Aa</span> TIPOGRAFÍA</button>
+    <button class="nav-tab" data-tab="spacing"><span>◇</span> ESPACIADO</button>
+    <button class="nav-tab" data-tab="components"><span>⬡</span> COMPONENTES</button>
+    <button class="nav-tab" data-tab="code"><span>{ }</span> CÓDIGO</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       TAB: FUNDAMENTOS
+  ══════════════════════════════════════════════════════════ -->
+  <div id="tab-foundations" class="tab-content active flex-col">
+
+    <!-- SUPERFICIES -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">◈ SUPERFICIES</span>
+        <span class="section-subtitle">· Estructura de profundidad de la interfaz</span>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid-4" id="surface-swatches"></div>
+    </div>
+
+    <!-- BORDES + TEXTO -->
+    <div class="grid-2">
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">◈ BORDES</span>
+          <span class="section-subtitle">· Niveles de separación visual</span>
+          <div class="section-rule"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px" id="border-swatches"></div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">◈ TEXTO</span>
+          <span class="section-subtitle">· Jerarquía cromática del contenido</span>
+          <div class="section-rule"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px" id="text-swatches"></div>
+      </div>
+    </div>
+
+    <!-- PALETA SEMÁNTICA -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">◈ PALETA SEMÁNTICA</span>
+        <span class="section-subtitle">· Colores con significado, no decoración</span>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid-4" id="semantic-swatches"></div>
+    </div>
+
+    <!-- LÍNEAS DE NEGOCIO -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">◈ LÍNEAS DE NEGOCIO</span>
+        <span class="section-subtitle">· Códigos de color por línea operativa</span>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid-4" id="business-swatches"></div>
+    </div>
+
+    <!-- EFECTOS -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">◈ EFECTOS</span>
+        <span class="section-subtitle">· Glow y sombras que dan atmósfera mission control</span>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid-3" id="effects-cards"></div>
+    </div>
+
+    <!-- ICONOGRAFÍA -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">◈ ICONOGRAFÍA</span>
+        <span class="section-subtitle">· Símbolos del sistema con semántica fija</span>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid-4-sm" id="icon-rows"></div>
+    </div>
+
+  </div><!-- /tab-foundations -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       TAB: TIPOGRAFÍA
+  ══════════════════════════════════════════════════════════ -->
+  <div id="tab-typography" class="tab-content flex-col">
+
+    <!-- FAMILIAS -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">◈ FAMILIAS TIPOGRÁFICAS</span>
+        <span class="section-subtitle">· JetBrains Mono como familia primaria</span>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid-2-sm" id="font-families"></div>
+    </div>
+
+    <!-- ESCALA -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">◈ ESCALA TIPOGRÁFICA</span>
+        <span class="section-subtitle">· 8 niveles de tamaño con propósito definido</span>
+        <div class="section-rule"></div>
+      </div>
+      <div class="panel" id="type-scale"></div>
+    </div>
+
+    <!-- PESOS + TRACKING -->
+    <div class="grid-2">
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">◈ PESOS</span>
+          <span class="section-subtitle">· Cuatro pesos para jerarquía</span>
+          <div class="section-rule"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px" id="weights"></div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">◈ TRACKING</span>
+          <span class="section-subtitle">· Espaciado entre letras</span>
+          <div class="section-rule"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px" id="tracking"></div>
+      </div>
+    </div>
+
+  </div><!-- /tab-typography -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       TAB: ESPACIADO
+  ══════════════════════════════════════════════════════════ -->
+  <div id="tab-spacing" class="tab-content flex-col">
+
+    <!-- ESPACIADO -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">◈ SISTEMA DE ESPACIADO</span>
+        <span class="section-subtitle">· Escala basada en múltiplos de 2 y 4 px</span>
+        <div class="section-rule"></div>
+      </div>
+      <div class="panel" id="spacing-table"></div>
+    </div>
+
+    <!-- RADIO -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">◈ RADIO DE BORDES</span>
+        <span class="section-subtitle">· Ocho niveles de redondeo</span>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid-4" id="radius-cards"></div>
+    </div>
+
+    <!-- LAYOUTS -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">◈ LAYOUTS BASE</span>
+        <span class="section-subtitle">· Patrones recurrentes de composición</span>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid-2-lay" id="layout-cards"></div>
+    </div>
+
+  </div><!-- /tab-spacing -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       TAB: COMPONENTES
+  ══════════════════════════════════════════════════════════ -->
+  <div id="tab-components" class="tab-content">
+    <div class="grid-comp">
+
+      <!-- List -->
+      <div class="comp-list">
+        <div class="comp-list-header" id="comp-list-header">◈ COMPONENTES BASE</div>
+        <div id="comp-list-items"></div>
+      </div>
+
+      <!-- Detail -->
+      <div class="comp-detail">
+        <div class="comp-detail-tag" id="comp-tag">VISTA PREVIA</div>
+        <div class="comp-detail-name" id="comp-name"></div>
+        <div class="comp-detail-desc" id="comp-desc"></div>
+        <div class="preview-wrapper" id="comp-preview"></div>
+        <div style="margin-bottom:12px">
+          <div class="comp-detail-subtitle" style="color:#fbbf24;margin-bottom:5px">▸ USO</div>
+          <div class="comp-usage" id="comp-usage"></div>
+        </div>
+        <div>
+          <div class="comp-detail-subtitle" style="color:#a78bfa;margin-bottom:5px">▸ TOKENS UTILIZADOS</div>
+          <div id="comp-tokens"></div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /tab-components -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       TAB: CÓDIGO
+  ══════════════════════════════════════════════════════════ -->
+  <div id="tab-code" class="tab-content flex-col">
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">◈ ARCHIVO DE TOKENS</span>
+        <span class="section-subtitle">· Estructura de objeto TypeScript · fuente única de verdad</span>
+        <div class="section-rule"></div>
+      </div>
+      <div id="code-ts"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">◈ CONFIGURACIÓN TAILWIND</span>
+        <span class="section-subtitle">· Mapeo de tokens a utilidades</span>
+        <div class="section-rule"></div>
+      </div>
+      <div id="code-tw"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">◈ EJEMPLO DE USO</span>
+        <span class="section-subtitle">· Cómo se consumen los tokens en componentes React</span>
+        <div class="section-rule"></div>
+      </div>
+      <div id="code-usage"></div>
+    </div>
+
+  </div><!-- /tab-code -->
+
+  <!-- ══ FOOTER ══ -->
+  <div class="footer">
+    <div class="footer-brand">◈ DESIGN TOKENS · NEXT.JS + TAILWIND</div>
+    <div class="footer-stats">
+      <span style="color:#22d3ee" id="footer-semantic"></span>
+      <span style="color:#64748b">·</span>
+      <span style="color:#fbbf24" id="footer-type"></span>
+      <span style="color:#64748b">·</span>
+      <span style="color:#a78bfa" id="footer-comp"></span>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════════
+const TOKENS = {
+  surface: {
+    bg:       { hex: "#070d1a",             desc: "Fondo de aplicación",  role: "primary surface",  token: "surface.bg" },
+    panel:    { hex: "#0c1629",             desc: "Paneles y tarjetas",   role: "elevated surface", token: "surface.panel" },
+    elevated: { hex: "#0f1929",             desc: "Modales, popovers",    role: "highest surface",  token: "surface.elevated" },
+    overlay:  { hex: "rgba(15,25,45,0.6)", desc: "Overlay translúcido",  role: "overlay",          token: "surface.overlay" },
+  },
+  border: {
+    subtle: { hex: "rgba(255,255,255,0.06)", desc: "Bordes sutiles, divisores", token: "border.subtle" },
+    base:   { hex: "rgba(255,255,255,0.1)",  desc: "Bordes estándar",           token: "border.base" },
+    accent: { hex: "rgba(34,211,238,0.4)",   desc: "Bordes con énfasis",        token: "border.accent" },
+  },
+  text: {
+    primary:   { hex: "#f1f5f9", desc: "Texto principal, headings", token: "text.primary" },
+    secondary: { hex: "#cbd5e1", desc: "Texto de cuerpo",            token: "text.secondary" },
+    tertiary:  { hex: "#94a3b8", desc: "Texto descriptivo",          token: "text.tertiary" },
+    muted:     { hex: "#64748b", desc: "Labels, etiquetas",          token: "text.muted" },
+    disabled:  { hex: "#475569", desc: "Inactivo, deshabilitado",    token: "text.disabled" },
+  },
+  semantic: {
+    primary:   { hex: "#22d3ee", desc: "Cian · marca, predictivo, focal",          usage: "Predictivo, navegación, links, acciones primarias" },
+    secondary: { hex: "#a78bfa", desc: "Violeta · estratégico, gobernanza",        usage: "PMO, dominios, conocimiento" },
+    success:   { hex: "#34d399", desc: "Verde · adaptativo, terminal, ok",          usage: "Adaptativo, estados completados, financiero" },
+    warning:   { hex: "#fbbf24", desc: "Amarillo · híbrido, ejecución, R",          usage: "Híbrido, alertas medias, comercial" },
+    danger:    { hex: "#f472b6", desc: "Rosa · alta severidad, retroalimentación",  usage: "Bucles, alertas altas, rechazos" },
+    critical:  { hex: "#ef4444", desc: "Rojo · crítico, HSE, fatal",               usage: "HSE, errores graves, incidentes" },
+    info:      { hex: "#60a5fa", desc: "Azul claro · satisfacción, datos",          usage: "Satisfacción del cliente, conocimiento" },
+  },
+  businessLines: {
+    taladros:    { hex: "#22d3ee", desc: "Cian · Taladros (perforación)" },
+    geofisica:   { hex: "#34d399", desc: "Verde · Geofísica" },
+    insitu:      { hex: "#fbbf24", desc: "Amarillo · Insitu" },
+    laboratorio: { hex: "#f472b6", desc: "Rosa · Laboratorio" },
+  },
+  typography: {
+    fonts: {
+      mono: { family: "JetBrains Mono, Fira Code, ui-monospace, monospace", label: "MONO · PRIMARIA", desc: "Familia principal · todo el sistema" },
+      sans: { family: "Inter, system-ui, -apple-system, sans-serif",        label: "SANS · DOCS",    desc: "Familia para prosa larga · MDX docs" },
+    },
+    scale: [
+      { token: "text.xs",   size: "9px",   lineHeight: "1.4", desc: "Etiquetas, badges, footnotes" },
+      { token: "text.sm",   size: "10px",  lineHeight: "1.5", desc: "Texto secundario, metadatos" },
+      { token: "text.base", size: "11px",  lineHeight: "1.5", desc: "Cuerpo principal" },
+      { token: "text.md",   size: "12px",  lineHeight: "1.6", desc: "Descripciones, párrafos" },
+      { token: "text.lg",   size: "14px",  lineHeight: "1.4", desc: "Subtítulos" },
+      { token: "text.xl",   size: "17px",  lineHeight: "1.3", desc: "Headers de sección" },
+      { token: "text.2xl",  size: "22px",  lineHeight: "1.2", desc: "Títulos de página" },
+      { token: "text.3xl",  size: "28px",  lineHeight: "1.1", desc: "Hero / display" },
+    ],
+    weights: [
+      { token: "font.normal",   value: 400, desc: "Texto estándar" },
+      { token: "font.medium",   value: 500, desc: "Énfasis sutil" },
+      { token: "font.semibold", value: 600, desc: "Títulos secundarios" },
+      { token: "font.bold",     value: 700, desc: "Títulos, labels destacados" },
+    ],
+    tracking: [
+      { token: "tracking.tight",   value: "-0.5px", desc: "Títulos largos" },
+      { token: "tracking.normal",  value: "0",      desc: "Texto base" },
+      { token: "tracking.wide",    value: "1px",    desc: "Etiquetas" },
+      { token: "tracking.wider",   value: "2px",    desc: "Labels de sección" },
+      { token: "tracking.widest",  value: "4px",    desc: "Tags principales" },
+    ],
+  },
+  spacing: [
+    { token: "space.0",  px: 0,  desc: "Sin separación" },
+    { token: "space.1",  px: 4,  desc: "Compacto · entre íconos" },
+    { token: "space.2",  px: 6,  desc: "Pequeño · gaps entre badges" },
+    { token: "space.3",  px: 8,  desc: "Base · gap estándar" },
+    { token: "space.4",  px: 10, desc: "Cómodo · padding pequeño" },
+    { token: "space.5",  px: 12, desc: "Mediano · padding medio" },
+    { token: "space.6",  px: 14, desc: "Mediano · padding tarjetas" },
+    { token: "space.7",  px: 16, desc: "Amplio · padding paneles" },
+    { token: "space.8",  px: 20, desc: "Sección · padding contenedores" },
+    { token: "space.10", px: 24, desc: "Grande · separación de secciones" },
+    { token: "space.12", px: 32, desc: "Extra · márgenes principales" },
+  ],
+  radius: [
+    { token: "radius.none", px: 0,   desc: "Sin redondeo" },
+    { token: "radius.xs",   px: 2,   desc: "Badges, chips" },
+    { token: "radius.sm",   px: 3,   desc: "Botones pequeños, tags" },
+    { token: "radius.base", px: 4,   desc: "Botones, inputs" },
+    { token: "radius.md",   px: 5,   desc: "Tarjetas pequeñas" },
+    { token: "radius.lg",   px: 6,   desc: "Tarjetas medianas" },
+    { token: "radius.xl",   px: 8,   desc: "Paneles, modales" },
+    { token: "radius.full", px: 999, desc: "Píldoras, círculos" },
+  ],
+  effects: {
+    glows: [
+      { token: "glow.subtle", value: "0 0 12px rgba(34,211,238,0.2)", desc: "Hover sutil sobre tarjetas" },
+      { token: "glow.focus",  value: "0 0 18px rgba(34,211,238,0.3)", desc: "Estado focal/seleccionado" },
+      { token: "glow.strong", value: "0 0 32px rgba(34,211,238,0.4)", desc: "Selección activa, alertas" },
+    ],
+  },
+  iconography: [
+    { symbol: "◈", token: "icon.brand",      desc: "Marca general, secciones principales" },
+    { symbol: "◆", token: "icon.predictive", desc: "Enfoque predictivo, gates, hard deps" },
+    { symbol: "◇", token: "icon.artifact",   desc: "Artefacto genérico, pantalla" },
+    { symbol: "◉", token: "icon.metric",     desc: "Métrica, dashboard, foco" },
+    { symbol: "◎", token: "icon.audit",      desc: "Auditoría, registro, observabilidad" },
+    { symbol: "≋", token: "icon.adaptive",   desc: "Enfoque adaptativo, ágil" },
+    { symbol: "▸", token: "icon.bullet",     desc: "Bullet point, item" },
+    { symbol: "▼", token: "icon.collapse",   desc: "Colapsar/expandir" },
+    { symbol: "→", token: "icon.flow",       desc: "Transición, flujo" },
+    { symbol: "⊗", token: "icon.critical",   desc: "Estado crítico, bloqueo" },
+    { symbol: "⊕", token: "icon.hse",        desc: "HSE, seguridad" },
+    { symbol: "✓", token: "icon.approved",   desc: "Aprobado, OK" },
+    { symbol: "✕", token: "icon.cancel",     desc: "Cancelado, eliminar" },
+    { symbol: "⟳", token: "icon.iterate",    desc: "Sprint, ciclo iterativo" },
+    { symbol: "⬡", token: "icon.module",     desc: "Módulo de aplicación" },
+    { symbol: "⬢", token: "icon.lab",        desc: "Laboratorio, ensayo" },
+  ],
+  layouts: [
+    { token: "layout.app",       desc: "Shell de aplicación · sidebar + main", structure: "grid: 240px 1fr" },
+    { token: "layout.dashboard", desc: "Dashboard · header + KPIs + body",     structure: "grid-rows: auto auto 1fr" },
+    { token: "layout.detail",    desc: "Detalle · header + tabs + content",    structure: "flex column" },
+    { token: "layout.split",     desc: "Lista + detalle",                       structure: "grid: 1fr 1.5fr" },
+    { token: "layout.kanban",    desc: "Tablero Kanban · columnas",             structure: "grid: repeat(N, 1fr)" },
+    { token: "layout.matrix",    desc: "Matriz / tabla densa",                  structure: "table" },
+  ],
+};
+
+const COMPONENTS = [
+  { id: "panel",          name: "Panel",          desc: "Contenedor estándar con fondo translúcido y borde sutil. Base de toda agrupación de contenido",  usage: "Tarjetas de información, contenedores de secciones",              tokens: ["surface.panel","border.subtle","radius.lg","space.7"] },
+  { id: "elevated-panel", name: "Elevated Panel", desc: "Variante elevada con borde acentuado y glow opcional",                                           usage: "Selección activa, foco, modales",                                 tokens: ["surface.elevated","border.accent","glow.focus"] },
+  { id: "tag",            name: "Tag / Badge",    desc: "Etiqueta compacta para metadatos, IDs, categorías",                                              usage: "Códigos de fase, IDs de artefacto, niveles de severidad",        tokens: ["radius.xs","space.2","tracking.wide","text.xs"] },
+  { id: "data-table",     name: "Data Table",     desc: "Tabla densa con headers stickys, filas alternadas y filas seleccionables",                       usage: "Matrices RACI, tablas de transiciones, registros de eventos",    tokens: ["surface.panel","border.subtle","text.sm"] },
+  { id: "metric-card",    name: "Metric Card",    desc: "Tarjeta con valor numérico grande, label, fórmula y meta",                                       usage: "KPIs de portafolio, indicadores EVM, métricas operativas",       tokens: ["surface.panel","text.3xl","tracking.tight"] },
+  { id: "phase-bar",      name: "Phase Bar",      desc: "Barra horizontal con segmentos por fase y ticks de sprints",                                     usage: "Línea de vida del proyecto, progreso del ciclo",                 tokens: ["radius.base","border.accent"] },
+  { id: "kanban-card",    name: "Kanban Card",    desc: "Tarjeta arrastrable con accent lateral por estado",                                              usage: "Sondeos en campo, muestras en laboratorio, secciones de informe",tokens: ["surface.panel","radius.md"] },
+  { id: "approach-card",  name: "Approach Card",  desc: "Tarjeta tipo header con borde lateral grueso del color semántico",                               usage: "Enfoques predictivo/híbrido/adaptativo, fases activas",          tokens: ["surface.panel","radius.md","border accent lateral 3px"] },
+  { id: "graph-node",     name: "Graph Node",     desc: "Nodo SVG con header coloreado y campos listados verticalmente",                                  usage: "Diagramas ER, grafos de dependencias, máquinas de estado",      tokens: ["surface.elevated","radius.base"] },
+  { id: "raci-cell",      name: "RACI Cell",      desc: "Celda con letra única (R/A/C/I) en cuadrado coloreado",                                          usage: "Matriz de responsabilidades",                                    tokens: ["radius.sm","tracking.normal","font.bold"] },
+  { id: "section-header", name: "Section Header", desc: "Header con label en mayúsculas, símbolo y línea divisoria",                                      usage: "Encabezados de cada sección/módulo",                             tokens: ["text.xs","tracking.widest","font.bold"] },
+  { id: "filter-pill",    name: "Filter Pill",    desc: "Botón filtro tipo píldora con estado activo/inactivo",                                           usage: "Filtros de listas, selectores de vista, tabs ligeros",           tokens: ["radius.base","tracking.wide","text.sm"] },
+];
+
+const TS_LINES = [
+  "// Archivo de tokens del sistema de diseño",
+  "// Fuente única de verdad para colores, tipografía y espaciado",
+  "",
+  "export const tokens = {",
+  "  surface: {",
+  "    bg:       '#070d1a',",
+  "    panel:    '#0c1629',",
+  "    elevated: '#0f1929',",
+  "    overlay:  'rgba(15,25,45,0.6)',",
+  "  },",
+  "",
+  "  text: {",
+  "    primary:   '#f1f5f9',",
+  "    secondary: '#cbd5e1',",
+  "    tertiary:  '#94a3b8',",
+  "    muted:     '#64748b',",
+  "    disabled:  '#475569',",
+  "  },",
+  "",
+  "  semantic: {",
+  "    primary:   '#22d3ee',  // marca, predictivo",
+  "    secondary: '#a78bfa',  // gobernanza",
+  "    success:   '#34d399',  // adaptativo, ok",
+  "    warning:   '#fbbf24',  // híbrido, alertas",
+  "    danger:    '#f472b6',  // alta severidad",
+  "    critical:  '#ef4444',  // HSE, fatal",
+  "    info:      '#60a5fa',  // satisfacción",
+  "  },",
+  "",
+  "  businessLines: {",
+  "    taladros:    '#22d3ee',",
+  "    geofisica:   '#34d399',",
+  "    insitu:      '#fbbf24',",
+  "    laboratorio: '#f472b6',",
+  "  },",
+  "",
+  "  fontSize: {",
+  "    xs:'9px', sm:'10px', base:'11px', md:'12px',",
+  "    lg:'14px', xl:'17px', '2xl':'22px', '3xl':'28px',",
+  "  },",
+  "",
+  "  spacing: {",
+  "    0:0, 1:4, 2:6, 3:8, 4:10, 5:12,",
+  "    6:14, 7:16, 8:20, 10:24, 12:32,",
+  "  },",
+  "",
+  "  radius: {",
+  "    none:0, xs:2, sm:3, base:4,",
+  "    md:5, lg:6, xl:8, full:999,",
+  "  },",
+  "} as const;",
+];
+
+const TAILWIND_LINES = [
+  "// Configuración de Tailwind alimentada por los tokens",
+  "",
+  "export default {",
+  "  content: ['./app/**/*.tsx', './components/**/*.tsx'],",
+  "  theme: {",
+  "    extend: {",
+  "      colors: {",
+  "        bg:       tokens.surface.bg,",
+  "        panel:    tokens.surface.panel,",
+  "        elevated: tokens.surface.elevated,",
+  "        primary:  tokens.semantic.primary,",
+  "        warning:  tokens.semantic.warning,",
+  "        success:  tokens.semantic.success,",
+  "        danger:   tokens.semantic.danger,",
+  "        critical: tokens.semantic.critical,",
+  "      },",
+  "      fontSize:      tokens.fontSize,",
+  "      letterSpacing: tokens.tracking,",
+  "    },",
+  "  },",
+  "};",
+];
+
+const USAGE_LINES = [
+  "// Patrón 1 · Tailwind utility classes (recomendado)",
+  "",
+  "<div className='bg-panel border border-subtle rounded-lg",
+  "                p-7 shadow-glow-subtle font-mono text-secondary'>",
+  "  <h2 className='text-2xl font-bold tracking-tight text-primary'>",
+  "    Dashboard del Proyecto",
+  "  </h2>",
+  "</div>",
+  "",
+  "// Patrón 2 · Tokens directos (para estilos dinámicos)",
+  "",
+  "<div style={{",
+  "  background:   tokens.surface.panel,",
+  "  borderRadius: tokens.radius.lg,",
+  "  padding:      tokens.spacing[7],",
+  "}}>",
+  "  <span style={{ color: tokens.semantic.primary }}>",
+  "    Métrica activa",
+  "  </span>",
+  "</div>",
+];
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER HELPERS
+// ═══════════════════════════════════════════════════════════
+
+function colorSwatch(hex, token, desc, role) {
+  const displayHex = hex.length > 20 ? hex.substring(0, 22) + '…' : hex;
+  return `
+    <div class="color-swatch">
+      <div class="color-swatch-bar" style="background:${hex}"></div>
+      <div class="color-swatch-body">
+        <div class="token-label">${token}</div>
+        <div class="swatch-desc">${desc}</div>
+        <div class="swatch-hex">${displayHex}</div>
+        ${role ? `<div class="swatch-role">${role}</div>` : ''}
+      </div>
+    </div>`;
+}
+
+function borderSwatch(hex, token, desc) {
+  return `
+    <div class="border-swatch" style="border:1px solid ${hex}">
+      <div class="token-label">${token}</div>
+      <div class="swatch-desc" style="margin:2px 0">${desc}</div>
+      <div class="swatch-hex">${hex}</div>
+    </div>`;
+}
+
+function textSwatch(hex, token, desc) {
+  return `
+    <div class="text-swatch">
+      <div class="token-label">${token}</div>
+      <div style="color:${hex};font-size:12px;font-weight:600">${desc}</div>
+      <div class="swatch-hex" style="text-align:right">${hex}</div>
+    </div>`;
+}
+
+function semanticSwatch(hex, name, desc, usage) {
+  return `
+    <div class="semantic-swatch" style="border:1px solid ${hex}40;border-top:3px solid ${hex}">
+      <div class="semantic-swatch-header">
+        <div class="semantic-dot" style="background:${hex}"></div>
+        <div style="color:${hex};font-size:10px;letter-spacing:1.5px;font-weight:700">${name.toUpperCase()}</div>
+      </div>
+      <div class="semantic-desc">${desc}</div>
+      <div class="swatch-hex" style="margin-bottom:6px">${hex}</div>
+      <div class="semantic-usage">${usage}</div>
+    </div>`;
+}
+
+function codeBlock(lines, lang) {
+  const rows = lines.map((l, i) =>
+    `<div class="code-line">
+      <span class="code-num">${i+1}</span>
+      <span class="code-content">${escHtml(l) || ' '}</span>
+    </div>`
+  ).join('');
+  return `
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">${lang.toUpperCase()}</span>
+        <span class="code-lines-count">${lines.length} líneas</span>
+      </div>
+      <div class="code-body">${rows}</div>
+    </div>`;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  COMPONENT PREVIEWS
+// ═══════════════════════════════════════════════════════════
+
+function componentPreview(id) {
+  switch(id) {
+    case 'panel':
+      return `<div style="background:#0c1629;border:1px solid rgba(255,255,255,0.06);border-radius:6px;padding:16px">
+        <div style="color:#22d3ee;font-size:9px;letter-spacing:2px;font-weight:700">SECCIÓN</div>
+        <div style="color:#f1f5f9;font-size:14px;font-weight:600;margin-top:4px">Contenido del panel</div>
+        <div style="color:#94a3b8;font-size:11px;margin-top:4px">Texto de cuerpo aquí</div>
+      </div>`;
+
+    case 'elevated-panel':
+      return `<div style="background:linear-gradient(135deg,rgba(15,25,45,0.9),rgba(13,31,45,0.6));border:1px solid rgba(34,211,238,0.4);border-radius:6px;padding:16px;box-shadow:0 0 18px rgba(34,211,238,0.3),inset 0 0 60px rgba(0,0,0,0.2)">
+        <div style="color:#22d3ee;font-size:9px;letter-spacing:2px;font-weight:700">SELECCIONADO</div>
+        <div style="color:#f1f5f9;font-size:14px;font-weight:600;margin-top:4px">Panel con foco</div>
+      </div>`;
+
+    case 'tag':
+      return `<div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${[['F1','#22d3ee'],['PREDICTIVO','#22d3ee'],['HSE-01','#ef4444'],['HYBRID','#fbbf24'],['DONE','#34d399']].map(([l,c])=>`
+        <span style="padding:3px 8px;background:${c}18;border:1px solid ${c}60;color:${c};border-radius:2px;font-size:9px;letter-spacing:1.5px;font-weight:700">${l}</span>`).join('')}
+      </div>`;
+
+    case 'data-table':
+      return `<div style="background:rgba(15,25,45,0.5);border:1px solid rgba(255,255,255,0.06);border-radius:4px;overflow:hidden">
+        <div style="display:grid;grid-template-columns:80px 1fr 80px 80px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.08);background:rgba(34,211,238,0.06)">
+          ${['ID','NOMBRE','ESTADO','TIPO'].map(h=>`<span style="color:#22d3ee;font-size:9px;letter-spacing:1.5px;font-weight:700">${h}</span>`).join('')}
+        </div>
+        ${[['BH-001','Sondeo Norte','ACTIVO','Taladro'],['BH-002','Ensayo Geofísico','HOLD','Geofísica']].map((r,i)=>`
+        <div style="display:grid;grid-template-columns:80px 1fr 80px 80px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.04);background:${i%2?'rgba(255,255,255,0.01)':'transparent'}">
+          <span style="color:#22d3ee;font-size:10px">${r[0]}</span>
+          <span style="color:#cbd5e1;font-size:10px">${r[1]}</span>
+          <span style="color:${r[2]==='ACTIVO'?'#34d399':'#fbbf24'};font-size:9px;font-weight:700">${r[2]}</span>
+          <span style="color:#94a3b8;font-size:10px">${r[3]}</span>
+        </div>`).join('')}
+      </div>`;
+
+    case 'metric-card':
+      return `<div style="background:#0c1629;border:1px solid rgba(255,255,255,0.06);border-radius:6px;padding:16px 18px">
+        <div style="color:#94a3b8;font-size:9px;letter-spacing:2px;font-weight:700;margin-bottom:4px">◉ SPI · PERFORMANCE INDEX</div>
+        <div style="color:#34d399;font-size:28px;font-weight:700;letter-spacing:-1px;line-height:1">1.07</div>
+        <div style="color:#64748b;font-size:9px;margin-top:4px">SPI = EV / PV · Meta ≥ 1.00</div>
+      </div>`;
+
+    case 'phase-bar':
+      return `<div>
+        <div style="display:flex;gap:2px;margin-bottom:4px">
+          ${[['F1','#22d3ee',25],['F2','#fbbf24',20],['F3','#a78bfa',30],['F4','#fbbf24',15],['F5','#34d399',10]].map(([l,c,w])=>`
+          <div style="flex:${w};background:${c}25;border:1px solid ${c}60;border-radius:3px;padding:4px 6px;text-align:center">
+            <div style="color:${c};font-size:8px;font-weight:700;letter-spacing:1px">${l}</div>
+          </div>`).join('')}
+        </div>
+        <div style="height:4px;background:rgba(255,255,255,0.04);border-radius:2px;position:relative">
+          <div style="position:absolute;left:0;top:0;width:45%;height:100%;background:linear-gradient(90deg,#22d3ee,rgba(34,211,238,0.5));border-radius:2px"></div>
+        </div>
+      </div>`;
+
+    case 'kanban-card':
+      return `<div style="display:flex;gap:8px">
+        ${[['EN PROGRESO','#22d3ee','Sondeo BH-14','Campo Norte'],['REVISIÓN','#fbbf24','Muestra M-07','Laboratorio']].map(([s,c,t,sub])=>`
+        <div style="flex:1;background:#0c1629;border:1px solid rgba(255,255,255,0.06);border-left:3px solid ${c};border-radius:5px;padding:10px 12px">
+          <div style="color:${c};font-size:8px;letter-spacing:1.5px;font-weight:700;margin-bottom:4px">${s}</div>
+          <div style="color:#f1f5f9;font-size:11px;font-weight:600">${t}</div>
+          <div style="color:#94a3b8;font-size:9px;margin-top:2px">${sub}</div>
+        </div>`).join('')}
+      </div>`;
+
+    case 'approach-card':
+      return `<div style="display:flex;gap:8px">
+        ${[['PREDICTIVO','#22d3ee','◆'],['HÍBRIDO','#fbbf24','≋']].map(([l,c,ic])=>`
+        <div style="flex:1;background:#0c1629;border:1px solid ${c}30;border-left:3px solid ${c};border-radius:5px;padding:10px 12px">
+          <div style="color:${c};font-size:9px;letter-spacing:3px;font-weight:700">${ic} ${l}</div>
+          <div style="color:#cbd5e1;font-size:11px;margin-top:4px">Fase activa</div>
+        </div>`).join('')}
+      </div>`;
+
+    case 'graph-node':
+      return `<svg width="180" height="80" style="display:block">
+        <rect x="10" y="5" width="160" height="70" rx="4" fill="#0c1629" stroke="rgba(34,211,238,0.5)" stroke-width="1.2"/>
+        <rect x="10" y="5" width="160" height="20" fill="rgba(34,211,238,0.15)" rx="4"/>
+        <text x="20" y="19" fill="#22d3ee" font-size="9" font-weight="700" letter-spacing="2" font-family="JetBrains Mono,monospace">◇ TABLE</text>
+        <text x="20" y="42" fill="#f1f5f9" font-size="11.5" font-weight="700" font-family="JetBrains Mono,monospace">borehole</text>
+        <text x="20" y="58" fill="#94a3b8" font-size="9" font-family="JetBrains Mono,monospace">● id  ◆ project_id</text>
+        <text x="20" y="70" fill="#94a3b8" font-size="9" font-family="JetBrains Mono,monospace">○ code  ○ depth</text>
+      </svg>`;
+
+    case 'raci-cell':
+      return `<div style="display:flex;gap:6px">
+        ${[['R','#fbbf24'],['A','#22d3ee'],['C','#a78bfa'],['I','#64748b']].map(([l,c])=>`
+        <div style="width:30px;height:30px;background:${c}20;border:1px solid ${c};border-radius:3px;display:flex;align-items:center;justify-content:center;color:${c};font-weight:700;font-size:13px;${l==='A'?'box-shadow:0 0 8px '+c+'40':''}">${l}</div>`).join('')}
+      </div>`;
+
+    case 'section-header':
+      return `<div style="display:flex;align-items:center;gap:10px">
+        <span style="color:#22d3ee;font-size:10px;letter-spacing:3px;font-weight:700">◈ ENCABEZADO DE SECCIÓN</span>
+        <div style="flex:1;height:1px;background:linear-gradient(90deg,rgba(34,211,238,0.4),transparent)"></div>
+      </div>`;
+
+    case 'filter-pill':
+      return `<div style="display:flex;gap:6px">
+        ${[['TODOS',true],['ACTIVOS',false],['ARCHIVADOS',false]].map(([l,a])=>`
+        <button style="padding:5px 12px;background:${a?'rgba(34,211,238,0.15)':'transparent'};border:1px solid ${a?'#22d3ee':'rgba(255,255,255,0.12)'};color:${a?'#22d3ee':'#94a3b8'};border-radius:4px;cursor:pointer;font-family:inherit;font-size:10px;letter-spacing:1.5px">${l}</button>`).join('')}
+      </div>`;
+
+    default:
+      return `<span style="color:#475569;font-size:11px">Vista previa no disponible</span>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INIT RENDERS
+// ═══════════════════════════════════════════════════════════
+
+function init() {
+
+  // ── FUNDAMENTOS ──────────────────────────────────────────
+  document.getElementById('surface-swatches').innerHTML =
+    Object.entries(TOKENS.surface).map(([k,t]) => colorSwatch(t.hex, t.token, t.desc, t.role)).join('');
+
+  document.getElementById('border-swatches').innerHTML =
+    Object.entries(TOKENS.border).map(([k,t]) => borderSwatch(t.hex, t.token, t.desc)).join('');
+
+  document.getElementById('text-swatches').innerHTML =
+    Object.entries(TOKENS.text).map(([k,t]) => textSwatch(t.hex, t.token, t.desc)).join('');
+
+  document.getElementById('semantic-swatches').innerHTML =
+    Object.entries(TOKENS.semantic).map(([k,t]) => semanticSwatch(t.hex, k, t.desc, t.usage)).join('');
+
+  document.getElementById('business-swatches').innerHTML =
+    Object.entries(TOKENS.businessLines).map(([k,t]) => colorSwatch(t.hex, 'businessLines.'+k, t.desc, k.toUpperCase())).join('');
+
+  document.getElementById('effects-cards').innerHTML =
+    TOKENS.effects.glows.map(g => `
+      <div class="effect-card" style="box-shadow:${g.value}">
+        <div class="token-label" style="margin-bottom:4px">${g.token}</div>
+        <div style="color:#94a3b8;font-size:10px">${g.desc}</div>
+      </div>`).join('');
+
+  document.getElementById('icon-rows').innerHTML =
+    TOKENS.iconography.map(i => `
+      <div class="icon-row">
+        <div class="icon-box">${i.symbol}</div>
+        <div style="flex:1;min-width:0">
+          <div class="token-label">${i.token}</div>
+          <div style="color:#94a3b8;font-size:10px">${i.desc}</div>
+        </div>
+      </div>`).join('');
+
+  // ── TIPOGRAFÍA ───────────────────────────────────────────
+  document.getElementById('font-families').innerHTML =
+    Object.entries(TOKENS.typography.fonts).map(([k,f]) => `
+      <div style="padding:16px 18px;background:rgba(15,25,45,0.6);border:1px solid rgba(255,255,255,0.06);border-radius:5px">
+        <div class="token-label" style="letter-spacing:2px;margin-bottom:4px">${f.label}</div>
+        <div style="color:#f1f5f9;font-size:26px;font-weight:700;font-family:${f.family};margin-bottom:8px;letter-spacing:-0.5px">Aa Bb Cc 0123</div>
+        <div style="color:#cbd5e1;font-size:11px;font-family:${f.family};margin-bottom:8px">${f.desc}</div>
+        <div style="color:#475569;font-size:9px;background:rgba(0,0,0,0.25);padding:4px 8px;border-radius:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.family}</div>
+      </div>`).join('');
+
+  document.getElementById('type-scale').innerHTML =
+    TOKENS.typography.scale.map((s,i) => `
+      <div class="table-row" ${i===0?'':'style=""'}>
+        <div class="token-label">${s.token}</div>
+        <div style="color:#94a3b8;font-size:10px">${s.size}</div>
+        <div style="color:#f1f5f9;font-size:${s.size};line-height:${s.lineHeight};font-weight:600;${i>=6?'letter-spacing:-0.5px':''}">The quick brown fox</div>
+        <div style="color:#64748b;font-size:10px">${s.desc}</div>
+      </div>`).join('');
+
+  document.getElementById('weights').innerHTML =
+    TOKENS.typography.weights.map(w => `
+      <div class="weight-row">
+        <span class="token-label" style="width:110px">${w.token}</span>
+        <span style="color:#475569;font-size:10px;width:30px">${w.value}</span>
+        <span style="color:#f1f5f9;font-size:14px;font-weight:${w.value};flex:1">Texto de muestra</span>
+        <span style="color:#64748b;font-size:10px">${w.desc}</span>
+      </div>`).join('');
+
+  document.getElementById('tracking').innerHTML =
+    TOKENS.typography.tracking.map(t => `
+      <div class="weight-row">
+        <span class="token-label" style="width:130px">${t.token}</span>
+        <span style="color:#475569;font-size:10px;width:50px">${t.value}</span>
+        <span style="color:#f1f5f9;font-size:11px;font-weight:700;letter-spacing:${t.value};flex:1;${t.token.includes('wider')||t.token.includes('widest')?'text-transform:uppercase':''}">EJEMPLO TYPOGRAPHY</span>
+      </div>`).join('');
+
+  // ── ESPACIADO ────────────────────────────────────────────
+  document.getElementById('spacing-table').innerHTML =
+    TOKENS.spacing.map((s,i) => `
+      <div class="table-row-sm">
+        <div class="token-label">${s.token}</div>
+        <div style="color:#94a3b8;font-size:10px">${s.px}px</div>
+        <div style="display:flex;align-items:center">
+          ${s.px > 0 ? `<div class="space-bar" style="width:${s.px}px"></div>` : '<div style="color:#475569;font-size:9px">—</div>'}
+        </div>
+        <div style="color:#64748b;font-size:10px">${s.desc}</div>
+      </div>`).join('');
+
+  document.getElementById('radius-cards').innerHTML =
+    TOKENS.radius.map(r => `
+      <div class="radius-card">
+        <div class="radius-demo" style="border-radius:${r.px===999?'50%':r.px+'px'}"></div>
+        <div class="token-label" style="letter-spacing:1.5px">${r.token}</div>
+        <div style="color:#94a3b8;font-size:9px;margin-top:2px">${r.px===999?'999 (full)':r.px+'px'}</div>
+        <div style="color:#64748b;font-size:9px;margin-top:4px">${r.desc}</div>
+      </div>`).join('');
+
+  document.getElementById('layout-cards').innerHTML =
+    TOKENS.layouts.map(l => `
+      <div class="layout-card">
+        <div style="color:#a78bfa;font-size:9px;letter-spacing:1.5px;font-weight:700;margin-bottom:4px">${l.token}</div>
+        <div style="color:#cbd5e1;font-size:11px;margin-bottom:4px">${l.desc}</div>
+        <span class="layout-struct">${l.structure}</span>
+      </div>`).join('');
+
+  // ── COMPONENTES ──────────────────────────────────────────
+  document.getElementById('comp-list-header').textContent =
+    `◈ COMPONENTES BASE (${COMPONENTS.length})`;
+
+  document.getElementById('comp-list-items').innerHTML =
+    COMPONENTS.map(c => `
+      <div class="comp-item${c.id==='panel'?' active':''}" data-id="${c.id}">
+        <div class="comp-item-name">${c.name}</div>
+        <div class="comp-item-desc">${c.desc}</div>
+      </div>`).join('');
+
+  renderCompDetail('panel');
+
+  document.getElementById('comp-list-items').addEventListener('click', e => {
+    const item = e.target.closest('.comp-item');
+    if (!item) return;
+    document.querySelectorAll('.comp-item').forEach(el => el.classList.remove('active'));
+    item.classList.add('active');
+    renderCompDetail(item.dataset.id);
+  });
+
+  // ── CÓDIGO ───────────────────────────────────────────────
+  document.getElementById('code-ts').innerHTML = codeBlock(TS_LINES, 'typescript');
+  document.getElementById('code-tw').innerHTML = codeBlock(TAILWIND_LINES, 'typescript');
+  document.getElementById('code-usage').innerHTML = codeBlock(USAGE_LINES, 'tsx');
+
+  // ── FOOTER ──────────────────────────────────────────────
+  document.getElementById('footer-semantic').textContent =
+    `${Object.keys(TOKENS.semantic).length} colores semánticos`;
+  document.getElementById('footer-type').textContent =
+    `${TOKENS.typography.scale.length} tamaños`;
+  document.getElementById('footer-comp').textContent =
+    `${COMPONENTS.length} componentes`;
+
+  // ── TABS ─────────────────────────────────────────────────
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+function renderCompDetail(id) {
+  const c = COMPONENTS.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('comp-tag').textContent  = `VISTA PREVIA · ${c.id.toUpperCase()}`;
+  document.getElementById('comp-name').textContent = c.name;
+  document.getElementById('comp-desc').textContent = c.desc;
+  document.getElementById('comp-preview').innerHTML = componentPreview(c.id);
+  document.getElementById('comp-usage').textContent = c.usage;
+  document.getElementById('comp-tokens').innerHTML =
+    c.tokens.map(t => `<span class="token-chip">${t}</span>`).join('');
+}
+
+// ── START ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
