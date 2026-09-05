@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matriz Maestra | GeoTech PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070d1a;
+    --panel: #0c1629;
+    --panel-light: #0f1e38;
+    --border: rgba(34,211,238,0.12);
+    --border-strong: rgba(34,211,238,0.28);
+    --cyan: #22d3ee;
+    --violet: #a78bfa;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --pink: #f472b6;
+    --blue: #60a5fa;
+    --text: #e2e8f0;
+    --text-strong: #f1f5f9;
+    --muted: #64748b;
+    --subtle: #334155;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { background: var(--bg); scroll-behavior: smooth; }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(34,211,238,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 16% 10%, rgba(34,211,238,0.08), transparent 26%),
+      radial-gradient(circle at 86% 12%, rgba(167,139,250,0.07), transparent 28%),
+      linear-gradient(180deg, rgba(7,13,26,0), rgba(7,13,26,0.86) 80%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  button, input { font: inherit; }
+
+  .root {
+    position: relative;
+    z-index: 1;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 28px 24px 36px;
+  }
+
+  .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: start;
+    margin-bottom: 20px;
+  }
+
+  .eyebrow {
+    color: var(--cyan);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    color: var(--text-strong);
+    font-size: clamp(26px, 4vw, 44px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    text-shadow: 0 0 26px rgba(34,211,238,0.2);
+  }
+
+  .intro {
+    max-width: 850px;
+    margin-top: 12px;
+    color: #94a3b8;
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .back {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 13px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: rgba(15,25,45,0.7);
+    color: var(--cyan);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) auto;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .search {
+    height: 42px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: rgba(15,25,45,0.7);
+    color: var(--text);
+    outline: none;
+    padding: 0 13px;
+  }
+
+  .search:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(34,211,238,0.08);
+  }
+
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .sync-panel {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: rgba(12,22,41,0.78);
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+
+  .f4-overview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .f4-card {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: rgba(12,22,41,0.78);
+    padding: 14px;
+    min-height: 132px;
+  }
+
+  .f4-card:nth-child(1) { border-left: 3px solid var(--yellow); }
+  .f4-card:nth-child(2) { border-left: 3px solid var(--cyan); }
+  .f4-card:nth-child(3) { border-left: 3px solid var(--green); }
+
+  .f4-card .code {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .f4-card h2 {
+    color: var(--text-strong);
+    font-size: 18px;
+    line-height: 1.2;
+    margin: 5px 0 8px;
+  }
+
+  .f4-card p {
+    color: #94a3b8;
+    font-family: "Inter", sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .f4-card .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .f4-card .meta span {
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 3px;
+    background: rgba(15,25,45,0.75);
+    color: #cbd5e1;
+    padding: 3px 6px;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .sync-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .sync-head strong {
+    color: var(--text-strong);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .sync-head span,
+  .sync-panel p {
+    color: #94a3b8;
+    font-family: "Inter", sans-serif;
+    font-size: 12px;
+  }
+
+  .sync-groups {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .sync-group {
+    border-left: 2px solid var(--cyan);
+    background: rgba(15,25,45,0.64);
+    padding: 9px 10px;
+    min-height: 72px;
+  }
+
+  .sync-group b {
+    display: block;
+    color: var(--cyan);
+    font-size: 10px;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+
+  .sync-group span {
+    color: #cbd5e1;
+    font-family: "Inter", sans-serif;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .stat,
+  .rule,
+  .matrix {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: rgba(12,22,41,0.78);
+  }
+
+  .stat {
+    padding: 14px;
+    min-height: 82px;
+  }
+
+  .stat b {
+    display: block;
+    color: var(--text-strong);
+    font-size: 25px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat span {
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .phase-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .phase-tab {
+    min-height: 34px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: rgba(15,25,45,0.7);
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0 11px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .phase-tab:hover,
+  .phase-tab.active {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(34,211,238,0.08);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .matrix {
+    overflow: hidden;
+  }
+
+  .matrix-head {
+    display: grid;
+    grid-template-columns: 88px 1.1fr 1fr 1.2fr 1.1fr;
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .matrix-head div {
+    background: rgba(34,211,238,0.08);
+    color: var(--cyan);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 10px 12px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 88px 1.1fr 1fr 1.2fr 1.1fr;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .row.f4a { background: linear-gradient(90deg, rgba(251,191,36,0.08), transparent 34%); }
+  .row.f4b { background: linear-gradient(90deg, rgba(34,211,238,0.08), transparent 34%); }
+  .row.f4c { background: linear-gradient(90deg, rgba(52,211,153,0.08), transparent 34%); }
+
+  .row:last-child { border-bottom: 0; }
+
+  .cell {
+    min-width: 0;
+    padding: 11px 12px;
+    color: #cbd5e1;
+    font-size: 10.5px;
+  }
+
+  .cell strong {
+    display: block;
+    color: var(--text-strong);
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .cell span {
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .phase-code {
+    color: var(--cyan);
+    font-weight: 800;
+  }
+
+  .phase-code .focus {
+    color: var(--text-strong);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .artifact-code {
+    display: inline-block;
+    margin-bottom: 5px;
+    color: var(--yellow);
+    font-weight: 800;
+    letter-spacing: 1.3px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .chip {
+    border: 1px solid rgba(34,211,238,0.2);
+    border-radius: 2px;
+    background: rgba(34,211,238,0.06);
+    color: var(--cyan);
+    padding: 3px 6px;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .side {
+    display: grid;
+    gap: 12px;
+  }
+
+  .rule {
+    padding: 14px;
+  }
+
+  .rule h2 {
+    color: var(--text-strong);
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+
+  .rule p,
+  .rule li {
+    color: #94a3b8;
+    font-family: "Inter", sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .rule ul {
+    margin: 8px 0 0 16px;
+  }
+
+  .rule .mods {
+    margin-top: 9px;
+  }
+
+  .empty {
+    padding: 22px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @media (max-width: 1040px) {
+    .header,
+    .toolbar,
+    .layout {
+      grid-template-columns: 1fr;
+    }
+
+    .summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sync-groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .f4-overview {
+      grid-template-columns: 1fr;
+    }
+
+    .matrix-head,
+    .row {
+      grid-template-columns: 76px minmax(180px, 1.3fr) minmax(150px, 1fr) minmax(160px, 1fr) minmax(180px, 1fr);
+      min-width: 900px;
+    }
+
+    .matrix {
+      overflow-x: auto;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .root { padding: 22px 14px 28px; }
+    .summary { grid-template-columns: 1fr; }
+    .sync-groups { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="root">
+  <header class="header">
+    <div>
+      <div class="eyebrow">Fuente maestra · cambios transversales</div>
+      <h1>Matriz Maestra GeoTech PM</h1>
+      <p class="intro">
+        Esta vista concentra fases, artefactos, metricas y modulos impactados. Debe usarse como punto de partida
+        antes de modificar cualquier documento del portal para mantener consistencia entre metodologia, datos,
+        RACI, arquitectura, estados, notificaciones y mockups.
+      </p>
+    </div>
+    <a class="back" href="index.html">Volver al portal</a>
+  </header>
+
+  <section class="summary" id="summary"></section>
+
+  <section class="sync-panel" id="syncPanel"></section>
+
+  <section class="f4-overview" id="f4Overview"></section>
+
+  <div class="toolbar">
+    <input class="search" id="search" type="search" placeholder="Buscar fase, artefacto, owner, metrica o modulo...">
+    <a class="back" href="data/matriz-maestra.js">Abrir fuente JS</a>
+  </div>
+
+  <nav class="phase-tabs" id="phaseTabs" aria-label="Filtro por fase"></nav>
+
+  <section class="layout">
+    <div class="matrix">
+      <div class="matrix-head">
+        <div>Fase</div>
+        <div>Codigo / Instrumento</div>
+        <div>Owner</div>
+        <div>Salida</div>
+        <div>Modulos a revisar</div>
+      </div>
+      <div id="matrixBody"></div>
+    </div>
+
+    <aside class="side" id="rules"></aside>
+  </section>
+</div>
+
+<script src="data/matriz-maestra.js?v=1.4-po10-f5-20260507"></script>
+<script>
+const master = window.MATRIZ_MAESTRA;
+const summary = document.getElementById("summary");
+const syncPanel = document.getElementById("syncPanel");
+const f4Overview = document.getElementById("f4Overview");
+const phaseTabs = document.getElementById("phaseTabs");
+const matrixBody = document.getElementById("matrixBody");
+const rules = document.getElementById("rules");
+const search = document.getElementById("search");
+let selectedPhase = "all";
+
+function moduleName(id) {
+  const mod = master.modules.find(item => item.id === id);
+  return mod ? mod.name : id;
+}
+
+function rows() {
+  return master.phases.flatMap(phase => phase.artifacts.map(artifact => ({
+    phase,
+    artifact,
+    searchText: [
+      phase.code,
+      phase.name,
+      phase.approach,
+      artifact.code,
+      artifact.id,
+      artifact.name,
+      artifact.owner,
+      artifact.output,
+      phase.metrics.join(" "),
+      phase.currentModules.map(moduleName).join(" ")
+    ].join(" ").toLowerCase()
+  })));
+}
+
+function filteredRows() {
+  const q = search.value.trim().toLowerCase();
+  return rows().filter(row => {
+    const phaseOk = selectedPhase === "all" || row.phase.id === selectedPhase;
+    const queryOk = !q || row.searchText.includes(q);
+    return phaseOk && queryOk;
+  });
+}
+
+function renderSummary() {
+  const artifacts = master.phases.reduce((total, phase) => total + phase.artifacts.length, 0);
+  const metrics = master.phases.reduce((total, phase) => total + phase.metrics.length, 0);
+  summary.innerHTML = [
+    { value: master.phases.length, label: "Fases controladas" },
+    { value: artifacts, label: "Artefactos maestros" },
+    { value: metrics, label: "Metricas referenciadas" },
+    { value: master.modules.length, label: "Modulos vinculados" }
+  ].map(item => `<div class="stat"><b>${item.value}</b><span>${item.label}</span></div>`).join("");
+}
+
+function countByPhase(code) {
+  const phase = master.phases.find(item => item.code === code);
+  return phase ? phase.artifacts.length : 0;
+}
+
+function renderSyncPanel() {
+  const f4Total = ["F4A", "F4B", "F4C"].reduce((total, code) => total + countByPhase(code), 0);
+  syncPanel.innerHTML = `
+    <div class="sync-head">
+      <strong>Actualizacion PO10/PO11 sincronizada</strong>
+      <span>Version ${master.version} · ${master.updatedAt}</span>
+    </div>
+    <div class="sync-groups">
+      <div class="sync-group">
+        <b>F3</b>
+        <span>${countByPhase("F3")} artefactos: solicitudes, logistica, equipos, permisos y visto bueno de inicio.</span>
+      </div>
+      <div class="sync-group">
+        <b>F4A-F4C</b>
+        <span>${f4Total} artefactos: permisos, liberacion, inspecciones, registros diarios, muestras, GINT y cierre de predio.</span>
+      </div>
+      <div class="sync-group">
+        <b>F5-F7</b>
+        <span>PO10 F5 con recepcion, control de muestras, equipos, ensayos, QC, novedades, resultados; luego GINT final e informe de resultado.</span>
+      </div>
+      <div class="sync-group">
+        <b>F8-F9</b>
+        <span>Informe de facturacion, memorando de cobro, formato y registro de lista de chequeo de cierre.</span>
+      </div>
+    </div>
+  `;
+}
+
+function f4Description(phase) {
+  const descriptions = {
+    F4A: "Sub-fase concentrada en taladros: control de perforacion, diario del perforador, preoperacionales, avance diario y trazabilidad de muestras.",
+    F4B: "Sub-fase concentrada en geofísica: gestion de frentes geofísicos, equipos, registros diarios, evidencias y envio de informacion tecnica.",
+    F4C: "Sub-fase concentrada en ensayos In Situ: ejecucion en campo, control de equipos, registros operativos, GINT y cierre de predio."
+  };
+  return descriptions[phase.code] || "";
+}
+
+function renderF4Overview() {
+  const f4Phases = master.phases.filter(phase => phase.parentPhase === "F4");
+  f4Overview.innerHTML = f4Phases.map(phase => `
+    <article class="f4-card">
+      <div class="code">${phase.code}</div>
+      <h2>${phase.focus || phase.name}</h2>
+      <p>${f4Description(phase)}</p>
+      <div class="meta">
+        <span>${phase.artifacts.length} artefactos</span>
+        <span>${phase.metrics.length} metricas</span>
+        <span>${phase.approach}</span>
+      </div>
+    </article>
+  `).join("");
+}
+
+function renderTabs() {
+  phaseTabs.innerHTML = [
+    `<button class="phase-tab ${selectedPhase === "all" ? "active" : ""}" data-phase="all">Todas</button>`,
+    ...master.phases.map(phase => `
+      <button class="phase-tab ${selectedPhase === phase.id ? "active" : ""}" data-phase="${phase.id}">
+        ${phase.parentPhase === "F4" ? `${phase.code} · ${phase.focus || phase.name}` : phase.code}
+      </button>
+    `)
+  ].join("");
+
+  phaseTabs.querySelectorAll("[data-phase]").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedPhase = button.dataset.phase;
+      render();
+    });
+  });
+}
+
+function renderMatrix() {
+  const visible = filteredRows();
+  if (!visible.length) {
+    matrixBody.innerHTML = `<div class="empty">No hay registros que coincidan con el filtro actual.</div>`;
+    return;
+  }
+
+  matrixBody.innerHTML = visible.map(({ phase, artifact }) => `
+    <div class="row ${phase.code.toLowerCase()}">
+      <div class="cell phase-code">${phase.code}<span class="focus">${phase.parentPhase === "F4" ? (phase.focus || phase.name) : phase.name}</span><span>${phase.approach}</span></div>
+      <div class="cell"><span class="artifact-code">${artifact.code || artifact.id}</span><strong>${artifact.name}</strong><span>${artifact.id}</span></div>
+      <div class="cell">${artifact.owner}</div>
+      <div class="cell">${artifact.output}</div>
+      <div class="cell">
+        <div class="chips">${phase.currentModules.map(id => `<span class="chip">${id}</span>`).join("")}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderRules() {
+  rules.innerHTML = master.changeRules.map(rule => `
+    <article class="rule">
+      <h2>${rule.trigger}</h2>
+      <p>Modulos base a revisar:</p>
+      <div class="chips mods">${rule.reviewModules.map(id => `<span class="chip">${id}</span>`).join("")}</div>
+      <ul>${rule.checklist.map(item => `<li>${item}</li>`).join("")}</ul>
+    </article>
+  `).join("");
+}
+
+function render() {
+  renderSummary();
+  renderSyncPanel();
+  renderF4Overview();
+  renderTabs();
+  renderMatrix();
+  renderRules();
+}
+
+search.addEventListener("input", renderMatrix);
+render();
+</script>
+</body>
+</html>

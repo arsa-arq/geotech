@@ -207,7 +207,7 @@ const entities = [
       {name:"contact_info",type:"JSONB"},
       {name:"created_at",type:"TIMESTAMP"},
     ]},
-  { id:"business_line", name:"business_line", layer:"core", desc:"Línea de negocio (Taladros, Geofísica, Insitu, Laboratorio)", col:0, row:1,
+  { id:"business_line", name:"business_line", layer:"core", desc:"Línea de negocio (F4A Taladros, F4B Geofísica, F4C In Situ, Laboratorio)", col:0, row:1,
     fields:[
       {name:"id",type:"UUID",key:"PK"},
       {name:"code",type:"VARCHAR(20)",key:"UQ"},
@@ -269,9 +269,10 @@ const entities = [
       {name:"engagement_strategy",type:"TEXT"},
       {name:"preferred_channel",type:"VARCHAR(50)"},
     ]},
-  { id:"artifact_type", name:"artifact_type", layer:"core", desc:"Catálogo de tipos de artefacto (53 tipos del modelo)", col:3, row:2,
+  { id:"artifact_type", name:"artifact_type", layer:"core", desc:"Catálogo de instrumentos codificados (146 instrumentos del modelo)", col:3, row:2,
     fields:[
       {name:"id",type:"VARCHAR(30)",key:"PK",desc:"WBS, SOND-LOG, etc."},
+      {name:"code",type:"VARCHAR(10)",key:"UQ",desc:"Codificacion maestra Fase-###"},
       {name:"name",type:"VARCHAR(100)"},
       {name:"phase_code",type:"VARCHAR(3)"},
       {name:"category",type:"ENUM",values:"documento|registro|kanban|matriz|tablero|modelo"},
@@ -346,9 +347,19 @@ const entities = [
     ]},
 
   // EXECUTION
-  { id:"borehole", name:"borehole", layer:"execution", desc:"Sondeo de exploración (entidad maestra de campo)", col:0, row:7,
+  { id:"field_subphase", name:"field_subphase", layer:"execution", desc:"Sub-fase de campo F4A Taladros, F4B Geofísica o F4C In Situ", col:0, row:7,
     fields:[
       {name:"id",type:"UUID",key:"PK"},
+      {name:"project_id",type:"UUID",key:"FK → project"},
+      {name:"code",type:"ENUM",values:"F4A|F4B|F4C"},
+      {name:"focus",type:"ENUM",values:"taladros|geofísica|in_situ"},
+      {name:"status",type:"ENUM",values:"pendiente|activa|bloqueada|gate|completada"},
+      {name:"lead_id",type:"UUID",key:"FK → user"},
+    ]},
+  { id:"borehole", name:"borehole", layer:"execution", desc:"Sondeo de exploracion asociado a F4A Taladros", col:0, row:8,
+    fields:[
+      {name:"id",type:"UUID",key:"PK"},
+      {name:"field_subphase_id",type:"UUID",key:"FK → field_subphase"},
       {name:"project_id",type:"UUID",key:"FK → project"},
       {name:"code",type:"VARCHAR(30)",key:"UQ"},
       {name:"latitude",type:"DECIMAL(10,7)"},
@@ -362,7 +373,7 @@ const entities = [
       {name:"start_date",type:"DATE"},
       {name:"end_date",type:"DATE"},
     ]},
-  { id:"borehole_layer", name:"borehole_layer", layer:"execution", desc:"Estrato identificado en el sondeo", col:0, row:8,
+  $19,
     fields:[
       {name:"id",type:"UUID",key:"PK"},
       {name:"borehole_id",type:"UUID",key:"FK → borehole"},
@@ -373,9 +384,10 @@ const entities = [
       {name:"description",type:"TEXT"},
       {name:"geological_unit_id",type:"UUID",key:"FK → geological_unit"},
     ]},
-  { id:"insitu_test", name:"insitu_test", layer:"execution", desc:"Ensayo in situ (SPT, CPTu, Vane, PMT, DMT)", col:1, row:7,
+  { id:"insitu_test", name:"insitu_test", layer:"execution", desc:"Ensayo In Situ asociado a F4C", col:1, row:7,
     fields:[
       {name:"id",type:"UUID",key:"PK"},
+      {name:"field_subphase_id",type:"UUID",key:"FK → field_subphase"},
       {name:"borehole_id",type:"UUID",key:"FK → borehole"},
       {name:"type",type:"ENUM",values:"SPT|CPTu|Vane|PMT|DMT|Lefranc|Packer"},
       {name:"depth",type:"DECIMAL(6,2)"},
@@ -386,9 +398,10 @@ const entities = [
       {name:"executed_at",type:"TIMESTAMP"},
       {name:"is_validated",type:"BOOLEAN"},
     ]},
-  { id:"sample", name:"sample", layer:"execution", desc:"Muestra tomada en campo — eje de trazabilidad campo↔laboratorio", col:2, row:7,
+  { id:"sample", name:"sample", layer:"execution", desc:"Muestra tomada en F4A/F4B/F4C — eje de trazabilidad campo↔laboratorio", col:2, row:7,
     fields:[
       {name:"id",type:"UUID",key:"PK"},
+      {name:"field_subphase_id",type:"UUID",key:"FK → field_subphase"},
       {name:"borehole_id",type:"UUID",key:"FK → borehole"},
       {name:"code",type:"VARCHAR(30)",key:"UQ"},
       {name:"depth_from",type:"DECIMAL(6,2)"},
@@ -567,7 +580,7 @@ const entities = [
     ]},
 
   // MEASURE
-  { id:"artifact_instance", name:"artifact_instance", layer:"measure", desc:"Instancia genérica de un artefacto (tabla polimórfica para los 53 tipos)", col:0, row:13,
+  { id:"artifact_instance", name:"artifact_instance", layer:"measure", desc:"Instancia genérica de un instrumento (tabla polimórfica para los 146 instrumentos codificados)", col:0, row:13,
     fields:[
       {name:"id",type:"UUID",key:"PK"},
       {name:"project_id",type:"UUID",key:"FK → project"},
@@ -696,11 +709,14 @@ const relationships = [
   {from:"wbs_node",to:"risk",card:"1:N",via:"wbs_node_id",type:"ident"},
   {from:"user",to:"risk",card:"1:N",via:"owner_id",type:"ident"},
   // EXECUTION
-  {from:"project",to:"borehole",card:"1:N",via:"project_id",type:"comp"},
+  {from:"project",to:"field_subphase",card:"1:N",via:"project_id",type:"comp"},
+  {from:"field_subphase",to:"borehole",card:"1:N",via:"field_subphase_id",type:"comp"},
   {from:"user",to:"borehole",card:"1:N",via:"supervisor_id",type:"ident"},
   {from:"borehole",to:"borehole_layer",card:"1:N",via:"borehole_id",type:"comp"},
+  {from:"field_subphase",to:"insitu_test",card:"1:N",via:"field_subphase_id",type:"comp"},
   {from:"borehole",to:"insitu_test",card:"1:N",via:"borehole_id",type:"comp"},
   {from:"user",to:"insitu_test",card:"1:N",via:"operator_id",type:"ident"},
+  {from:"field_subphase",to:"sample",card:"1:N",via:"field_subphase_id",type:"comp"},
   {from:"borehole",to:"sample",card:"1:N",via:"borehole_id",type:"comp"},
   {from:"sample",to:"custody_event",card:"1:N",via:"sample_id",type:"comp"},
   {from:"user",to:"custody_event",card:"1:N",via:"from_user_id",type:"ident"},

@@ -243,85 +243,188 @@ const DEP_TYPES = {
 
 const artifacts = [
   // F1
-  { id:"RFP-ANALYSIS",  name:"Análisis RFP",         phase:"F1", approach:"hybrid",     col:0, row:0 },
-  { id:"COMPLIANCE-MTX",name:"Matriz Cumplimiento",   phase:"F1", approach:"hybrid",     col:0, row:1 },
-  { id:"TECH-PROPOSAL", name:"Propuesta Técnica",     phase:"F1", approach:"hybrid",     col:0, row:2 },
-  { id:"COST-MODEL",    name:"Modelo Económico",      phase:"F1", approach:"hybrid",     col:0, row:3 },
-  { id:"RISK-REG-BID",  name:"Riesgos de Oferta",     phase:"F1", approach:"hybrid",     col:0, row:4 },
-  { id:"GONOGO",        name:"Go/No-Go",              phase:"F1", approach:"hybrid",     col:0, row:5 },
+  { code:"F1-002", id:"BUSINESS-CASE",     name:"Business Case",       phase:"F1", approach:"hybrid",     col:0, row:0 },
+  { code:"F1-005", id:"GONOGO",            name:"Go no Go",            phase:"F1", approach:"hybrid",     col:0, row:1 },
+  { code:"F1-012", id:"TECH-PROPOSAL",     name:"Propuesta Técnica",   phase:"F1", approach:"hybrid",     col:0, row:2 },
+  { code:"F1-004", id:"METHOD-SHEET",      name:"Ficha Metodológica",  phase:"F1", approach:"hybrid",     col:0, row:3 },
+  { code:"F1-009", id:"LEGAL-MTX",         name:"Matriz Jurídica",     phase:"F1", approach:"hybrid",     col:0, row:4 },
+  { code:"F1-006", id:"CONTRACT-MTX",      name:"Matriz Contratos",    phase:"F1", approach:"hybrid",     col:0, row:5 },
+  { code:"F1-008", id:"HSE-MTX",           name:"Matriz HSE",          phase:"F1", approach:"hybrid",     col:0, row:6 },
+  { code:"F1-007", id:"COMPLIANCE-MTX",    name:"Matriz Cumplimientos",phase:"F1", approach:"hybrid",     col:0, row:7 },
+  { code:"F1-003", id:"OFFER-LETTER",      name:"Carta Entrega Oferta",phase:"F1", approach:"hybrid",     col:0, row:8 },
+  { code:"F1-011", id:"ECON-PROPOSAL",     name:"Propuesta Económica", phase:"F1", approach:"hybrid",     col:0, row:9 },
+  { code:"F1-001", id:"APU",               name:"APU",                 phase:"F1", approach:"hybrid",     col:0, row:10 },
+  { code:"F1-010", id:"RESOURCE-PROFORMA", name:"Proforma Recursos",   phase:"F1", approach:"hybrid",     col:0, row:11 },
   // F2
-  { id:"CONTRACT",  name:"Contrato",            phase:"F2", approach:"predictive", col:1, row:0 },
-  { id:"CHARTER",   name:"Project Charter",     phase:"F2", approach:"predictive", col:1, row:1 },
-  { id:"STK-REG",   name:"Registro Interesados",phase:"F2", approach:"predictive", col:1, row:2 },
-  { id:"PROJ-CODE", name:"Código ERP",           phase:"F2", approach:"predictive", col:1, row:3 },
-  { id:"KICKOFF",   name:"Acta Kick-off",        phase:"F2", approach:"predictive", col:1, row:4 },
+  { code:"F2-003", id:"CONTRACT",  name:"Contrato",            phase:"F2", approach:"predictive", col:1, row:0 },
+  { code:"F2-004", id:"CHARTER",   name:"Project Charter",     phase:"F2", approach:"predictive", col:1, row:1 },
+  { code:"F2-005", id:"STK-REG",   name:"Registro Interesados",phase:"F2", approach:"predictive", col:1, row:2 },
+  { code:"F2-002", id:"PROJ-CODE", name:"Código ERP",           phase:"F2", approach:"predictive", col:1, row:3 },
+  { code:"F2-001", id:"KICKOFF",   name:"Acta Kick-off",        phase:"F2", approach:"predictive", col:1, row:4 },
   // F3
-  { id:"WBS",       name:"EDT/WBS",              phase:"F3", approach:"predictive", col:2, row:0 },
-  { id:"SCHED-BL",  name:"Cronograma Base",      phase:"F3", approach:"predictive", col:2, row:1 },
-  { id:"COST-BL",   name:"Presupuesto (BAC)",    phase:"F3", approach:"predictive", col:2, row:2 },
-  { id:"RISK-REG",  name:"Matriz P×I",           phase:"F3", approach:"predictive", col:2, row:3 },
-  { id:"HSE-PLAN",  name:"Plan HSE",             phase:"F3", approach:"predictive", col:2, row:4 },
-  { id:"QUAL-PLAN", name:"Plan QC/QA",           phase:"F3", approach:"predictive", col:2, row:5 },
-  { id:"PROC-PLAN", name:"Plan Adquisiciones",   phase:"F3", approach:"predictive", col:2, row:6 },
-  { id:"COMM-PLAN", name:"Plan Comunicaciones",  phase:"F3", approach:"predictive", col:2, row:7 },
-  // F4
-  { id:"SOND-LOG",     name:"Bitácora Sondeo",  phase:"F4", approach:"hybrid", col:3, row:0 },
-  { id:"SPT-REG",      name:"Registro SPT",     phase:"F4", approach:"hybrid", col:3, row:1 },
-  { id:"CPT-REG",      name:"Registro CPTu",    phase:"F4", approach:"hybrid", col:3, row:2 },
-  { id:"KANBAN-SOND",  name:"Kanban Sondeos",   phase:"F4", approach:"hybrid", col:3, row:3 },
-  { id:"DAILY-REP",    name:"Parte Diario",     phase:"F4", approach:"hybrid", col:3, row:4 },
-  { id:"HSE-LOG",      name:"Registros HSE",    phase:"F4", approach:"hybrid", col:3, row:5 },
-  { id:"EVM-WK",       name:"Dashboard EVM",    phase:"F4", approach:"hybrid", col:3, row:6 },
-  { id:"CHAIN-CUSTODY",name:"Cadena Custodia",  phase:"F4", approach:"hybrid", col:3, row:7 },
+  { code:"F3-017", id:"EXPL-REQ",  name:"Solicitud Exploraciones", phase:"F3", approach:"predictive", col:2, row:0 },
+  { code:"F3-002", id:"WBS",       name:"EDT/WBS",              phase:"F3", approach:"predictive", col:2, row:1 },
+  { code:"F3-001", id:"SCHED-BL",  name:"Cronograma Base",      phase:"F3", approach:"predictive", col:2, row:2 },
+  { code:"F3-015", id:"COST-BL",   name:"Presupuesto (BAC)",    phase:"F3", approach:"predictive", col:2, row:3 },
+  { code:"F3-003", id:"RISK-REG",  name:"Matriz P×I",           phase:"F3", approach:"predictive", col:2, row:4 },
+  { code:"F3-009", id:"HSE-PLAN",  name:"Plan HSE",             phase:"F3", approach:"predictive", col:2, row:5 },
+  { code:"F3-006", id:"QUAL-PLAN", name:"Plan QC/QA",           phase:"F3", approach:"predictive", col:2, row:6 },
+  { code:"F3-005", id:"PROC-PLAN", name:"Plan Adquisiciones",   phase:"F3", approach:"predictive", col:2, row:7 },
+  { code:"F3-007", id:"COMM-PLAN", name:"Plan Comunicaciones",  phase:"F3", approach:"predictive", col:2, row:8 },
+  { code:"F3-012", id:"INSITU-REQ", name:"Solicitud ensayos in situ", phase:"F3", approach:"predictive", col:2, row:9 },
+  { code:"F3-013", id:"FIELD-VISIT-REP", name:"Informe novedades/movil.", phase:"F3", approach:"predictive", col:2, row:10 },
+  { code:"F3-010", id:"ELEMENT-OUT", name:"Salida elementos", phase:"F3", approach:"predictive", col:2, row:11 },
+  { code:"F3-011", id:"EQUIP-LIFE", name:"Hoja vida equipo", phase:"F3", approach:"predictive", col:2, row:12 },
+  { code:"F3-019", id:"TRANSPORT-REQ", name:"Solicitud transporte", phase:"F3", approach:"predictive", col:2, row:13 },
+  { code:"F3-018", id:"EXPENSE-REQ", name:"Solicitud gastos", phase:"F3", approach:"predictive", col:2, row:14 },
+  { code:"F3-020", id:"SUBCONTRACT-REQ", name:"Solicitud subcontratos", phase:"F3", approach:"predictive", col:2, row:15 },
+  { code:"F3-016", id:"EQUIP-INV-PLAN", name:"Inventario equipos", phase:"F3", approach:"predictive", col:2, row:16 },
+  { code:"F3-008", id:"EQUIP-MAINT-PLAN", name:"Plan mant. equipos", phase:"F3", approach:"predictive", col:2, row:17 },
+  { code:"F3-014", id:"EQUIP-OUT-CHECK", name:"Checklist salida equipos", phase:"F3", approach:"predictive", col:2, row:18 },
+  { code:"F3-004", id:"PREDIO-PERMIT-PLAN", name:"Permiso ingreso predio", phase:"F3", approach:"predictive", col:2, row:19 },
+  { code:"F3-021", id:"FIELD-START-OK", name:"VoBo inicio campo", phase:"F3", approach:"predictive", col:2, row:20 },
+  // F4A / F4B / F4C
+  { code:"F4A-006", id:"F4A-DAILY-ADV", name:"F4A · Informe Avance Diario", phase:"F4A", approach:"hybrid", col:3, row:0 },
+  { code:"F4A-004", id:"F4A-DRILLER-DIARY", name:"F4A · Diario Perforador", phase:"F4A", approach:"hybrid", col:3, row:1 },
+  { code:"F4A-003", id:"F4A-EQ-CHECK", name:"F4A · Check Equipos", phase:"F4A", approach:"hybrid", col:3, row:2 },
+  { code:"F4A-005", id:"F4A-TIME-SHEET", name:"F4A · Hojas Tiempo", phase:"F4A", approach:"hybrid", col:3, row:3 },
+  { code:"F4A-019", id:"F4A-ITEM-REQ", name:"F4A · Solicitud Elementos", phase:"F4A", approach:"hybrid", col:3, row:4 },
+  { code:"F4A-018", id:"F4A-ADVANCE-REQ", name:"F4A · Solicitud Anticipos", phase:"F4A", approach:"hybrid", col:3, row:5 },
+  { code:"F4A-020", id:"F4A-INFO-UPLOAD", name:"F4A · Subir Informacion", phase:"F4A", approach:"hybrid", col:3, row:6 },
+  { code:"F4B-006", id:"F4B-DAILY-ADV", name:"F4B · Informe Avance Diario", phase:"F4B", approach:"hybrid", col:4, row:7 },
+  { code:"F4B-004", id:"F4B-DRILLER-DIARY", name:"F4B · Diario Perforador", phase:"F4B", approach:"hybrid", col:4, row:8 },
+  { code:"F4B-003", id:"F4B-EQ-CHECK", name:"F4B · Check Equipos", phase:"F4B", approach:"hybrid", col:4, row:9 },
+  { code:"F4B-005", id:"F4B-TIME-SHEET", name:"F4B · Hojas Tiempo", phase:"F4B", approach:"hybrid", col:4, row:10 },
+  { code:"F4B-019", id:"F4B-ITEM-REQ", name:"F4B · Solicitud Elementos", phase:"F4B", approach:"hybrid", col:4, row:11 },
+  { code:"F4B-018", id:"F4B-ADVANCE-REQ", name:"F4B · Solicitud Anticipos", phase:"F4B", approach:"hybrid", col:4, row:12 },
+  { code:"F4B-020", id:"F4B-INFO-UPLOAD", name:"F4B · Subir Informacion", phase:"F4B", approach:"hybrid", col:4, row:13 },
+  { code:"F4C-006", id:"F4C-DAILY-ADV", name:"F4C · Informe Avance Diario", phase:"F4C", approach:"hybrid", col:5, row:14 },
+  { code:"F4C-004", id:"F4C-DRILLER-DIARY", name:"F4C · Diario Perforador", phase:"F4C", approach:"hybrid", col:5, row:15 },
+  { code:"F4C-003", id:"F4C-EQ-CHECK", name:"F4C · Check Equipos", phase:"F4C", approach:"hybrid", col:5, row:16 },
+  { code:"F4C-005", id:"F4C-TIME-SHEET", name:"F4C · Hojas Tiempo", phase:"F4C", approach:"hybrid", col:5, row:17 },
+  { code:"F4C-019", id:"F4C-ITEM-REQ", name:"F4C · Solicitud Elementos", phase:"F4C", approach:"hybrid", col:5, row:18 },
+  { code:"F4C-018", id:"F4C-ADVANCE-REQ", name:"F4C · Solicitud Anticipos", phase:"F4C", approach:"hybrid", col:5, row:19 },
+  { code:"F4C-020", id:"F4C-INFO-UPLOAD", name:"F4C · Subir Informacion", phase:"F4C", approach:"hybrid", col:5, row:20 },
+  { code:"F4A-008", id:"F4A-PREDIO-PERMIT", name:"F4A · Permiso predio", phase:"F4A", approach:"hybrid", col:3, row:21 },
+  { code:"F4A-015", id:"F4A-POINT-RELEASE", name:"F4A · Liberacion punto", phase:"F4A", approach:"hybrid", col:3, row:22 },
+  { code:"F4A-001", id:"F4A-EQUIP-INSPECT", name:"F4A · Inventario inspeccion", phase:"F4A", approach:"hybrid", col:3, row:23 },
+  { code:"F4A-010", id:"F4A-EQUIP-IN-CHECK", name:"F4A · Checklist entrada", phase:"F4A", approach:"hybrid", col:3, row:24 },
+  { code:"F4A-007", id:"F4A-PREOP-DRILL", name:"F4A · Preoperacional", phase:"F4A", approach:"hybrid", col:3, row:25 },
+  { code:"F4A-002", id:"F4A-SAFETY-TALK", name:"F4A · Charla seguridad", phase:"F4A", approach:"hybrid", col:3, row:26 },
+  { code:"F4A-016", id:"F4A-PHOTO-LOG", name:"F4A · Registro fotografico", phase:"F4A", approach:"hybrid", col:3, row:27 },
+  { code:"F4A-011", id:"F4A-DAILY-DRILL", name:"F4A · Act. diarias perforacion", phase:"F4A", approach:"hybrid", col:3, row:28 },
+  { code:"F4A-012", id:"F4A-DAILY-PITS", name:"F4A · Act. diarias apiques", phase:"F4A", approach:"hybrid", col:3, row:29 },
+  { code:"F4A-013", id:"F4A-SAMPLE-SHIP", name:"F4A · Relacion muestras", phase:"F4A", approach:"hybrid", col:3, row:30 },
+  { code:"F4A-017", id:"F4A-GINT-LOG", name:"F4A · Registro GINT", phase:"F4A", approach:"hybrid", col:3, row:31 },
+  { code:"F4A-014", id:"F4A-PREDIO-CLEAR", name:"F4A · Paz y salvo predio", phase:"F4A", approach:"hybrid", col:3, row:32 },
+  { code:"F4A-009", id:"F4A-NOVELTY-MOB", name:"F4A · Novedades/movil.", phase:"F4A", approach:"hybrid", col:3, row:33 },
+  { code:"F4B-008", id:"F4B-PREDIO-PERMIT", name:"F4B · Permiso predio", phase:"F4B", approach:"hybrid", col:4, row:34 },
+  { code:"F4B-015", id:"F4B-POINT-RELEASE", name:"F4B · Liberacion punto", phase:"F4B", approach:"hybrid", col:4, row:35 },
+  { code:"F4B-001", id:"F4B-EQUIP-INSPECT", name:"F4B · Inventario inspeccion", phase:"F4B", approach:"hybrid", col:4, row:36 },
+  { code:"F4B-010", id:"F4B-EQUIP-IN-CHECK", name:"F4B · Checklist entrada", phase:"F4B", approach:"hybrid", col:4, row:37 },
+  { code:"F4B-007", id:"F4B-PREOP-DRILL", name:"F4B · Preoperacional", phase:"F4B", approach:"hybrid", col:4, row:38 },
+  { code:"F4B-002", id:"F4B-SAFETY-TALK", name:"F4B · Charla seguridad", phase:"F4B", approach:"hybrid", col:4, row:39 },
+  { code:"F4B-016", id:"F4B-PHOTO-LOG", name:"F4B · Registro fotografico", phase:"F4B", approach:"hybrid", col:4, row:40 },
+  { code:"F4B-011", id:"F4B-DAILY-DRILL", name:"F4B · Act. diarias perforacion", phase:"F4B", approach:"hybrid", col:4, row:41 },
+  { code:"F4B-012", id:"F4B-DAILY-PITS", name:"F4B · Act. diarias apiques", phase:"F4B", approach:"hybrid", col:4, row:42 },
+  { code:"F4B-013", id:"F4B-SAMPLE-SHIP", name:"F4B · Relacion muestras", phase:"F4B", approach:"hybrid", col:4, row:43 },
+  { code:"F4B-017", id:"F4B-GINT-LOG", name:"F4B · Registro GINT", phase:"F4B", approach:"hybrid", col:4, row:44 },
+  { code:"F4B-014", id:"F4B-PREDIO-CLEAR", name:"F4B · Paz y salvo predio", phase:"F4B", approach:"hybrid", col:4, row:45 },
+  { code:"F4B-009", id:"F4B-NOVELTY-MOB", name:"F4B · Novedades/movil.", phase:"F4B", approach:"hybrid", col:4, row:46 },
+  { code:"F4C-008", id:"F4C-PREDIO-PERMIT", name:"F4C · Permiso predio", phase:"F4C", approach:"hybrid", col:5, row:47 },
+  { code:"F4C-015", id:"F4C-POINT-RELEASE", name:"F4C · Liberacion punto", phase:"F4C", approach:"hybrid", col:5, row:48 },
+  { code:"F4C-001", id:"F4C-EQUIP-INSPECT", name:"F4C · Inventario inspeccion", phase:"F4C", approach:"hybrid", col:5, row:49 },
+  { code:"F4C-010", id:"F4C-EQUIP-IN-CHECK", name:"F4C · Checklist entrada", phase:"F4C", approach:"hybrid", col:5, row:50 },
+  { code:"F4C-007", id:"F4C-PREOP-DRILL", name:"F4C · Preoperacional", phase:"F4C", approach:"hybrid", col:5, row:51 },
+  { code:"F4C-002", id:"F4C-SAFETY-TALK", name:"F4C · Charla seguridad", phase:"F4C", approach:"hybrid", col:5, row:52 },
+  { code:"F4C-016", id:"F4C-PHOTO-LOG", name:"F4C · Registro fotografico", phase:"F4C", approach:"hybrid", col:5, row:53 },
+  { code:"F4C-011", id:"F4C-DAILY-DRILL", name:"F4C · Act. diarias perforacion", phase:"F4C", approach:"hybrid", col:5, row:54 },
+  { code:"F4C-012", id:"F4C-DAILY-PITS", name:"F4C · Act. diarias apiques", phase:"F4C", approach:"hybrid", col:5, row:55 },
+  { code:"F4C-013", id:"F4C-SAMPLE-SHIP", name:"F4C · Relacion muestras", phase:"F4C", approach:"hybrid", col:5, row:56 },
+  { code:"F4C-017", id:"F4C-GINT-LOG", name:"F4C · Registro GINT", phase:"F4C", approach:"hybrid", col:5, row:57 },
+  { code:"F4C-014", id:"F4C-PREDIO-CLEAR", name:"F4C · Paz y salvo predio", phase:"F4C", approach:"hybrid", col:5, row:58 },
+  { code:"F4C-009", id:"F4C-NOVELTY-MOB", name:"F4C · Novedades/movil.", phase:"F4C", approach:"hybrid", col:5, row:59 },
   // F5
-  { id:"LAB-PLAN",   name:"Plan Ensayos",   phase:"F5", approach:"hybrid", col:4, row:0 },
-  { id:"LAB-KANBAN", name:"Kanban Muestras",phase:"F5", approach:"hybrid", col:4, row:1 },
-  { id:"TEST-REP",   name:"Reporte Ensayo", phase:"F5", approach:"hybrid", col:4, row:2 },
-  { id:"LAB-QC",     name:"QC Laboratorio", phase:"F5", approach:"hybrid", col:4, row:3 },
-  { id:"PARAM-DB",   name:"BD Parámetros",  phase:"F5", approach:"hybrid", col:4, row:4 },
+  { code:"F5-001", id:"PARAM-DB", name:"BD Parámetros", phase:"F5", approach:"hybrid", col:6, row:0 },
+  { code:"F5-002", id:"LAB-DRAFT-RESULTS", name:"Borrador resultados", phase:"F5", approach:"hybrid", col:6, row:1 },
+  { code:"F5-003", id:"LAB-EQUIP-CHECK", name:"Comprobación equipos", phase:"F5", approach:"hybrid", col:6, row:2 },
+  { code:"F5-004", id:"LAB-SAMPLE-CONTROL", name:"Control muestras lab", phase:"F5", approach:"hybrid", col:6, row:3 },
+  { code:"F5-005", id:"LAB-SAMPLE-DISPOSAL", name:"Disposición muestras", phase:"F5", approach:"hybrid", col:6, row:4 },
+  { code:"F5-006", id:"LAB-EQUIP-LIFE", name:"Hoja vida equipos", phase:"F5", approach:"hybrid", col:6, row:5 },
+  { code:"F5-007", id:"LAB-EQUIP-INV", name:"Inventario equipos", phase:"F5", approach:"hybrid", col:6, row:6 },
+  { code:"F5-008", id:"LAB-KANBAN", name:"Kanban Muestras", phase:"F5", approach:"hybrid", col:6, row:7 },
+  { code:"F5-009", id:"LAB-PLAN", name:"Plan Ensayos", phase:"F5", approach:"hybrid", col:6, row:8 },
+  { code:"F5-010", id:"LAB-CALIB-PLAN", name:"Programa calibración", phase:"F5", approach:"hybrid", col:6, row:9 },
+  { code:"F5-011", id:"LAB-RAW-DATA", name:"Datos de ensayo", phase:"F5", approach:"hybrid", col:6, row:10 },
+  { code:"F5-012", id:"LAB-QC", name:"QC Laboratorio", phase:"F5", approach:"hybrid", col:6, row:11 },
+  { code:"F5-013", id:"SAMPLE-REL-LAB", name:"Muestras recibidas", phase:"F5", approach:"hybrid", col:6, row:12 },
+  { code:"F5-014", id:"TEST-REP", name:"Reporte Ensayo", phase:"F5", approach:"hybrid", col:6, row:13 },
+  { code:"F5-015", id:"LAB-NOVELTY-REP", name:"Novedades ensayo", phase:"F5", approach:"hybrid", col:6, row:14 },
+  { code:"F5-016", id:"LAB-RESULTS", name:"Resultados lab", phase:"F5", approach:"hybrid", col:6, row:15 },
+  { code:"F5-017", id:"LAB-TEST-REQ", name:"Solicitud ensayos", phase:"F5", approach:"hybrid", col:6, row:16 },
+  { code:"F5-018", id:"LAB-EQUIP-TRACE", name:"Trazabilidad equipo", phase:"F5", approach:"hybrid", col:6, row:17 },
   // F6
-  { id:"HYP-BACKLOG",  name:"Backlog Hipótesis",      phase:"F6", approach:"adaptive", col:5, row:0 },
-  { id:"STRAT-PROF",   name:"Perfiles Estratigráficos",phase:"F6", approach:"adaptive", col:5, row:1 },
-  { id:"GEO-MODEL",    name:"Modelo Geotécnico",       phase:"F6", approach:"adaptive", col:5, row:2 },
-  { id:"DESIGN-PARAM", name:"Parámetros Diseño",       phase:"F6", approach:"adaptive", col:5, row:3 },
-  { id:"ANAL-MEMOS",   name:"Memorias Análisis",       phase:"F6", approach:"adaptive", col:5, row:4 },
-  { id:"REV-LOG",      name:"Bitácora Revisión",       phase:"F6", approach:"adaptive", col:5, row:5 },
+  { code:"F6-001", id:"HYP-BACKLOG",  name:"Backlog Hipótesis",      phase:"F6", approach:"adaptive", col:7, row:0 },
+  { code:"F6-005", id:"STRAT-PROF",   name:"Perfiles Estratigráficos",phase:"F6", approach:"adaptive", col:7, row:1 },
+  { code:"F6-004", id:"GEO-MODEL",    name:"Modelo Geotécnico",       phase:"F6", approach:"adaptive", col:7, row:2 },
+  { code:"F6-007", id:"DESIGN-PARAM", name:"Parámetros Diseño",       phase:"F6", approach:"adaptive", col:7, row:3 },
+  { code:"F6-003", id:"ANAL-MEMOS",   name:"Memorias Análisis",       phase:"F6", approach:"adaptive", col:7, row:4 },
+  { code:"F6-002", id:"REV-LOG",      name:"Bitácora Revisión",       phase:"F6", approach:"adaptive", col:7, row:5 },
   // F7
-  { id:"REP-INDEX",    name:"Índice Informe",       phase:"F7", approach:"hybrid", col:6, row:0 },
-  { id:"DELIV-KANBAN", name:"Kanban Secciones",     phase:"F7", approach:"hybrid", col:6, row:1 },
-  { id:"FINAL-REP",    name:"Informe Final",         phase:"F7", approach:"hybrid", col:6, row:2 },
-  { id:"DRAWINGS",     name:"Planos",               phase:"F7", approach:"hybrid", col:6, row:3 },
-  { id:"CALC-MEM",     name:"Memorias Cálculo",     phase:"F7", approach:"hybrid", col:6, row:4 },
-  { id:"CLIENT-COMM",  name:"Comentarios Cliente",  phase:"F7", approach:"hybrid", col:6, row:5 },
-  { id:"EXEC-PRES",    name:"Presentación Ejecutiva",phase:"F7", approach:"hybrid", col:6, row:6 },
+  { code:"F7-002", id:"REP-INDEX",    name:"Índice Informe",       phase:"F7", approach:"hybrid", col:8, row:0 },
+  { code:"F7-005", id:"DELIV-KANBAN", name:"Kanban Secciones",     phase:"F7", approach:"hybrid", col:8, row:1 },
+  { code:"F7-004", id:"FINAL-REP",    name:"Informe Final",         phase:"F7", approach:"hybrid", col:8, row:2 },
+  { code:"F7-007", id:"DRAWINGS",     name:"Planos",               phase:"F7", approach:"hybrid", col:8, row:3 },
+  { code:"F7-006", id:"CALC-MEM",     name:"Memorias Cálculo",     phase:"F7", approach:"hybrid", col:8, row:4 },
+  { code:"F7-001", id:"CLIENT-COMM",  name:"Comentarios Cliente",  phase:"F7", approach:"hybrid", col:8, row:5 },
+  { code:"F7-008", id:"EXEC-PRES",    name:"Presentación Ejecutiva",phase:"F7", approach:"hybrid", col:8, row:6 },
   // F8
-  { id:"BILL-PLAN",  name:"Plan Facturación",     phase:"F8", approach:"predictive", col:7, row:0 },
-  { id:"PROG-ACT",   name:"Acta Avance",          phase:"F8", approach:"predictive", col:7, row:1 },
-  { id:"INVOICE",    name:"Factura",              phase:"F8", approach:"predictive", col:7, row:2 },
-  { id:"COMPL-CERT", name:"Certificación Cumplim.",phase:"F8",approach:"predictive", col:7, row:3 },
-  { id:"PAZ-SALVO",  name:"Paz y Salvo",          phase:"F8", approach:"predictive", col:7, row:4 },
+  { code:"F8-007", id:"BILL-PLAN",  name:"Plan Facturación",     phase:"F8", approach:"predictive", col:9, row:0 },
+  { code:"F8-001", id:"PROG-ACT",   name:"Acta Avance",          phase:"F8", approach:"predictive", col:9, row:1 },
+  { code:"F8-003", id:"INVOICE",    name:"Factura",              phase:"F8", approach:"predictive", col:9, row:2 },
+  { code:"F8-002", id:"COMPL-CERT", name:"Certificación Cumplim.",phase:"F8", approach:"predictive", col:9, row:3 },
+  { code:"F8-006", id:"PAZ-SALVO",  name:"Paz y Salvo",          phase:"F8", approach:"predictive", col:9, row:4 },
   // F9
-  { id:"CLOSE-ACT", name:"Acta Cierre",          phase:"F9", approach:"hybrid", col:8, row:0 },
-  { id:"PERF-REP",  name:"Informe Desempeño",    phase:"F9", approach:"hybrid", col:8, row:1 },
-  { id:"RETRO",     name:"Retrospectiva",        phase:"F9", approach:"hybrid", col:8, row:2 },
-  { id:"LL-REG",    name:"Lecciones Aprendidas", phase:"F9", approach:"hybrid", col:8, row:3 },
-  { id:"DOSSIER",   name:"Dossier Proyecto",     phase:"F9", approach:"hybrid", col:8, row:4 },
-  { id:"CSAT-SURV", name:"Encuesta CSAT",        phase:"F9", approach:"hybrid", col:8, row:5 },
+  { code:"F9-001", id:"CLOSE-ACT", name:"Acta Cierre",          phase:"F9", approach:"hybrid", col:10, row:0 },
+  { code:"F9-006", id:"PERF-REP",  name:"Informe Desempeño",    phase:"F9", approach:"hybrid", col:10, row:1 },
+  { code:"F9-002", id:"RETRO",     name:"Retrospectiva",        phase:"F9", approach:"hybrid", col:10, row:2 },
+  { code:"F9-007", id:"LL-REG",    name:"Lecciones Aprendidas", phase:"F9", approach:"hybrid", col:10, row:3 },
+  { code:"F9-003", id:"DOSSIER",   name:"Dossier Proyecto",     phase:"F9", approach:"hybrid", col:10, row:4 },
+  { code:"F9-004", id:"CSAT-SURV", name:"Encuesta CSAT",        phase:"F9", approach:"hybrid", col:10, row:5 },
+  { code:"F6-006", id:"GINT-FINAL", name:"GINT final", phase:"F6", approach:"adaptive", col:7, row:6 },
+  { code:"F7-003", id:"RESULT-REPORT", name:"Informe resultado", phase:"F7", approach:"hybrid", col:8, row:7 },
+  { code:"F8-004", id:"BILLING-REPORT", name:"Informe facturacion", phase:"F8", approach:"predictive", col:9, row:5 },
+  { code:"F8-005", id:"BILLING-MEMO", name:"Memorando cobro", phase:"F8", approach:"predictive", col:9, row:6 },
+  { code:"F9-005", id:"CLOSE-CHECKLIST", name:"Checklist cierre", phase:"F9", approach:"hybrid", col:10, row:6 },
+  { code:"F9-008", id:"CLOSE-CHECK-REG", name:"Registro checklist cierre", phase:"F9", approach:"hybrid", col:10, row:7 },
 ];
 
 const dependencies = [
   // F1 interna
-  { from:"RFP-ANALYSIS",   to:"COMPLIANCE-MTX", type:"hard",     desc:"Requisitos extraídos" },
-  { from:"RFP-ANALYSIS",   to:"RISK-REG-BID",   type:"hard",     desc:"Riesgos contractuales" },
-  { from:"COMPLIANCE-MTX", to:"TECH-PROPOSAL",  type:"hard",     desc:"Estructura respuesta" },
-  { from:"TECH-PROPOSAL",  to:"COST-MODEL",     type:"hard",     desc:"Alcance a costear" },
-  { from:"COST-MODEL",     to:"GONOGO",         type:"hard",     desc:"Margen para decisión" },
-  { from:"RISK-REG-BID",   to:"GONOGO",         type:"hard",     desc:"Exposición al riesgo" },
-  { from:"COMPLIANCE-MTX", to:"GONOGO",         type:"hard",     desc:"% cumplimiento" },
+  { from:"BUSINESS-CASE",     to:"GONOGO",            type:"hard", desc:"Justificación de oportunidad" },
+  { from:"GONOGO",            to:"TECH-PROPOSAL",     type:"hard", desc:"Autorización de preparación" },
+  { from:"GONOGO",            to:"METHOD-SHEET",      type:"hard", desc:"Marco metodológico requerido" },
+  { from:"GONOGO",            to:"LEGAL-MTX",         type:"hard", desc:"Revisión jurídica habilitada" },
+  { from:"GONOGO",            to:"CONTRACT-MTX",      type:"hard", desc:"Revisión contractual habilitada" },
+  { from:"GONOGO",            to:"HSE-MTX",           type:"hard", desc:"Revisión HSE habilitada" },
+  { from:"GONOGO",            to:"COMPLIANCE-MTX",    type:"hard", desc:"Trazabilidad de requisitos" },
+  { from:"METHOD-SHEET",      to:"TECH-PROPOSAL",     type:"hard", desc:"Metodología incorporada" },
+  { from:"RESOURCE-PROFORMA", to:"APU",               type:"hard", desc:"Recursos a costear" },
+  { from:"METHOD-SHEET",      to:"APU",               type:"soft", desc:"Rendimientos y método" },
+  { from:"HSE-MTX",           to:"APU",               type:"soft", desc:"Controles HSE con costo" },
+  { from:"APU",               to:"ECON-PROPOSAL",     type:"hard", desc:"Precios unitarios" },
+  { from:"CONTRACT-MTX",      to:"ECON-PROPOSAL",     type:"soft", desc:"Condiciones comerciales" },
+  { from:"LEGAL-MTX",         to:"OFFER-LETTER",      type:"hard", desc:"Condiciones legales revisadas" },
+  { from:"CONTRACT-MTX",      to:"OFFER-LETTER",      type:"hard", desc:"Condiciones contractuales revisadas" },
+  { from:"HSE-MTX",           to:"OFFER-LETTER",      type:"soft", desc:"Compromisos HSE declarados" },
+  { from:"COMPLIANCE-MTX",    to:"OFFER-LETTER",      type:"hard", desc:"Cumplimiento documentado" },
+  { from:"TECH-PROPOSAL",     to:"OFFER-LETTER",      type:"hard", desc:"Anexo técnico" },
+  { from:"ECON-PROPOSAL",     to:"OFFER-LETTER",      type:"hard", desc:"Anexo económico" },
   // F1→F2
-  { from:"GONOGO",         to:"CONTRACT",       type:"hard",     desc:"Oferta ganadora" },
-  { from:"TECH-PROPOSAL",  to:"CONTRACT",       type:"hard",     desc:"Anexo técnico" },
-  { from:"COST-MODEL",     to:"CONTRACT",       type:"hard",     desc:"Valor y forma de pago" },
+  { from:"OFFER-LETTER",      to:"CONTRACT",          type:"hard", desc:"Oferta radicada / adjudicada" },
+  { from:"TECH-PROPOSAL",     to:"CONTRACT",          type:"hard", desc:"Anexo técnico" },
+  { from:"ECON-PROPOSAL",     to:"CONTRACT",          type:"hard", desc:"Valor y forma de pago" },
+  { from:"CONTRACT-MTX",      to:"CONTRACT",          type:"soft", desc:"Condiciones negociadas" },
   // F2 interna
   { from:"CONTRACT",  to:"CHARTER",   type:"hard", desc:"Marco contractual" },
   { from:"CONTRACT",  to:"PROJ-CODE", type:"hard", desc:"Apertura contable" },
@@ -330,10 +433,16 @@ const dependencies = [
   { from:"STK-REG",   to:"KICKOFF",   type:"soft", desc:"Convocatoria" },
   // F1→F3
   { from:"TECH-PROPOSAL", to:"WBS",      type:"hard", desc:"Alcance base" },
-  { from:"COST-MODEL",    to:"COST-BL",  type:"hard", desc:"BAC contractual" },
-  { from:"RISK-REG-BID",  to:"RISK-REG", type:"soft", desc:"Riesgos iniciales" },
+  { from:"METHOD-SHEET",  to:"WBS",      type:"soft", desc:"Método de trabajo" },
+  { from:"ECON-PROPOSAL", to:"COST-BL",  type:"hard", desc:"Valor ofertado" },
+  { from:"APU",           to:"COST-BL",  type:"hard", desc:"Base de precios unitarios" },
+  { from:"LEGAL-MTX",     to:"RISK-REG", type:"soft", desc:"Riesgos legales iniciales" },
+  { from:"CONTRACT-MTX",  to:"RISK-REG", type:"soft", desc:"Riesgos contractuales iniciales" },
+  { from:"HSE-MTX",       to:"HSE-PLAN", type:"soft", desc:"Requisitos HSE de oferta" },
   // F2→F3
-  { from:"CHARTER",   to:"WBS",       type:"hard", desc:"Objetivos y alcance" },
+  { from:"CHARTER",   to:"EXPL-REQ",  type:"hard", desc:"Objetivos y alcance exploratorio" },
+  { from:"CONTRACT",  to:"EXPL-REQ",  type:"hard", desc:"Obligaciones de exploracion" },
+  { from:"EXPL-REQ",  to:"WBS",       type:"hard", desc:"Alcance exploratorio aprobado" },
   { from:"STK-REG",   to:"COMM-PLAN", type:"hard", desc:"Audiencias" },
   { from:"CONTRACT",  to:"PROC-PLAN", type:"hard", desc:"Obligaciones compra" },
   { from:"CONTRACT",  to:"BILL-PLAN", type:"hard", desc:"Hitos de pago" },
@@ -346,34 +455,75 @@ const dependencies = [
   { from:"SCHED-BL", to:"COST-BL",   type:"hard", desc:"Distribución temporal" },
   { from:"RISK-REG", to:"COST-BL",   type:"soft", desc:"Reserva contingencia" },
   { from:"HSE-PLAN", to:"QUAL-PLAN", type:"soft", desc:"Integración HSE-QA" },
-  // F3→F4
-  { from:"SCHED-BL", to:"KANBAN-SOND", type:"hard", desc:"Sondeos programados" },
-  { from:"SCHED-BL", to:"EVM-WK",      type:"hard", desc:"PV base" },
-  { from:"COST-BL",  to:"EVM-WK",      type:"hard", desc:"Baseline de costo" },
-  { from:"HSE-PLAN", to:"HSE-LOG",     type:"hard", desc:"Procedimientos aplicados" },
-  { from:"QUAL-PLAN",to:"SOND-LOG",    type:"soft", desc:"Puntos inspección" },
-  { from:"RISK-REG", to:"DAILY-REP",   type:"soft", desc:"Riesgos a monitorear" },
-  // F4 interna
-  { from:"KANBAN-SOND",  to:"SOND-LOG",      type:"hard", desc:"Sondeos activados" },
-  { from:"SOND-LOG",     to:"SPT-REG",       type:"hard", desc:"Ensayos in situ" },
-  { from:"SOND-LOG",     to:"CPT-REG",       type:"soft", desc:"Complemento CPTu" },
-  { from:"SOND-LOG",     to:"CHAIN-CUSTODY", type:"hard", desc:"Muestras tomadas" },
-  { from:"SOND-LOG",     to:"DAILY-REP",     type:"hard", desc:"Avance diario" },
-  { from:"DAILY-REP",    to:"EVM-WK",        type:"hard", desc:"EV / AC semanal" },
-  { from:"HSE-LOG",      to:"DAILY-REP",     type:"soft", desc:"Eventos HSE" },
-  // F4→F5
-  { from:"CHAIN-CUSTODY",to:"LAB-PLAN", type:"hard", desc:"Muestras recibidas" },
-  { from:"SOND-LOG",     to:"LAB-PLAN", type:"hard", desc:"Unidades geotécnicas" },
+  // F3→F4A/F4B/F4C
+  { from:"SCHED-BL", to:"F4A-DAILY-ADV", type:"hard", desc:"Programa operativo Taladros" },
+  { from:"COST-BL",  to:"F4A-ADVANCE-REQ", type:"soft", desc:"Flujo de caja Taladros" },
+  { from:"HSE-PLAN", to:"F4A-EQ-CHECK", type:"hard", desc:"Verificacion segura de equipos Taladros" },
+  { from:"QUAL-PLAN",to:"F4A-INFO-UPLOAD", type:"soft", desc:"Criterios de calidad para carga de informacion Taladros" },
+  { from:"RISK-REG", to:"F4A-ITEM-REQ", type:"soft", desc:"Necesidades por riesgos operativos Taladros" },
+  { from:"F4A-EQ-CHECK",      to:"F4A-DAILY-ADV", type:"hard", desc:"Equipos habilitados Taladros" },
+  { from:"F4A-DRILLER-DIARY", to:"F4A-DAILY-ADV", type:"hard", desc:"Registro operativo base Taladros" },
+  { from:"F4A-TIME-SHEET",    to:"F4A-DAILY-ADV", type:"soft", desc:"Horas ejecutadas Taladros" },
+  { from:"F4A-ITEM-REQ",      to:"F4A-DAILY-ADV", type:"soft", desc:"Elementos solicitados Taladros" },
+  { from:"F4A-ADVANCE-REQ",   to:"F4A-DAILY-ADV", type:"soft", desc:"Anticipos operativos Taladros" },
+  { from:"F4A-DAILY-ADV",     to:"F4A-INFO-UPLOAD", type:"hard", desc:"Soportes diarios cargados Taladros" },
+  { from:"F4A-SAMPLE-SHIP",   to:"SAMPLE-REL-LAB", type:"hard", desc:"Relacion de muestras de campo recibida por laboratorio Taladros" },
+  { from:"F4A-INFO-UPLOAD",   to:"LAB-TEST-REQ", type:"soft", desc:"Informacion disponible para solicitud de ensayos Taladros" },
+  { from:"F4A-INFO-UPLOAD",   to:"STRAT-PROF", type:"hard", desc:"Informacion de campo para perfiles Taladros" },
+  { from:"F4A-DAILY-ADV",     to:"PROG-ACT", type:"hard", desc:"Avance fisico Taladros" },
+  { from:"F4A-DAILY-ADV",     to:"PERF-REP", type:"hard", desc:"Desempeno historico Taladros" },
+  { from:"SCHED-BL", to:"F4B-DAILY-ADV", type:"hard", desc:"Programa operativo Geofísica" },
+  { from:"COST-BL",  to:"F4B-ADVANCE-REQ", type:"soft", desc:"Flujo de caja Geofísica" },
+  { from:"HSE-PLAN", to:"F4B-EQ-CHECK", type:"hard", desc:"Verificacion segura de equipos Geofísica" },
+  { from:"QUAL-PLAN",to:"F4B-INFO-UPLOAD", type:"soft", desc:"Criterios de calidad para carga de informacion Geofísica" },
+  { from:"RISK-REG", to:"F4B-ITEM-REQ", type:"soft", desc:"Necesidades por riesgos operativos Geofísica" },
+  { from:"F4B-EQ-CHECK",      to:"F4B-DAILY-ADV", type:"hard", desc:"Equipos habilitados Geofísica" },
+  { from:"F4B-DRILLER-DIARY", to:"F4B-DAILY-ADV", type:"hard", desc:"Registro operativo base Geofísica" },
+  { from:"F4B-TIME-SHEET",    to:"F4B-DAILY-ADV", type:"soft", desc:"Horas ejecutadas Geofísica" },
+  { from:"F4B-ITEM-REQ",      to:"F4B-DAILY-ADV", type:"soft", desc:"Elementos solicitados Geofísica" },
+  { from:"F4B-ADVANCE-REQ",   to:"F4B-DAILY-ADV", type:"soft", desc:"Anticipos operativos Geofísica" },
+  { from:"F4B-DAILY-ADV",     to:"F4B-INFO-UPLOAD", type:"hard", desc:"Soportes diarios cargados Geofísica" },
+  { from:"F4B-SAMPLE-SHIP",   to:"SAMPLE-REL-LAB", type:"hard", desc:"Relacion de muestras de campo recibida por laboratorio Geofísica" },
+  { from:"F4B-INFO-UPLOAD",   to:"LAB-TEST-REQ", type:"soft", desc:"Informacion disponible para solicitud de ensayos Geofísica" },
+  { from:"F4B-INFO-UPLOAD",   to:"STRAT-PROF", type:"hard", desc:"Informacion de campo para perfiles Geofísica" },
+  { from:"F4B-DAILY-ADV",     to:"PROG-ACT", type:"hard", desc:"Avance fisico Geofísica" },
+  { from:"F4B-DAILY-ADV",     to:"PERF-REP", type:"hard", desc:"Desempeno historico Geofísica" },
+  { from:"SCHED-BL", to:"F4C-DAILY-ADV", type:"hard", desc:"Programa operativo In Situ" },
+  { from:"COST-BL",  to:"F4C-ADVANCE-REQ", type:"soft", desc:"Flujo de caja In Situ" },
+  { from:"HSE-PLAN", to:"F4C-EQ-CHECK", type:"hard", desc:"Verificacion segura de equipos In Situ" },
+  { from:"QUAL-PLAN",to:"F4C-INFO-UPLOAD", type:"soft", desc:"Criterios de calidad para carga de informacion In Situ" },
+  { from:"RISK-REG", to:"F4C-ITEM-REQ", type:"soft", desc:"Necesidades por riesgos operativos In Situ" },
+  { from:"F4C-EQ-CHECK",      to:"F4C-DAILY-ADV", type:"hard", desc:"Equipos habilitados In Situ" },
+  { from:"F4C-DRILLER-DIARY", to:"F4C-DAILY-ADV", type:"hard", desc:"Registro operativo base In Situ" },
+  { from:"F4C-TIME-SHEET",    to:"F4C-DAILY-ADV", type:"soft", desc:"Horas ejecutadas In Situ" },
+  { from:"F4C-ITEM-REQ",      to:"F4C-DAILY-ADV", type:"soft", desc:"Elementos solicitados In Situ" },
+  { from:"F4C-ADVANCE-REQ",   to:"F4C-DAILY-ADV", type:"soft", desc:"Anticipos operativos In Situ" },
+  { from:"F4C-DAILY-ADV",     to:"F4C-INFO-UPLOAD", type:"hard", desc:"Soportes diarios cargados In Situ" },
+  { from:"F4C-SAMPLE-SHIP",   to:"SAMPLE-REL-LAB", type:"hard", desc:"Relacion de muestras de campo recibida por laboratorio In Situ" },
+  { from:"F4C-INFO-UPLOAD",   to:"LAB-TEST-REQ", type:"soft", desc:"Informacion disponible para solicitud de ensayos In Situ" },
+  { from:"F4C-INFO-UPLOAD",   to:"STRAT-PROF", type:"hard", desc:"Informacion de campo para perfiles In Situ" },
+  { from:"F4C-DAILY-ADV",     to:"PROG-ACT", type:"hard", desc:"Avance fisico In Situ" },
+  { from:"F4C-DAILY-ADV",     to:"PERF-REP", type:"hard", desc:"Desempeno historico In Situ" },
   { from:"QUAL-PLAN",    to:"LAB-QC",   type:"hard", desc:"Protocolos QC" },
   // F5 interna
-  { from:"LAB-PLAN",  to:"LAB-KANBAN", type:"hard", desc:"Backlog priorizado" },
-  { from:"LAB-KANBAN",to:"TEST-REP",   type:"hard", desc:"Ensayos ejecutados" },
-  { from:"LAB-QC",    to:"TEST-REP",   type:"hard", desc:"Validación QC" },
-  { from:"TEST-REP",  to:"PARAM-DB",   type:"hard", desc:"Parámetros consolidados" },
-  // F4+F5→F6
-  { from:"SOND-LOG",  to:"STRAT-PROF",  type:"hard", desc:"Estratigrafía campo" },
-  { from:"SPT-REG",   to:"STRAT-PROF",  type:"hard", desc:"Resistencia in situ" },
-  { from:"CPT-REG",   to:"STRAT-PROF",  type:"hard", desc:"Clasificación SBT" },
+  { from:"LAB-TEST-REQ", to:"LAB-PLAN", type:"hard", desc:"Ensayos solicitados y autorizados" },
+  { from:"SAMPLE-REL-LAB", to:"LAB-SAMPLE-CONTROL", type:"hard", desc:"Recepcion y control PO10 de muestras" },
+  { from:"LAB-SAMPLE-CONTROL", to:"LAB-KANBAN", type:"hard", desc:"Muestras controladas entran al flujo Kanban" },
+  { from:"LAB-PLAN", to:"LAB-KANBAN", type:"hard", desc:"Backlog priorizado" },
+  { from:"LAB-EQUIP-INV", to:"LAB-EQUIP-CHECK", type:"hard", desc:"Equipos disponibles para comprobacion" },
+  { from:"LAB-EQUIP-LIFE", to:"LAB-EQUIP-CHECK", type:"soft", desc:"Historial de equipo para verificacion" },
+  { from:"LAB-CALIB-PLAN", to:"LAB-QC", type:"hard", desc:"Calibraciones vigentes para control" },
+  { from:"LAB-EQUIP-CHECK", to:"LAB-EQUIP-TRACE", type:"hard", desc:"Equipo comprobado queda trazado al ensayo" },
+  { from:"LAB-KANBAN", to:"LAB-RAW-DATA", type:"hard", desc:"Ensayos ejecutados generan datos crudos" },
+  { from:"LAB-EQUIP-TRACE", to:"LAB-RAW-DATA", type:"hard", desc:"Equipo usado asociado al dato de ensayo" },
+  { from:"LAB-RAW-DATA", to:"TEST-REP", type:"hard", desc:"Datos obtenidos alimentan reporte individual" },
+  { from:"LAB-QC", to:"TEST-REP", type:"hard", desc:"Validación QC" },
+  { from:"LAB-NOVELTY-REP", to:"LAB-DRAFT-RESULTS", type:"soft", desc:"Novedades resueltas condicionan revision" },
+  { from:"TEST-REP", to:"LAB-DRAFT-RESULTS", type:"hard", desc:"Reportes individuales consolidan borrador" },
+  { from:"LAB-DRAFT-RESULTS", to:"LAB-RESULTS", type:"hard", desc:"Borrador aprobado libera resultados finales" },
+  { from:"LAB-RESULTS", to:"PARAM-DB", type:"hard", desc:"Parámetros consolidados" },
+  { from:"LAB-SAMPLE-CONTROL", to:"LAB-SAMPLE-DISPOSAL", type:"soft", desc:"Control de muestras soporta disposicion final" },
+  // F4A/F4B/F4C+F5 -> F6
   { from:"PARAM-DB",  to:"DESIGN-PARAM",type:"hard", desc:"Parámetros laboratorio" },
   { from:"PARAM-DB",  to:"GEO-MODEL",   type:"hard", desc:"Propiedades por unidad" },
   // F6 interna
@@ -402,24 +552,15 @@ const dependencies = [
   { from:"FINAL-REP",   to:"CLIENT-COMM",  type:"hard",     desc:"Envío a revisión" },
   { from:"CLIENT-COMM", to:"FINAL-REP",    type:"feedback", desc:"Ciclo de comentarios" },
   { from:"FINAL-REP",   to:"EXEC-PRES",    type:"hard",     desc:"Síntesis ejecutiva" },
-  // F4→F8
-  { from:"EVM-WK",  to:"PROG-ACT",   type:"hard", desc:"% avance físico" },
-  { from:"HSE-LOG", to:"COMPL-CERT", type:"hard", desc:"Cumplimiento HSE" },
+  // F5→F8
   { from:"LAB-QC",  to:"COMPL-CERT", type:"soft", desc:"Cumplimiento QC" },
-  // F3→F8
-  { from:"BILL-PLAN",to:"PROG-ACT", type:"hard", desc:"Hitos contractuales" },
-  // F8 interna
-  { from:"PROG-ACT",  to:"INVOICE",   type:"hard", desc:"Habilita facturación" },
-  { from:"COMPL-CERT",to:"INVOICE",   type:"hard", desc:"Anexos obligatorios" },
-  { from:"INVOICE",   to:"PAZ-SALVO", type:"hard", desc:"Todas cobradas" },
   // F7→F8
   { from:"FINAL-REP",to:"PROG-ACT", type:"hard", desc:"Entrega = hito" },
   // F7→F9
   { from:"FINAL-REP",  to:"CLOSE-ACT",  type:"hard", desc:"Alcance cumplido" },
   { from:"FINAL-REP",  to:"DOSSIER",    type:"hard", desc:"Activo documental" },
   { from:"CLIENT-COMM",to:"CSAT-SURV",  type:"soft", desc:"Retroalimentación" },
-  // F4+F6→F9
-  { from:"EVM-WK",  to:"PERF-REP", type:"hard", desc:"Desempeño histórico" },
+  // Riesgos y cierre→F9
   { from:"RISK-REG",to:"PERF-REP", type:"soft", desc:"Riesgos materializados" },
   // F8→F9
   { from:"PAZ-SALVO",to:"CLOSE-ACT", type:"hard", desc:"Cierre económico" },
@@ -433,7 +574,7 @@ const dependencies = [
 
 /* ═══════════════ LAYOUT CONSTANTS ═══════════════════════════ */
 const COL_W = 150, ROW_H = 38, PAD_X = 24, PAD_Y = 80;
-const PHASECOLS = ["F1","F2","F3","F4","F5","F6","F7","F8","F9"];
+const PHASECOLS = ["F1","F2","F3","F4A","F4B","F4C","F5","F6","F7","F8","F9"];
 const maxRow = Math.max(...artifacts.map(a=>a.row));
 const SVG_W  = PAD_X*2 + PHASECOLS.length * COL_W;
 const SVG_H  = PAD_Y + (maxRow+1)*ROW_H + 40;
@@ -581,7 +722,7 @@ function buildSVG(){
     g.style.transition='opacity .2s';
 
     const rect=svgEl('rect',{
-      x:p.x-55, y:p.y-13, width:110, height:26, rx:4,
+      x:p.x-55, y:p.y-15, width:110, height:30, rx:4,
       fill: isSel?approach.color:'rgba(15,25,45,0.95)',
       stroke: approach.color,
       'stroke-width': isSel?2:1,
@@ -590,16 +731,25 @@ function buildSVG(){
     if(isSel) rect.setAttribute('filter','url(#glow)');
 
     const text=svgEl('text',{
-      x:p.x, y:p.y+3.5,
+      x:p.x, y:p.y-1.5,
       fill: isSel?'#070d1a':'#e2e8f0',
       'font-size':'9.5',
       'font-family':'inherit',
       'font-weight': isSel?'700':'500',
       'text-anchor':'middle',
     });
-    text.textContent=a.name;
+    text.textContent=a.code || a.id;
+    const sub=svgEl('text',{
+      x:p.x, y:p.y+9,
+      fill: isSel?'#070d1a':'#94a3b8',
+      'font-size':'7',
+      'font-family':'inherit',
+      'font-weight':'500',
+      'text-anchor':'middle',
+    });
+    sub.textContent=a.name.length>18 ? a.name.substring(0,17)+'…' : a.name;
 
-    g.appendChild(rect); g.appendChild(text);
+    g.appendChild(rect); g.appendChild(text); g.appendChild(sub);
     svg.appendChild(g);
   });
 }
@@ -625,7 +775,7 @@ function buildDetail(){
       const src=artById[d.from];
       const t=DEP_TYPES[d.type];
       return `<div class="dep-item" data-nav="${d.from}" style="background:rgba(34,211,238,.05);border-left-color:${t.color}">
-        <div class="di-name">${src.phase} · ${src.name}</div>
+        <div class="di-name">${src.code || src.id} · ${src.name}</div>
         <div class="di-desc">${d.desc}</div>
       </div>`;
     }).join('');
@@ -636,7 +786,7 @@ function buildDetail(){
       const tgt=artById[d.to];
       const t=DEP_TYPES[d.type];
       return `<div class="dep-item" data-nav="${d.to}" style="background:rgba(251,191,36,.05);border-left-color:${t.color}">
-        <div class="di-name">${tgt.phase} · ${tgt.name}</div>
+        <div class="di-name">${tgt.code || tgt.id} · ${tgt.name}</div>
         <div class="di-desc">${d.desc}</div>
       </div>`;
     }).join('');
@@ -645,7 +795,7 @@ function buildDetail(){
     <div class="det-head">
       <div class="det-icon" style="background:${a.color}15;border-color:${a.color}50;color:${a.color}">◇</div>
       <div class="det-meta">
-        <div class="det-tag" style="color:${a.color}">${art.phase} · ${art.id}</div>
+        <div class="det-tag" style="color:${a.color}">${art.code || art.id} · ${art.id}</div>
         <div class="det-name">${art.name}</div>
       </div>
       <div class="det-counts">
@@ -677,7 +827,7 @@ function buildTopo(){
     const a=APPROACHES[h.approach];
     return `<div class="hub-row" data-nav="${h.id}" style="border-left-color:${a.color}">
       <span class="hub-idx">${i+1}.</span>
-      <span class="hub-name">${h.phase} · ${h.name}</span>
+      <span class="hub-name">${h.code || h.id} · ${h.name}</span>
       <span class="hub-deg" style="color:${a.color};background:${a.color}15">${h.deg}</span>
     </div>`;
   }).join('');
